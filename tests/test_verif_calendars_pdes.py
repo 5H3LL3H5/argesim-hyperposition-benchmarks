@@ -81,6 +81,149 @@ def _build_all_kernels_cached() -> dict[str, Path]:
 
 
 class CalendarPropertyVerificationTests(unittest.TestCase):
+    def _assert_ladder_drain(
+        self, queue: LadderQueue, expected: list[CalendarEntry]
+    ) -> None:
+        for i, entry in enumerate(expected):
+            self.assertEqual(len(queue), len(expected) - i)
+            self.assertIs(queue.peek(), entry)
+            self.assertIs(queue.pop(), entry)
+        self.assertEqual(len(queue), 0)
+        self.assertIsNone(queue.peek())
+        self.assertIsNone(queue.pop())
+
+    def test_ladder_insertion_beyond_a_nested_rung(self) -> None:
+        # After the first pop, the new time fits the coarse bucket but
+        # its index on the finer rung overflows binary64.
+        for threshold in (2, 32):
+            for unit, start, far, new_time in (
+                (Fraction(1, 10000), 1, 10**310, 10**306),
+                (Fraction(1, 10**310), Fraction(1, 10**310), 1, Fraction(1, 40)),
+            ):
+                for action in ("push", "replace", "reschedule"):
+                    with self.subTest(threshold=threshold, start=start, action=action):
+                        q = LadderQueue(threshold=threshold)
+                        near = [
+                            q.push(HyperTime.at(start + i * unit), str(i), lambda: None)
+                            for i in range(threshold + 1)
+                        ]
+                        distant = q.push(HyperTime.at(far), "far", lambda: None)
+                        self.assertIs(q.pop(), near[0])
+                        self.assertGreaterEqual(len(q._rungs), 2)
+                        when = HyperTime.at(new_time)
+                        if action == "reschedule":
+                            new = q.reschedule(distant, when)
+                            self.assertIs(new, distant)
+                        else:
+                            if action == "replace":
+                                self.assertTrue(q.cancel(distant))
+                                self.assertFalse(q.cancel(distant))
+                            new = q.push(when, "new", lambda: None)
+                        self.assertEqual(new.time, when)
+                        expected = near[1:] + [new] + ([distant] if action == "push" else [])
+                        self._assert_ladder_drain(q, expected)
+
+    def test_ladder_rounded_horizon_keeps_exact_ties_together(self) -> None:
+        high = 1 + Fraction(1, 2**52)
+        quarter = Fraction(1, 2**54)
+        for threshold in (2, 32):
+            for move in (False, True):
+                for delta, old_micro, priority, first in (
+                    (-quarter, 0, 1, True),  # earlier exact time beats worse priority
+                    (0, 1, 1, True),  # earlier microstep wins
+                    (0, 0, -1, True),  # priority wins
+                    (0, 0, 0, False),  # later sequence loses
+                    (quarter, 0, -1, False),  # later exact time loses
+                ):
+                    with self.subTest(threshold=threshold, move=move, delta=delta,
+                                      old_micro=old_micro, priority=priority):
+                        q = LadderQueue(threshold=threshold)
+                        first_entry = q.push(HyperTime.at(1), "first", lambda: None)
+                        residents = [
+                            q.push(HyperTime.at(high, old_micro), str(i), lambda: None)
+                            for i in range(threshold)
+                        ]
+                        self.assertIs(q.pop(), first_entry)
+                        when = HyperTime.at(high + delta)
+                        self.assertEqual(float(when.macro), float(high))
+                        if move:
+                            entry = q.reschedule(residents.pop(0), when, priority=priority)
+                        else:
+                            entry = q.push(when, "new", lambda: None, priority=priority)
+                        expected = [entry] + residents if first else residents + [entry]
+                        self._assert_ladder_drain(q, expected)
+
+    def test_ladder_failed_placement_preserves_original_handles(self) -> None:
+        q = LadderQueue(threshold=2)
+        entries = [q.push(HyperTime.at(i), str(i), lambda: None) for i in range(5)]
+        self.assertIs(q.pop(), entries[0])
+        key = entries[3].sort_key()
+        insert = q._insert_slot
+
+        def fail_after_placement(slot):
+            insert(slot)
+            raise ArithmeticError("placement interrupted")
+
+        with mock.patch.object(q, "_insert_slot", side_effect=fail_after_placement):
+            with self.assertRaisesRegex(ArithmeticError, "placement interrupted"):
+                q.push(HyperTime.at(1), "failed", lambda: None, priority=-1)
+            with self.assertRaisesRegex(ArithmeticError, "placement interrupted"):
+                q.reschedule(entries[3], HyperTime.at(1), priority=-2)
+        self.assertEqual(entries[3].sort_key(), key)
+        self.assertEqual(q.telemetry.pushes, 5)
+        self.assertEqual(q.telemetry.reschedules, 0)
+        self.assertTrue(q.cancel(entries[2]))
+        self._assert_ladder_drain(q, [entries[1], entries[3], entries[4]])
+
+    def test_float_overflow_does_not_move_later_events_to_earlier_buckets(self) -> None:
+        # With a large finite width, epoch saturation does not mask a
+        # non-monotone conversion from a huge Fraction to a smaller float.
+        times = [HyperTime.at(10**power) for power in (303, 310, 311, 304, 302)]
+        for calendar in (
+            CalendarQueue(initial_width=1e300),
+            HierarchicalCalendar(epoch_width=1e300),
+            BucketCalendar(bucket_width=1e300, num_buckets=8),
+            LadderQueue(threshold=2),
+        ):
+            with self.subTest(calendar=type(calendar).__name__):
+                for i, t in enumerate(times):
+                    calendar.push(t, str(i), lambda: None)
+                self.assertEqual(calendar.peek().time, min(times))
+                self.assertEqual([calendar.pop().time for _ in times], sorted(times))
+                self.assertIsNone(calendar.pop())
+
+    def test_calendar_resize_projects_epochs_but_keeps_exact_keys(self) -> None:
+        queue = CalendarQueue(initial_buckets=4)
+        below_one = HyperTime.at(1 - Fraction(1, 2**55))
+        self.assertEqual(queue._epoch_of(below_one), 1)
+        queue.push(HyperTime.at(1), "one", lambda: None)
+        queue.push(below_one, "earlier", lambda: None)
+        self.assertEqual(queue.pop().time, below_one)
+        self.assertEqual(queue.pop().time, HyperTime.at(1))
+
+        cap = 10**15
+        times = [HyperTime.at(cap + i) for i in range(9, 0, -1)]
+        for t in times:
+            queue.push(t, "saturated", lambda: None)
+        self.assertEqual(queue._width, 1)
+        self.assertEqual(queue._current_epoch, cap)
+        self.assertEqual(list(map(len, queue._buckets)), [9] + [0] * 7)
+        self.assertEqual([queue.pop().time for _ in times], sorted(times))
+
+    def test_hierarchical_earlier_event_within_epoch_keeps_outer_heap(self) -> None:
+        calendar = HierarchicalCalendar(epoch_width=10)
+        for time in (5, 7):
+            calendar.push(HyperTime.at(time), f"event_{time}", lambda: None)
+        self.assertEqual(calendar._epoch_heap, [0])
+        self.assertEqual(calendar.peek().time, HyperTime.at(5))
+
+        calendar.push(HyperTime.at(3), "event_3", lambda: None)
+        self.assertEqual(calendar._epoch_heap, [0])
+        self.assertEqual(calendar.peek().time, HyperTime.at(3))
+        self.assertEqual([calendar.pop().time for _ in range(3)],
+                         [HyperTime.at(time) for time in (3, 5, 7)])
+        self.assertIsNone(calendar.pop())
+
     def test_sorted_calendar_classes_covers_all_seven_calendars(self) -> None:
         expected = {
             BinaryHeapCalendar,

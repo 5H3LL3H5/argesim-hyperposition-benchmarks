@@ -1,7 +1,7 @@
 """ARGESIM C18: nonlinear dynamic identification benchmark.
 
-The original measurement files are unavailable. The explicit figure demo
-reconstructs the four PDF curves on their published 100 Hz time grid.
+The default teaching data are synthetic. Historical reconstructions and
+external recordings must be supplied explicitly and remain local.
 """
 
 from __future__ import annotations
@@ -14,11 +14,10 @@ import math
 import random
 from collections.abc import Sequence
 from dataclasses import dataclass
-from functools import lru_cache
-from importlib.resources import files
 from pathlib import Path
 
 from ._c18_recurrent import fit_sequence
+from . import c18_synthetic as synthetic
 
 C18_PUBLISHED_TRANSFER = (1.586, -0.5985, 0.5289, -0.5206)
 C18_PUBLISHED_CORRELATIONS = {
@@ -63,7 +62,7 @@ class C18DataSet:
             raise ValueError("C18 signals must be finite")
         if not math.isfinite(self.sampling_hz) or self.sampling_hz <= 0.0:
             raise ValueError("sampling_hz must be positive and finite")
-        if self.kind not in {"supplied", "csv", "digitized"}:
+        if self.kind not in {"supplied", "csv", "digitized", "synthetic"}:
             raise ValueError("unknown C18 data kind")
         if not isinstance(self.provenance, str) or not self.provenance.strip():
             raise ValueError("C18 data need a nonempty provenance description")
@@ -226,22 +225,33 @@ class C18Tasks:
     dynamic_epochs: int | None = None
 
 
-@lru_cache(maxsize=1)
-def _figure_curves() -> tuple[tuple[float, ...], ...]:
-    path = (
-        files("argesim_benchmarks").joinpath("data").joinpath("c18_figure_traces.csv")
-    )
-    with path.open("r", encoding="ascii", newline="") as source:
-        reader = csv.reader(source)
-        next(reader)  # time, training thickening/force, validation thickening/force
-        rows = [tuple(map(float, row[1:])) for row in reader]
-    return tuple(zip(*rows, strict=True))
+C18_SYNTHETIC_CSV_SHA256 = "c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17"
+C18_RECONSTRUCTED_CSV_SHA256 = "36ca0ab924cb98d34cd285a2147b358cc941452c6c5c7fafbeb7ae6dd1c75a42"
 
 
-def c18_digitized_data(*, sampling_hz: int = 100) -> tuple[C18DataSet, C18DataSet]:
-    """Sample the published vector traces over their actual span, 0..19.99 s."""
+def _combined_data(raw: bytes, *, sampling_hz: int, kind: str,
+                   digest: str) -> tuple[C18DataSet, C18DataSet]:
     if type(sampling_hz) is not int or sampling_hz <= 0 or sampling_hz % 5:
         raise ValueError("sampling_hz must be a positive integer multiple of 5")
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("C18 combined CSV SHA-256 mismatch")
+    reader = csv.reader(io.StringIO(raw.decode("ascii")))
+    header = next(reader, [])
+    expected = ["time_s", "training_thickening", "training_force",
+                "validation_thickening", "validation_force"]
+    if header != expected:
+        raise ValueError("C18 combined CSV schema mismatch")
+    rows = []
+    for i, row in enumerate(reader):
+        if len(row) != 5:
+            raise ValueError("C18 combined CSV row length mismatch")
+        values = tuple(map(float, row))
+        if not all(map(math.isfinite, values)) or abs(values[0] - i/100) > 1e-10:
+            raise ValueError("C18 combined CSV must be finite on the 100 Hz grid")
+        rows.append(values[1:])
+    if len(rows) != 2000:
+        raise ValueError("C18 combined CSV must contain 2000 samples")
+    curves = tuple(zip(*rows, strict=True))
 
     def resample(curve):
         if sampling_hz == 100:
@@ -255,33 +265,29 @@ def c18_digitized_data(*, sampling_hz: int = 100) -> tuple[C18DataSet, C18DataSe
             result.append(value)
         return tuple(result)
 
-    curves = _figure_curves()
+    datasets = []
+    for role, start in (("training", 0), ("validation", 2)):
+        origin = (f"synthetic {synthetic.GENERATOR}" if kind == "synthetic"
+                  else "digitized published figure; local reconstruction, not original measurements")
+        provenance = f"{origin}; {role}; {sampling_hz} Hz from 100 Hz source grid"
+        datasets.append(C18DataSet(resample(curves[start]), resample(curves[start+1]),
+                                   float(sampling_hz), provenance, kind, digest))
+    return datasets[0], datasets[1]
 
-    def dataset(start, figure):
-        if sampling_hz == 100:
-            provenance = (
-                f"digitized official C18 Figure {figure}, PDF vector traces on a 100 Hz grid"
-            )
-        elif sampling_hz < 100:
-            provenance = (
-                f"digitized official C18 Figure {figure}, {sampling_hz} Hz "
-                f"subsampled from 100 Hz PDF vector traces"
-            )
-        else:
-            provenance = (
-                f"digitized official C18 Figure {figure}, {sampling_hz} Hz "
-                f"resampled from 100 Hz PDF vector traces"
-            )
-        return C18DataSet(
-            resample(curves[start]),
-            resample(curves[start + 1]),
-            float(sampling_hz),
-            provenance,
-            "digitized",
-            C18_FIGURE_PDF_SHA256,
-        )
 
-    return dataset(0, 1), dataset(2, 2)
+def c18_synthetic_data(*, sampling_hz: int = 100) -> tuple[C18DataSet, C18DataSet]:
+    """Generate independent excitation sequences; no measurement data involved."""
+    return _combined_data(synthetic.csv_bytes(), sampling_hz=sampling_hz,
+                          kind="synthetic", digest=C18_SYNTHETIC_CSV_SHA256)
+
+
+def c18_digitized_data(*, sampling_hz: int = 100,
+                       path: str | Path | None = None) -> tuple[C18DataSet, C18DataSet]:
+    """Read a locally held reconstruction explicitly; never search the package."""
+    if path is None:
+        raise ValueError("C18 digitized data require an explicit local CSV path")
+    return _combined_data(Path(path).read_bytes(), sampling_hz=sampling_hz,
+                          kind="digitized", digest=C18_RECONSTRUCTED_CSV_SHA256)
 
 
 def _least_squares(rows: list[tuple[float, ...]], target: Sequence[float],
@@ -616,6 +622,10 @@ def run_c18_tasks(
     *,
     epochs: int | None = None,
     use_digitized: bool = False,
+    use_synthetic: bool = False,
+    digitized_path: str | Path | None = None,
+    training_sha256: str | None = None,
+    validation_sha256: str | None = None,
     dynamic_seeds: Sequence[int] = (18, 19, 20),
     dynamic_fit: str = "output-feedback",
 ) -> C18Tasks:
@@ -624,9 +634,9 @@ def run_c18_tasks(
     Task C defaults to 50 recurrent epochs. An explicit epochs limit applies
     to both neural networks. The previous one-step fit is selectable.
 
-    CSV paths are accepted for CLI use. ``use_digitized=True`` explicitly runs
-    the figure reconstruction demo; it does not validate the original measured
-    data experiment. Missing one member is never filled with unrelated data.
+    CSV paths are accepted for CLI use. Synthetic data require explicit opt-in.
+    Digitized data require an explicitly supplied local file. No missing member
+    is filled with unrelated data and no checksum authenticates authorship.
     """
     if dynamic_fit not in ("output-feedback", "one-step"):
         raise ValueError("dynamic_fit must be 'output-feedback' or 'one-step'")
@@ -636,26 +646,42 @@ def run_c18_tasks(
     dynamic_epochs = (
         50 if epochs is None and dynamic_fit == "output-feedback" else parallel_epochs
     )
-    if use_digitized:
-        if training is not None or validation is not None:
-            raise ValueError("use_digitized cannot be combined with supplied C18 data")
-        training, validation = c18_digitized_data()
+    if type(use_synthetic) is not bool or type(use_digitized) is not bool:
+        raise ValueError("C18 mode flags must be booleans")
+    if use_digitized and use_synthetic:
+        raise ValueError("C18 data modes cannot be combined")
+    if use_synthetic or use_digitized:
+        if any(value is not None for value in (
+            training, validation, training_sha256, validation_sha256
+        )):
+            raise ValueError("C18 data modes cannot be combined with supplied data")
+        if use_synthetic:
+            if digitized_path is not None:
+                raise ValueError("digitized_path requires use_digitized")
+            training, validation = c18_synthetic_data()
+        else:
+            training, validation = c18_digitized_data(path=digitized_path)
+    elif digitized_path is not None:
+        raise ValueError("digitized_path requires use_digitized")
     elif training is None or validation is None:
-        raise ValueError(
-            "C18 requires both training and validation data; use_digitized=True selects only the reconstruction demo"
-        )
+        raise ValueError("C18 requires both training and validation data or use_synthetic=True")
     if isinstance(training, (str, Path)):
-        training = load_c18_csv(training)
+        training = load_c18_csv(training, expected_sha256=training_sha256)
+    elif training_sha256 is not None:
+        raise ValueError("training_sha256 requires a CSV path")
     if isinstance(validation, (str, Path)):
-        validation = load_c18_csv(validation)
+        validation = load_c18_csv(validation, expected_sha256=validation_sha256)
+    elif validation_sha256 is not None:
+        raise ValueError("validation_sha256 requires a CSV path")
     if not isinstance(training, C18DataSet) or not isinstance(validation, C18DataSet):
         raise TypeError("C18 inputs must be C18DataSet instances or CSV paths")
     if training.sampling_hz != validation.sampling_hz:
         raise ValueError("C18 training and validation sampling rates must match")
     if (
-        training.kind == "digitized" or validation.kind == "digitized"
+        training.kind in {"synthetic", "digitized"}
+        or validation.kind in {"synthetic", "digitized"}
     ) and training.kind != validation.kind:
-        raise ValueError("C18 digitized data cannot be mixed with another data source")
+        raise ValueError("C18 synthetic or digitized data cannot be mixed with another data source")
     if (
         training.thickening == validation.thickening
         and training.force == validation.force

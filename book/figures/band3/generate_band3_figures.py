@@ -1,4 +1,7 @@
-"""Generate all 12 reproducible Band III figures (Anwendungen) in PDF and SVG."""
+"""Generate the ten active Band III M6 figures in PDF and SVG.
+
+III.7 and III.12 use inline TeX. Their former external artwork is retired.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +16,6 @@ import matplotlib
 import numpy as np
 from matplotlib.container import BarContainer
 from matplotlib.gridspec import GridSpec
-from matplotlib.patches import FancyBboxPatch
 from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 
@@ -37,9 +39,6 @@ from argesim_benchmarks.models.c07_constrained_pendulum import (  # noqa: E402
 from argesim_benchmarks.models.c09_fuzzy_tanks import c09_run_benchmark  # noqa: E402
 from argesim_benchmarks.models.c10_dining_philosophers import c10_task_a  # noqa: E402
 from argesim_benchmarks.models.c12_collision import c12_task_a  # noqa: E402
-from argesim_benchmarks.models.c18_nonlinear_identification import (  # noqa: E402
-    c18_digitized_data,
-)
 from argesim_benchmarks.models.c19_groundwater import (  # noqa: E402
     c19_analytical_transient,
     c19_homogeneous_transient,
@@ -923,93 +922,6 @@ def fig_06_parallel_studies(out_dir: Path) -> tuple[float, float]:
     return float(w_in * 72.0), float(h_in * 72.0)
 
 
-def fig_07_sciml_c18_ident(out_dir: Path) -> tuple[float, float]:
-    """III.7: C18 digitized 100 Hz identification (ARX vs static/recurrent ANN)."""
-    train_ds, val_ds = c18_digitized_data()
-    sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
-    c18_gap = sciml["negative_results"]["c18_identification_gap"]
-
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.58)
-    fig.set_constrained_layout_pads(h_pad=0.06, hspace=0.08)
-
-    # Panel A: Digitized 100 Hz force signal (validation segment) & thickening
-    t_val = np.arange(len(val_ds.force)) / val_ds.sampling_hz
-    t_tr = np.arange(len(train_ds.force)) / train_ds.sampling_hz
-    ax_a.plot(t_tr[:800], train_ds.force[:800], color=PALETTE["slate"], alpha=0.75, lw=1.0, label="Training: Kraft F (100 Hz)")
-    ax_a.plot(t_val[:800], val_ds.force[:800], color=PALETTE["blue"], lw=1.2, label="Validierung: Kraft F (100 Hz)")
-    ax_a.plot(t_val[:800], np.asarray(val_ds.thickening[:800]) * 5.0, "--", color=PALETTE["orange"], lw=1.0, label="Validierung: 5\u00b7Verdickung u(t)")
-    _panel_title(ax_a, "A", "C18: 100-Hz-Signale (digitalisiert)")
-    ax_a.set_xlabel("Zeit t [s]")
-    ax_a.set_ylabel("Normierte Amplitude [1]")
-    ax_a.set_ylim(-0.3, 5.5)
-    format_de_axis(ax_a)
-    _external_legend_below(ax_a, y_anchor=-0.24, ncol=2, fontsize=7.2)
-
-    # Panel B: Validation correlation comparison (ARX vs Parallel ANN vs Dynamic ANN)
-    models = [
-        "ARX\n(linear)",
-        "Par.\nANN",
-        "Dyn. ANN\n(1-Schritt)",
-        "Dyn. ANN\n(Freilauf)",
-    ]
-    corrs = [
-        c18_gap["linear_arx_val_corr"],
-        c18_gap["parallel_ann_val_corr"],
-        c18_gap["dynamic_ann_one_step_val_corr"],
-        c18_gap["dynamic_ann_free_run_val_corr"],
-    ]
-    pub_refs = [0.94, 0.98, 0.98, 0.98]
-    x_pos = np.arange(len(models)) * 1.75
-    w = 0.36
-    b1 = ax_b.bar(
-        x_pos - w * 1.12,
-        corrs,
-        width=w,
-        color=PALETTE["blue"],
-        label="5-Hz-Unterabtastung (Rekonstr.)",
-    )
-    b2 = ax_b.bar(
-        x_pos + w * 1.12,
-        pub_refs,
-        width=w,
-        color=PALETTE["grid"],
-        edgecolor=PALETTE["slate"],
-        label="Histor. 100-Hz-Lit. (Beli\u010d)",
-    )
-    ax_b.bar_label(
-        b1,
-        labels=[format_de_number(v, 3) for v in corrs],
-        padding=4,
-        fontsize=6.2,
-        color=PALETTE["ink"],
-    )
-    ax_b.bar_label(
-        b2,
-        labels=[format_de_number(v, 3) for v in pub_refs],
-        padding=4,
-        fontsize=6.2,
-        color=PALETTE["slate"],
-    )
-    ax_b.set_xticks(x_pos)
-    ax_b.set_xticklabels(models, fontsize=7.2)
-    ax_b.set_xlim(-0.88, x_pos[-1] + 0.88)
-    ax_b.set_ylim(0.0, 1.22)
-    _panel_title(ax_b, "B", "Identifikationsl\u00fccke (Validierung)")
-    ax_b.set_ylabel("Korrelationskoeffizient r [1]")
-    format_de_axis(ax_b, axis="y")
-    _external_legend_below(ax_b, y_anchor=-0.24, ncol=1, fontsize=7.2)
-
-    _assert_figure_layout_clean(fig, "fig_III_07_sciml_c18_ident")
-    w_in, h_in = fig.get_size_inches()
-    save_figure(
-        fig,
-        "fig_III_07_sciml_c18_ident",
-        out_dir,
-        title="SciML Systemidentifikation an C18",
-    )
-    return float(w_in * 72.0), float(h_in * 72.0)
-
-
 def fig_08_neural_operators_compare(out_dir: Path) -> tuple[float, float]:
     """III.8: Multi-seed Neural Operator comparison & resolution transfer."""
     sciml = json.loads(DATA_M4_SCIML.read_text(encoding="ascii"))
@@ -1606,180 +1518,6 @@ def fig_11_mpc_c13_crane(out_dir: Path) -> tuple[float, float]:
     return float(w_in * 72.0), float(h_in * 72.0)
 
 
-def _draw_zone(
-    ax,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    title: str,
-    detail: str,
-    fc: str,
-    ec: str,
-) -> None:
-    box = FancyBboxPatch(
-        (x, y),
-        w,
-        h,
-        boxstyle="round,pad=0.015,rounding_size=0.03",
-        facecolor=fc,
-        edgecolor=ec,
-        linewidth=1.2,
-    )
-    ax.add_patch(box)
-    ax.text(
-        x + w / 2.0,
-        y + h * 0.75,
-        title,
-        ha="center",
-        va="center",
-        fontsize=7.0,
-        fontweight="bold",
-        color=PALETTE["navy"],
-        linespacing=1.12,
-    )
-    ax.text(
-        x + w / 2.0,
-        y + h * 0.30,
-        detail,
-        ha="center",
-        va="center",
-        fontsize=7.0,
-        color=PALETTE["ink"],
-        linespacing=1.15,
-    )
-
-
-def fig_12_method_selection_map(out_dir: Path) -> tuple[float, float]:
-    """III.12: Systematic decision map across stiffness, sparsity, events, constraints & OOD."""
-    fig, (ax_a, ax_b) = make_figure(1, 2, width_frac=1.0, aspect=0.62)
-    fig.set_constrained_layout_pads(w_pad=0.06, wspace=0.08)
-
-    # Panel A: Classical Solver Selection Map (Stiffness vs Event/Coupling Sparsity)
-    ax_a.set_xlim(0.0, 1.0)
-    ax_a.set_ylim(0.0, 1.0)
-    ax_a.set_xticks([0.25, 0.75])
-    ax_a.set_xticklabels(["Nichtsteif\n(\u03ba \u2248 1\u201310)", "Steif / DAE\n(\u03ba \u226b 10\u00b2)"], fontsize=7.5)
-    ax_a.set_yticks([0.25, 0.74])
-    ax_a.set_yticklabels(["Dicht\ngekoppelt", "Lokal /\nereignisdiskret"], fontsize=7.5)
-    ax_a.grid(False)
-
-    _draw_zone(
-        ax_a,
-        0.025,
-        0.05,
-        0.45,
-        0.40,
-        "Explizite RK",
-        "rk23, rk45, FSAL\n+ Brent-Events",
-        "#EAF2F8",
-        PALETTE["blue"],
-    )
-    _draw_zone(
-        ax_a,
-        0.525,
-        0.05,
-        0.45,
-        0.40,
-        "Implizit & DAE",
-        "esdirk32, Radau,\nBDF, RATTLE,\nIDAS",
-        "#FCEEE8",
-        PALETTE["orange"],
-    )
-    _draw_zone(
-        ax_a,
-        0.025,
-        0.54,
-        0.45,
-        0.40,
-        "Explizite\nQSS1\u20134",
-        "Quantisierung,\nDEVS, HyperTime,\nD2Q9-LBM",
-        "#EBF5F3",
-        PALETTE["green"],
-    )
-    _draw_zone(
-        ax_a,
-        0.525,
-        0.54,
-        0.45,
-        0.40,
-        "Steife QSS /\nPDES",
-        "LIQSS, mLIQSS,\nLIQSS-BDF,\nCMB / TW",
-        "#FDF6E7",
-        PALETTE["amber"],
-    )
-    _panel_title(ax_a, "A", "Methodenwahl: Klassische Solver")
-    ax_a.set_xlabel("Steifigkeit & Zwangsbedingungen")
-    ax_a.set_ylabel("Koppelstruktur & Ereignisdichte")
-
-    # Panel B: SciML, ROM & Control Regime Map (Query Budget vs OOD / Safety Risk)
-    ax_b.set_xlim(0.0, 1.0)
-    ax_b.set_ylim(0.0, 1.0)
-    ax_b.set_xticks([0.25, 0.75])
-    ax_b.set_xticklabels(["Wenig Anfragen\n/ kleines N", "Viele Anfragen\n(> Break-Even)"], fontsize=7.5)
-    ax_b.set_yticks([0.25, 0.74])
-    ax_b.set_yticklabels(["In-Dist.\n(vertraut)", "OOD / Schranken\n& Sicherheit"], fontsize=7.5)
-    ax_b.grid(False)
-
-    _draw_zone(
-        ax_b,
-        0.025,
-        0.05,
-        0.45,
-        0.40,
-        "Klassisch /\nPOD",
-        "DST-Strang,\nPOD-ROM\n(0 Training)",
-        "#EAF2F8",
-        PALETTE["blue"],
-    )
-    _draw_zone(
-        ax_b,
-        0.525,
-        0.05,
-        0.45,
-        0.40,
-        "Neural\nOperators",
-        "FNO, TFNO,\nUNO, CoDA-NO,\nModal",
-        "#F4EEF7",
-        PALETTE["purple"],
-    )
-    _draw_zone(
-        ax_b,
-        0.025,
-        0.54,
-        0.45,
-        0.40,
-        "Kalman / MPC",
-        "Offset-Free MPC,\nLuenberger /\nKalman",
-        "#EBF5F3",
-        PALETTE["green"],
-    )
-    _draw_zone(
-        ax_b,
-        0.525,
-        0.54,
-        0.45,
-        0.40,
-        "Hybrid + UQ",
-        "Monitor testen,\nGrenzen und\nR\u00fcckfall pr\u00fcfen",
-        "#FDF6E7",
-        PALETTE["amber"],
-    )
-    _panel_title(ax_b, "B", "Methodenwahl: SciML & Regelung")
-    ax_b.set_xlabel("Anfragebudget & Datenbasis")
-    ax_b.set_ylabel("Generalisierung & Sicherheit")
-
-    _assert_figure_layout_clean(fig, "fig_III_12_method_selection_map")
-    w_in, h_in = fig.get_size_inches()
-    save_figure(
-        fig,
-        "fig_III_12_method_selection_map",
-        out_dir,
-        title="Systematische Methodenwahl-Landkarte",
-    )
-    return float(w_in * 72.0), float(h_in * 72.0)
-
-
 GENERATORS = [
     ("fig_III_01_comparison_methodology", "III.1", fig_01_comparison_methodology),
     ("fig_III_02_argesim_classic_benchmarks", "III.2", fig_02_argesim_classic_benchmarks),
@@ -1787,12 +1525,10 @@ GENERATORS = [
     ("fig_III_04_c19r_groundwater", "III.4", fig_04_c19r_groundwater),
     ("fig_III_05_cp2_cavity_study", "III.5", fig_05_cp2_cavity_study),
     ("fig_III_06_parallel_studies", "III.6", fig_06_parallel_studies),
-    ("fig_III_07_sciml_c18_ident", "III.7", fig_07_sciml_c18_ident),
     ("fig_III_08_neural_operators_compare", "III.8", fig_08_neural_operators_compare),
     ("fig_III_09_rollout_ood_uq_hybrid", "III.9", fig_09_rollout_ood_uq_hybrid),
     ("fig_III_10_pod_rom_kalman", "III.10", fig_10_pod_rom_kalman),
     ("fig_III_11_mpc_c13_crane", "III.11", fig_11_mpc_c13_crane),
-    ("fig_III_12_method_selection_map", "III.12", fig_12_method_selection_map),
 ]
 
 

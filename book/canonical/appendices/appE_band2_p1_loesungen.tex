@@ -43,7 +43,7 @@
     \item Stufe~4 ($c_4=1$): $c \leftarrow 4$, $\statevec{k}_4 = (-0{,}46281250;\; -0{,}87708333 - 0{,}20\cdot(-0{,}46281250))\transpose = (-0{,}46281250;\; -0{,}78452083)\transpose$.
   \end{itemize}
   Nach dem verworfenen Versuch steht der versteckte Z\"ahler auf $c = 4$.
-  \item \textbf{Wiederholung und korrekte Modellierung:} Beim erneuten Start bei $(0, \statevec{y}_0)$ springt $c$ auf $5$ (zuf\"allig bleibt $\statevec{k}_1 = (0, -1)\transpose$ nur wegen $y_2(0)=0$ gleich, aber bereits $\statevec{k}_2$ am zweiten Versuch erh\"alt $c = 6$ statt $c = 2$ und verf\"alscht das gesamte D\"ampfungsgesetz!). Eine vertragsgem\"a{\ss}e Formulierung macht eine zeitabh\"angige D\"ampfung explizit als Funktion von $t$ (z.\,B.\ $\delta(t)$) oder einen Schaltvorgang als expliziten Modus $\sigma$ in \texttt{HybridMode}.
+  \item \textbf{Wiederholung und korrekte Modellierung:} Bei der in der Aufgabe verlangten erneuten Auswertung von $\statevec{k}_1$ bei $(0, \statevec{y}_0)$ springt $c$ auf $5$ (zuf\"allig bleibt $\statevec{k}_1 = (0, -1)\transpose$ nur wegen $y_2(0)=0$ gleich, aber bereits $\statevec{k}_2$ am zweiten Versuch erh\"alt $c = 6$ statt $c = 2$ und verf\"alscht das gesamte D\"ampfungsgesetz). Beim internen Wiederholungsversuch von \texttt{rk23} bleibt dagegen $\statevec{k}_1$ gespeichert. Der f\"unfte Aufruf geh\"ort dann schon zur neuen zweiten Stufe. Eine vertragsgem\"a{\ss}e Formulierung macht eine zeitabh\"angige D\"ampfung explizit als Funktion von $t$ (z.\,B.\ $\delta(t)$) oder einen Schaltvorgang als expliziten Modus $\sigma$ in \texttt{HybridMode}.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_1_3}: C++20-Signatur und DAE-Residualvertrag}
@@ -76,8 +76,8 @@
 \subsection*{L\"osung zu \aufgref{ex:II_1_4}: Entwurf eines deterministischen Logging- und Manifest-Wrappers}
 \label{sol:II_1_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Warum direktes Logging in \texttt{rhs}, blo{\ss}e \texttt{(t, state)}-Hooks und nachtr\"agliche Auswertung scheitern:} Ein adaptiver Integrator ruft \texttt{rhs} f\"ur Zwischenstufen $k_2\dots k_6$, f\"ur verworfene Schrittversuche und f\"ur FSAL auf; eine globale Liste in \texttt{rhs} vermischt daher verworfene Probeauswertungen mit akzeptierten Schritten und bricht die Zustandslosigkeit. Umgekehrt reicht ein Hook nur mit \texttt{(t, state)} nicht aus, weil er weder die zwischengespeicherte Endpunktableitung noch den solverinternen eingebetteten Fehlersch\"atzer kennt --- und eine nachtr\"agliche Neuauswertung von \texttt{rhs} ver\"andert den Aufrufz\"ahler \texttt{rhs\_evaluations}, verf\"alscht also genau die interne RHS-Sequenzprotokollierung.
-  \item \textbf{Saubere Observer-Architektur \"uber akzeptierte Schrittdatens\"atze:} Man bel\"asst \texttt{rhs} streng zustandslos und l\"asst den Integrator nach jedem akzeptierten Schritt einen unver\"anderlichen Diagnose-Datensatz\\ \mbox{\texttt{AcceptedStepRecord(t\_prev, t\_curr, y\_curr, rhs\_curr, err\_est, h)}}\\ an einen externen Observer \"ubergeben, der den ohnehin berechneten FSAL-Endpunkt $\statevec{f}(t_n, \statevec{y}_n)$ sowie den lokalen Fehlersch\"atzer ohne Zusatzaufrufe von \texttt{rhs} zwischenspeichert (sauber getrennt von einer optionalen reinen Lese-Protokollierung abgelehnter Schrittversuche). Unter deterministischen Laufbedingungen (gleiche Schrittfolge, keine Callback-Seiteneffekte auf den L\"oserzustand) bleiben alle RHS-Auswertungen bitgenau identisch, und alle Diagnose-Datens\"atze werden gemeinsam mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme im \texttt{TraceabilityManifest} abgelegt.
+  \item \textbf{Grenzen der Protokollierung:} Eine globale Liste in \texttt{rhs} erfasst auch Zwischenstufen und verworfene Versuche und verletzt den Vertrag einer zustandslosen rechten Seite. Die letzte Ableitung eines akzeptierten Schritts kann schon die erste des n\"achsten sein (FSAL). Die Aufrufe lassen sich daher nicht einzeln den akzeptierten Schritten zuordnen. Ein Hook mit \texttt{(t, state)} kennt weder die gespeicherte Endpunktableitung noch den eingebetteten Fehlersch\"atzer. Eine sp\"atere Neuauswertung von \texttt{rhs} am Endpunkt liefert bei deterministischer rechter Seite wieder die Ableitung, aber keinen eingebetteten Sch\"atzer. Sie erh\"oht die Gesamtzahl der Aufrufe. Der bereits gespeicherte Solverz\"ahler \texttt{rhs\_evaluations} bleibt unver\"andert.
+  \item \textbf{Saubere Observer-Architektur \"uber akzeptierte Schrittdatens\"atze:} Im Entwurf bel\"asst man \texttt{rhs} streng zustandslos und l\"asst den Integrator nach jedem akzeptierten Schritt einen unver\"anderlichen Diagnose-Datensatz\\ \mbox{\texttt{AcceptedStepRecord(t\_prev, t\_curr, y\_curr, rhs\_curr, err\_est, h)}}\\ an einen externen Observer \"ubergeben, der den ohnehin berechneten FSAL-Endpunkt $\statevec{f}(t_n, \statevec{y}_n)$ sowie den lokalen Fehlersch\"atzer ohne Zusatzaufrufe von \texttt{rhs} zwischenspeichert (sauber getrennt von einer optionalen reinen Lese-Protokollierung abgelehnter Schrittversuche). Unter deterministischen Laufbedingungen (gleiche Schrittfolge, keine Callback-Seiteneffekte auf den L\"oserzustand) bleiben alle RHS-Auswertungen bitgenau identisch, und alle Diagnose-Datens\"atze werden gemeinsam mit Solvername, Toleranzen, Git-Commit und SHA-256-Pr\"ufsumme in einem \texttt{TraceabilityManifest} erfasst. Beide Datens\"atze geh\"oren zum Entwurf.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -111,16 +111,16 @@
   Da $E_n > 1$, wird der Schritt \textbf{verworfen}. Der Fehlerspeicher $E_{\mathrm{alt}} = 0{,}5$ (ebenso wie $t, \statevec{y}, \statevec{k}_1$) bleibt unver\"andert! Nach der Ablehnungsregel (\algref{alg:II_2_adaptive_fsal}) mit $p = 5$ folgt:
   \[
     \hstep_{\mathrm{neu}} = 0{,}2\unit{s} \cdot \max\bigl(0{,}2,\; \min\bigl(0{,}9,\; 0{,}9\cdot 3{,}2^{-1/5}\bigr)\bigr)
-    = 0{,}2\unit{s} \cdot (0{,}9 \cdot 0{,}792447) \approx 0{,}142640\unit{s}.
+    = 0{,}18\unit{s} \cdot 3{,}2^{-1/5} \approx 0{,}142640\unit{s}.
   \]
   \item \textbf{Akzeptanz im Wiederholungsversuch ($E_n = 0{,}25 \le 1$) mit PI-Regler:}
   Einsetzen von $E_n = 0{,}25$ und $E_{\mathrm{alt}} = 0{,}5$ in \glref{eq:II_2_pi_regler} liefert:
   \[
     \mathrm{factor} = 0{,}9 \cdot 0{,}25^{-0{,}7/5} \cdot 0{,}5^{0{,}4/5}
     = 0{,}9 \cdot 0{,}25^{-0{,}14} \cdot 0{,}5^{0{,}08}
-    \approx 0{,}9 \cdot 1{,}214195 \cdot 0{,}946058 \approx 1{,}033829.
+    \approx 1{,}033829.
   \]
-  Der Wert liegt in $[0{,}2;\, 5{,}0]$, sodass $\hstep_{\mathrm{n\ddot{a}chst}} = 0{,}142640\unit{s} \cdot 1{,}033829 \approx 0{,}147466\unit{s}$ und $E_{\mathrm{alt}} \leftarrow 0{,}25$ gesetzt werden.
+  Der Faktor liegt in $[0{,}2;\, 5{,}0]$. Mit den ungerundeten Werten folgt $\hstep_{\mathrm{n\ddot{a}chst}} = \hstep_{\mathrm{neu}}\cdot\mathrm{factor} \approx 0{,}147466\unit{s}$. Der Fehlerspeicher wird auf $E_{\mathrm{alt}}=0{,}25$ gesetzt.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_2_3}: Nichtmonotone Hermite-Ausgabe und Intervallisolierung}
@@ -161,16 +161,16 @@
   \[
     E_{\mathrm{Her}} \le \frac{(0{,}2)^4 \cdot 1}{384} = \frac{0{,}0016}{384} \approx 4{,}1667\cdot 10^{-6}.
   \]
-  Am Mittelpunkt $\theta = 1/2$ ($t = 0{,}1\unit{s}$) ergibt die Auswertung von \glref{eq:II_2_hermite} mit $x_0 = 1$, $\tdot{x}_0 = -1$, $x_1 = \mathrm{e}^{-0{,}2} \approx 0{,}81873075$ und $\tdot{x}_1 = -\mathrm{e}^{-0{,}2}$:
+  Am Mittelpunkt $\theta = 1/2$ ($t = 0{,}1\unit{s}$) ergibt die Auswertung von \glref{eq:II_2_hermite} mit $x_0 = 1$, $\tdot{x}_0 = -1$, $x_1=E=\mathrm{e}^{-0{,}2}$ und $\tdot{x}_1=-E$ den Wert
   \[
-    p(0{,}1) = \frac{1 + 0{,}81873075}{2} + \frac{0{,}2}{8}(-1 + 0{,}81873075) \approx 0{,}90483365.
+    p(0{,}1) = \frac{1 + E}{2} + \frac{0{,}2}{8}(-1 + E) \approx 0{,}90483365.
   \]
-  Gegen\"uber $\mathrm{e}^{-0{,}1} \approx 0{,}90483742$ betr\"agt der tats\"achliche Fehler $3{,}773\cdot 10^{-6} \le 4{,}167\cdot 10^{-6}$.
-  \item \textbf{Gronwall-Defektschranke:} Mit $e_0 = 0$, $L = 1$, $\tau = 0{,}1\unit{s}$ und der maximalen Defektnorm $d \approx 6{,}013\cdot 10^{-5}$ (angenommen bei $t \approx 0{,}0429\unit{s}$, w\"ahrend der Defekt an den R\"andern verschwindet) liefert \glref{eq:II_2_gronwall_dense}:
+  Gegen\"uber $\mathrm{e}^{-0{,}1} \approx 0{,}90483742$ betr\"agt der tats\"achliche Fehler etwa $3{,}773\cdot 10^{-6} \le 4{,}167\cdot 10^{-6}$.
+  \item \textbf{Gronwall-Defektschranke:} Schreibe $p(t)=1-t+Bt^2+At^3$. Die beiden Bedingungen bei $t=\hstep$ liefern \[ A=\frac{2(1-E)-\hstep(1+E)}{\hstep^3},\qquad B=\frac{3(E-1)+\hstep(2+E)}{\hstep^2}. \] Damit ist $D(t)=\tdot p(t)+p(t)=t[(2B-1)+(3A+B)t+At^2]$. An beiden R\"andern gilt $D=0$. Die quadratische Gleichung $D'(t)=0$ hat die L\"osungen $t\approx0{,}042928$ und $0{,}158405$ in Sekunden. Die zugeh\"origen Defekte betragen rund $-6{,}013\cdot10^{-5}$ und $5{,}610\cdot10^{-5}$. Mit $d=\max\abs{D}$, $e_0=0$, $L=1$ und $\tau=0{,}1\unit{s}$ liefert \glref{eq:II_2_gronwall_dense}
   \[
     \abs{x(0{,}1) - p(0{,}1)} \le d\,\frac{\mathrm{e}^{0{,}1} - 1}{1} \approx 6{,}013\cdot 10^{-5} \cdot 0{,}105171 \approx 6{,}324\cdot 10^{-6}.
   \]
-  Die Gronwall-Schranke ist konservativer als die direkte Interpolationsschranke ($4{,}167\cdot 10^{-6}$), weil sie beim Betragnehmen des Defekts $\abs{\tdot{p} + p}$ Vorzeichenwechsel und Fehlerausl\"oschung von $\tdot{p} - \tdot{x}$ ignoriert und die Worst-Case-Verst\"arkung $\mathrm{e}^{L\tau}$ unterstellt.
+  Der Defekt ist auf $(0,0{,}1]$ negativ. Seine innere Nullstelle liegt erst bei $t\approx0{,}1020\unit{s}$. Die gr\"o{\ss}ere Schranke entsteht hier schon dadurch, dass wir $\abs{D(s)}$ durch sein Maximum ersetzen und statt des abklingenden Faktors $\mathrm{e}^{-(\tau-s)}$ aus der Fehlergleichung $(p-x)'=-(p-x)+D$ den wachsenden Faktor $\mathrm{e}^{\tau-s}$ verwenden.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -224,11 +224,11 @@
 \begin{enumerate}[label=\alph*)]
   \item \textbf{F\"arbung $c(i, j) = (i + 2j) \bmod 5$:}
   Zwei Knoten $(i, j)$ und $(i', j')$ beeinflussen auf einem nichtperiodischen Gitter mit $5$-Punkte-Stern dieselbe Zeile $(p, q)$ der Jacobi-Matrix nur, wenn beide innerhalb der $1$-Nachbarschaft von $(p, q)$ liegen --- ihr Manhattan-Abstand betr\"agt dann h\"ochstens $2$. F\"ur alle Verschiebungen $(\Delta i, \Delta j) \neq (0, 0)$ mit $\abs{\Delta i} + \abs{\Delta j} \le 2$ nimmt $\Delta i + 2\Delta j$ die Werte $\{\pm 1, \pm 2, \pm 3, \pm 4\}$ an --- keiner davon ist durch $5$ teilbar! Daher haben je zwei Knoten derselben Farbe mindestens Abstand~$3$ und \"uberlappen in keiner Zeile: $5$ gest\"orte einseitige FD-Auswertungen zuz\"uglich $1$ Basisauswertung $\statevec{f}(\statevec{y}_0)$ (sofern nicht ohnehin wiederverwendet; bei zentralen Differenzen $10$ Auswertungen) gen\"ugen unabh\"angig von $n_x, n_y$.
-  \item \textbf{Asymptotischer Operationsquotient f\"ur $d = 2145$, $b = 33$:}
+  \item \textbf{Quotient der Aufwandsterme f\"ur $d = 2145$, $b = 33$:}
   \[
     \frac{d^3}{d\,b^2} = \left(\frac{d}{b}\right)^2 = \left(\frac{2145}{33}\right)^2 = 65^2 = 4225.
   \]
-  Die Band-LU reduziert die f\"uhrende Flop-Ordnung der Matrixfaktorisierung um den asymptotischen Faktor~$4225$ (wobei der tats\"achliche Laufzeitgewinn je nach Fill-in, Pivotisierung, Cache-Hierarchie und RHS-Kosten kleiner ausf\"allt).
+  Hier ist $b$ die halbe Bandbreite bei fortlaufendem $y$-Index. Die Zahl $4225$ vergleicht nur die Potenzterme ohne Vorfaktoren. Sie begrenzt den Laufzeitgewinn nicht. Auf ihn wirken unter anderem Pivotisierung, zus\"atzliche Nichtnulleintr\"age, Speicherzugriffe und die Kosten der rechten Seite.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_3_4}: Radau-IIA-Innenfehler und nichtnormale Fehlerverst\"arkung}
@@ -297,8 +297,8 @@
 \subsection*{L\"osung zu \aufgref{ex:II_4_4}: Singul\"are St\"orung und RATTLE-Astgrenze}
 \label{sol:II_4_4}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Schranke der singul\"aren St\"orung:} F\"ur $0 < \epsilon < 1$ lautet die exakte Differenz $u_*(s) - u_\epsilon(s) = \frac{\epsilon}{1 - \epsilon}\bigl(\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}\bigr)$. Da $0 \le \mathrm{e}^{-s/\epsilon} < \mathrm{e}^{-s} \le 1$ f\"ur alle $s \ge 0$ gilt, liegt die Klammer stets in $[0, 1)$, womit $\max_{s\ge 0}\abs{u_*(s) - u_\epsilon(s)} \le \frac{\epsilon}{1 - \epsilon}$ folgt.
-  \item \textbf{RATTLE-Schrittgrenze:} F\"ur $\statevec{q}_0 = (\ell, 0)\transpose$, $\statevec{v}_0 = \zero$, $\statevec{a} = (0, -g)\transpose$ und $\statevec{n} = (1, 0)\transpose$ ist $\statevec{a}_* = (\ell,\; -\tfrac{1}{2}g\hstep^2)\transpose$, also $\statevec{b} = (0,\; -\tfrac{1}{2}g\hstep^2)\transpose$. Positivit\"at des Radikanden $\ell^2 - \statevec{b}\transpose\statevec{b} > 0$ verlangt $\frac{1}{4}g^2\hstep^4 < \ell^2 \iff \hstep < \sqrt{2\ell/g}$.
+  \item \textbf{Schranke der singul\"aren St\"orung:} F\"ur $0 < \epsilon < 1$ lautet die exakte Differenz $u_*(s) - u_\epsilon(s) = \frac{\epsilon}{1 - \epsilon}\bigl(\mathrm{e}^{-s} - \mathrm{e}^{-s/\epsilon}\bigr)$. Da $0 < \mathrm{e}^{-s/\epsilon} \le \mathrm{e}^{-s} \le 1$ f\"ur alle $s \ge 0$ gilt und die beiden Exponentialterme genau bei $s=0$ gleich sind, liegt die Klammer stets in $[0, 1)$, womit $\max_{s\ge 0}\abs{u_*(s) - u_\epsilon(s)} \le \frac{\epsilon}{1 - \epsilon}$ folgt.
+  \item \textbf{RATTLE-Schrittgrenze:} F\"ur $\statevec{q}_0 = (\ell, 0)\transpose$, $\statevec{v}_0 = \zero$, $\statevec{a} = (0, -g)\transpose$ und $\statevec{n} = (1, 0)\transpose$ ist $\statevec{a}_* = (\ell,\; -\tfrac{1}{2}g\hstep^2)\transpose$, also $\statevec{b} = (0,\; -\tfrac{1}{2}g\hstep^2)\transpose$. Positivit\"at des Radikanden $\ell^2 - \statevec{b}\transpose\statevec{b} > 0$ verlangt $\frac{1}{4}g^2\hstep^4 < \ell^2 \iff \hstep < \sqrt{2\ell/g}$. Der Grenzwert $\sqrt{2\ell/g}$ ist das Supremum. Bei Gleichheit verschwindet der Radikand, daher gibt es keine gr\"o{\ss}te zul\"assige Schrittweite.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
@@ -309,7 +309,7 @@
 \subsection*{L\"osung zu \aufgref{ex:II_5_1}: Verlorener Flug und Ereignis-Zeitbudget}
 \label{sol:II_5_1}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Scheitel-Isolierung:} F\"ur $q(t) = t - t^2$ sind $q(0) = 0$ und $q(1{,}25) = -0{,}3125\unit{m}$ (Produkt $0$, von einem naiven Produktw\"achter \"ubersehen). Der Scheitel liegt bei $t_{\mathrm{Scheitel}} = v_0/g_0 = 0{,}5\unit{s}$ mit $q(0{,}5) = 0{,}25\unit{m} > 0$. Auf dem fallenden Teilintervall $[0{,}5;\, 1{,}25]\unit{s}$ gilt $q(0{,}5) > 0$ und $q(1{,}25) < 0$, sodass \texttt{brentq} den Treffer exakt bei $t_* = 1{,}0\unit{s}$ mit $v^- = -1{,}0\unit{m/s}$ findet.
+  \item \textbf{Scheitel-Isolierung:} F\"ur $q(t) = t - t^2$ sind $q(0) = 0$ und $q(1{,}25) = -0{,}3125\unit{m}$ (Produkt $0$, von einem naiven Produktw\"achter \"ubersehen). Der Scheitel liegt bei $t_{\mathrm{Scheitel}} = v_0/g_0 = 0{,}5\unit{s}$ mit $q(0{,}5) = 0{,}25\unit{m} > 0$. Auf dem fallenden Teilintervall $[0{,}5;\, 1{,}25]\unit{s}$ gilt $q(0{,}5) > 0$ und $q(1{,}25) < 0$. Aus $q(t)=t(1-t)$ folgt dort analytisch $t_*=1\unit{s}$ mit $v^-=-1\unit{m/s}$. Auf dieser Klammer liefert \texttt{brentq} mit der Standardtoleranz $10^{-12}\unit{s}$ eine N\"aherung an $t_*$.
   \item \textbf{Zul\"assiger Bahnfehler:} Aus \glref{eq:II_5_time_budget} stehen $\varepsilon_{\mathrm{Zeit}} - \varepsilon_{\mathrm{B}} = 10\,\mu\mathrm{s} - 2\,\mu\mathrm{s} = 8\,\mu\mathrm{s}$ zur Verf\"ugung; mit $m = 0{,}5\unit{m/s}$ betr\"agt das H\"ohen- bzw.\ W\"achterbudget $\eta \le 0{,}5\unit{m/s} \cdot 8\cdot 10^{-6}\unit{s} = 4\,\mu\mathrm{m}$.
 \end{enumerate}
 
@@ -368,11 +368,11 @@
   \]
 \end{enumerate}
 
-\subsection*{L\"osung zu \aufgref{ex:II_6_2}: Zwei Geber am Differenzintegrator und konfluenter \"Ubergang}
+\subsection*{L\"osung zu \aufgref{ex:II_6_2}: Zwei Geber am Differenzintegrator und geb\"undelter Eingang}
 \label{sol:II_6_2}
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Meldungszeitpunkte:} Da $\tdot{x}_1 = \tdot{x}_2 = 1$ und $\dq = 0{,}25$, erreichen beide Geber bei exakt denselben Zeitpunkten $t_k = 0{,}25\unit{s},\; 0{,}50\unit{s},\; 0{,}75\unit{s},\; 1{,}00\unit{s}$ gleichzeitig ihr Quantum.
-  \item \textbf{Scheinfehler bei sequentiellem Vorr\"ucken:} Wird $x_3$ nach Empfang der ersten Meldung ($q_1 = 0{,}25, q_2 = 0$) f\"alschlich um $\Delta\tau = 0{,}05$ vorger\"uckt, akkumuliert es pro Takt $\Delta x_3 = 0{,}25 \cdot 0{,}05 = 0{,}0125$ (bzw.\ $-0{,}0125$ bei umgekehrter Reihenfolge). Die konfluente Parallel-DEVS-Regel sammelt bei $(t_k, 0)$ beide Ausgaben zuerst ein, sodass $q_1 - q_2 = 0$ und $x_3(t) \equiv 0$ exakt gewahrt bleiben.
+  \item \textbf{Scheinfehler bei sequentiellem Vorr\"ucken:} Wird $x_3$ nach Empfang der ersten Meldung ($q_1 = 0{,}25, q_2 = 0$) f\"alschlich um $\Delta\tau = 0{,}05$ vorger\"uckt, akkumuliert es pro Takt $\Delta x_3 = 0{,}25 \cdot 0{,}05 = 0{,}0125$ (bzw.\ $-0{,}0125$ bei umgekehrter Reihenfolge). Parallel DEVS sammelt bei $(t_k,0)$ beide Ausgaben in einen Bag. Der nicht selbst f\"allige Integrator verarbeitet ihn einmal extern, sodass $q_1-q_2=0$ und $x_3(t)\equiv0$ gewahrt bleiben.
 \end{enumerate}
 
 \subsection*{L\"osung zu \aufgref{ex:II_6_3}: Relaiskette und Pr\"ufsumme in \texttt{nsa\_devs}}

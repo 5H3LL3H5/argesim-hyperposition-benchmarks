@@ -782,6 +782,8 @@ def run_w08(
             str(dpi),
             "--require-german-umlauts",
         ]
+        if edition != "gesamtausgabe":
+            render_cmd.append("--allow-even-blank-pages")
         if render_out_dir is not None:
             render_cmd.extend(["--out-dir", str(render_out_dir / edition)])
         if use_docker_pymupdf:

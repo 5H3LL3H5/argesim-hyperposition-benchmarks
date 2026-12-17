@@ -17,6 +17,11 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
+try:
+    from . import c18_rights_guard
+except ImportError:
+    import c18_rights_guard
+
 CORE = frozenset((
     'core_bachelor', 'cp2_feldlabor', 'cp2_genauigkeit', 'kavitaet_verlauf',
     'pdes_partitionierung', 'qss_pruefung', 'revisionspruefung',
@@ -217,6 +222,10 @@ def compatibility(root: Path, items: dict[str, str], raw: dict[str, str],
     def paths(prefix: str):
         return (p for p in sorted(items) if p.startswith(prefix) and visible(p))
 
+    if 'argesim_benchmarks/data/c18_synthetic_traces.csv' in raw:
+        notice = 'docs/C18_FIGURE_RECONSTRUCTION.md'
+        assign(notice, notice)
+
     core = 'labs/core_bachelor/'
     direct = {
         'pruefen.py': core + 'experiments/pruefen.py',
@@ -363,6 +372,10 @@ def verify_archive(root: Path, archive: Path, *, expected_commit: str, edition: 
     repository_head(root)
     expected = commit(root, expected_commit)
     items = tree(root, expected)
+    try:
+        c18_rights_guard.check_tree(items)
+    except c18_rights_guard.RightsReject as error:
+        raise Reject(str(error)) from error
     require(isinstance(edition, str) and bool(edition), 'expected explicit edition')
     require(revision(root, items) == edition, 'trusted source edition mismatch')
     if manifest is not None:
@@ -430,6 +443,10 @@ def verify_archive(root: Path, archive: Path, *, expected_commit: str, edition: 
                                 stream_hash(source)  # Reads through the nested CRC checks.
         extra = names - set(expected_members) - {META, INDEX} - expanded
         require(not extra, f'unexpected archive members: {sorted(extra)}')
+        try:
+            c18_rights_guard.check_zip(package)
+        except c18_rights_guard.RightsReject as error:
+            raise Reject(str(error)) from error
         # Every regular member has now been streamed and CRC-checked exactly in
         # its content category. No extraction and no repeated whole-ZIP scan.
     return {'commit': declared, 'expected_commit': expected, 'edition': edition,

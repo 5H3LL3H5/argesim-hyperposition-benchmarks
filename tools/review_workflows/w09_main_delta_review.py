@@ -289,6 +289,13 @@ def analyze_delta_impact(
             if row.get("chapter"):
                 directly_impacted_chapters.add(row["chapter"])
 
+    # Inline TeX drawings have no standalone asset in the CSV figure registry.
+    w05_registry = root / common.DIDACTIC_EXCELLENCE_REL / "figure_audit/figure_registry_v11.json"
+    if w05_registry.is_file():
+        for row in common.read_json_ascii(w05_registry)["figures"]:
+            if row.get("source_kind") == "inline_tex" and row["source_code"] in all_touched_paths:
+                impacted_figures.add(row["figure_id"])
+
     # Transitive BFS across didactic_graph unlocks edges
     traversed_edges: list[dict[str, str]] = []
     seed_chapters: set[str] = set(directly_impacted_chapters) | set(immediate_downstream)

@@ -67,7 +67,7 @@ Warum erreichen sowohl die Mittelpunktregel als auch Heuns Verfahren eine h\"ohe
   \statevec{k}_2 = \statevec{f}(t_n + c_2 \hstep,\; \statevec{y}_n + a_{21}\hstep \statevec{k}_1), \qquad
   \statevec{y}_{n+1} = \statevec{y}_n + \hstep(b_1 \statevec{k}_1 + b_2 \statevec{k}_2).
 \]
-Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
+Wir setzen beim lokalen Vergleich $y_n=y(t_n)$ und nehmen $f\in C^2$ in einer Umgebung von $(t_n,y_n)$ an. Um die Parameter $(c_2, a_{21}, b_1, b_2)$ systematisch so zu w\"ahlen, dass m\"oglichst viele Potenzen von $\hstep$ mit der exakten Taylor-Reihe \"ubereinstimmen, berechnen wir f\"ur eine skalare Gleichung $\tdot{y} = f(t, y)$ zun\"achst die exakte zweite Zeitableitung nach der Kettenregel $\tddot{y} = f_t + f_y \tdot{y} = f_t + f_y f$. Nach \satzref{satz:I_3_taylor} lautet die exakte Entwicklung:
 \begin{equation}
   y(t_n + \hstep) = y(t_n) + \hstep f + \frac{\hstep^2}{2}(f_t + f_y f) + \bigO(\hstep^3).
   \label{eq:I_5_exakt_taylor2}
@@ -81,7 +81,7 @@ Einsetzen in die zweistufige Fortschrittsformel $y_{n+1} = y_n + \hstep(b_1 k_1 
   y_{n+1} = y_n + \hstep(b_1 + b_2)f + \hstep^2\bigl(b_2 c_2 f_t + b_2 a_{21} f_y f\bigr) + \bigO(\hstep^3).
   \label{eq:I_5_rk_taylor2}
 \end{equation}
-Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert die exakten Bedingungen zweiter Ordnung:
+Der Koeffizientenvergleich von \glref{eq:I_5_rk_taylor2} mit \glref{eq:I_5_exakt_taylor2} liefert hinreichende Bedingungen f\"ur mindestens zweite Ordnung. Soll diese f\"ur alle glatten, auch zeitabh\"angigen Gleichungen gelten, sind sie ebenso notwendig. Die Testgleichungen $\tdot y=1$, $\tdot y=t$ und $\tdot y=y$ bei $t_n=0$, $y_n=1$ liefern der Reihe nach
 \[
   b_1 + b_2 = 1, \qquad b_2 c_2 = \frac{1}{2}, \qquad b_2 a_{21} = \frac{1}{2} \quad (\text{also } a_{21} = c_2).
 \]
@@ -150,7 +150,7 @@ Warum bewirkt ein lokaler Schrittfehler der Ordnung $\hstep^{p+1}$ am Ende eines
 
 \begin{definitionbox}[Lokaler Abschneidefehler, Konsistenz und globaler Fehler]
 \label{def:I_5_fehler}
-Sei $\statevec{y}(t)$ die exakte L\"osung von \glref{eq:I_5_awp}.
+Sei $\statevec{y}(t)$ die exakte L\"osung von \glref{eq:I_5_awp} auf dem festen Intervall $[\tzero,\tend]$. Wir unterscheiden $\statevec{y}(\tzero)$ vom eventuell gest\"orten numerischen Startwert $\statevec{y}_0$.
 \begin{enumerate}
   \item Der \textbf{lokale Schrittfehler} (Abweichung nach einem Schritt ausgehend vom \emph{exakten} Zustand $\statevec{y}(t_n)$) ist
   \begin{equation}
@@ -158,7 +158,7 @@ Sei $\statevec{y}(t)$ die exakte L\"osung von \glref{eq:I_5_awp}.
     \label{eq:I_5_lokaler_fehler}
   \end{equation}
   und $\statevec{d}_{n+1}(\hstep) = \statevec{\tau}_{n+1}(\hstep)/\hstep$ hei{\ss}t \textbf{normierter lokaler Abschneidefehler}.
-  \item Das Einschrittverfahren hat \textbf{Konsistenzordnung $p \ge 1$}, falls f\"ur jede hinreichend glatte L\"osung eine Konstante $C > 0$ existiert, sodass f\"ur alle hinreichend kleinen $\hstep > 0$:
+  \item Das Einschrittverfahren hat mindestens \textbf{Konsistenzordnung $p\ge1$}, wenn f\"ur jedes betrachtete Anfangswertproblem mit $\statevec{f}\in C^p$ auf einer Umgebung der L\"osungsbahn (damit $\statevec{y}\in C^{p+1}$ wie beim Stufenvergleich in \abschnref{subsec:I_5_rk}) Konstanten $C>0$ und $\hstep_0>0$ existieren, mit denen f\"ur alle $0<\hstep\le\hstep_0$ und alle $t_n\in[\tzero,\tend-\hstep]$ gleichm\"a{\ss}ig gilt
   \begin{equation}
     \norm{\statevec{\tau}_{n+1}(\hstep)} \le C\,\hstep^{p+1}
     \quad\Longleftrightarrow\quad
@@ -178,14 +178,14 @@ Im n\"achsten Schritt ben\"otigen wir, dass kleine St\"orungen des Eingangszusta
     \le L\norm{(\statevec{u}+\hstep\statevec{k}_1(\statevec{u})) - (\statevec{v}+\hstep\statevec{k}_1(\statevec{v}))}
     \le L(1 + \hstep L)\norm{\statevec{u} - \statevec{v}},
   \]
-  dass $\norm{\statevec{\Phi}_{\mathrm{H}}(t,\statevec{u},\hstep) - \statevec{\Phi}_{\mathrm{H}}(t,\statevec{v},\hstep)} \le L\left(1 + \frac{\hstep L}{2}\right)\norm{\statevec{u}-\statevec{v}} \le L_\Phi\norm{\statevec{u}-\statevec{v}}$ f\"ur beschr\"anktes $\hstep \le \hstep_{\max}$. Allgemein ist jedes explizite RK-Verfahren auf einem Lipschitz-Feld selbst Lipschitz-stetig in $\statevec{y}$ mit einer Konstanten $L_\Phi$.
+  dass $\norm{\statevec{\Phi}_{\mathrm{H}}(t,\statevec{u},\hstep) - \statevec{\Phi}_{\mathrm{H}}(t,\statevec{v},\hstep)} \le L\left(1 + \frac{\hstep L}{2}\right)\norm{\statevec{u}-\statevec{v}} \le L_\Phi\norm{\statevec{u}-\statevec{v}}$ f\"ur beschr\"anktes $\hstep \le \hstep_{\max}$. F\"ur ein explizites RK-Verfahren sei $L$ an allen ben\"otigten Stufenzeiten und -zust\"anden g\"ultig. Induktion \"uber die Stufen liefert als Schranke f\"ur die Lipschitz-Konstante von $\statevec{k}_i$ den Wert $D_i=L(1+\hmax\sum_{j<i}\abs{a_{ij}}D_j)$. Die gewichtete Summe hat somit $L_\Phi=\sum_i\abs{b_i}D_i$, unabh\"angig von $\hstep\le\hmax$.
 \end{itemize}
 
-Diese Lipschitz-Stetigkeit von $\statevec{\Phi}$ sichert die \textbf{Nullstabilit\"at} des Einschrittverfahrens --- also Beschr\"anktheit gegen\"uber St\"orungen bei $\hstep \to 0$ --- und erm\"oglicht den folgenden Konvergenzsatz (Lax--Richtmyer-Prinzip f\"ur Einschrittverfahren) \cite{hairer1993nonstiff}.
+Damit w\"achst eine Eingangsst\"orung pro Schritt h\"ochstens um den Faktor $1+\hstep L_\Phi$. Auf einem festen Zeitintervall bleibt das Produkt dieser Faktoren beschr\"ankt (Nullstabilit\"at). Aus Stabilit\"at und Konsistenz folgern wir hier die Konvergenz f\"ur Einschrittverfahren \cite{hairer1993nonstiff}.
 
 \begin{satzbox}[Konvergenz expliziter Einschrittverfahren]
 \label{satz:I_5_konvergenz}
-Das Einschrittverfahren \glref{eq:I_5_einschritt} besitze auf $[\tzero, \tend]$ die Konsistenzordnung $p \ge 1$ (\glref{eq:I_5_konsistenzordnung} mit Konstante $C$) und eine in $\statevec{y}$ Lipschitz-stetige Inkrementfunktion $\statevec{\Phi}$ mit Konstante $L_\Phi \ge 0$. Dann gilt f\"ur jede gleichm\"a{\ss}ige Schrittweite $\hstep = (\tend - \tzero)/N > 0$ und alle $n \in \{0, 1, \dots, N\}$ die globale Fehlerabsch\"atzung
+Die exakte L\"osung existiere auf $[\tzero,\tend]$. F\"ur \glref{eq:I_5_einschritt} gelte \glref{eq:I_5_konsistenzordnung} dort gleichm\"a{\ss}ig mit $p\ge1$, $C$ und $\hstep_0$. Die Inkrementfunktion $\statevec{\Phi}$ sei in $\statevec{y}$ mit derselben Konstante $L_\Phi\ge0$ f\"ur alle zul\"assigen Zeiten und $0<\hstep\le\hmax$ Lipschitz-stetig. Die exakten und numerischen Zust\"ande m\"ussen im Geltungsbereich bleiben und alle Stufen definiert sein. Dann gilt f\"ur das gleichm\"a{\ss}ige Gitter mit $0<\hstep=(\tend-\tzero)/N\le\min(\hstep_0,\hmax)$ und $0\le n\le N$ die Absch\"atzung
 \begin{equation}
   \norm{\errvec_n} = \norm{\statevec{y}(t_n) - \statevec{y}_n}
   \le
@@ -195,7 +195,7 @@ Das Einschrittverfahren \glref{eq:I_5_einschritt} besitze auf $[\tzero, \tend]$ 
   \end{cases}
   \label{eq:I_5_konvergenz}
 \end{equation}
-Insbesondere konvergiert das Verfahren bei exaktem Start ($\errvec_0 = \zero$) mit globaler Konvergenzordnung $p$: $\max_{0 \le n \le N}\norm{\errvec_n} = \bigO(\hstep^p)$.
+Insbesondere konvergiert das Verfahren bei exaktem Start ($\errvec_0 = \zero$) mit mindestens Ordnung $p$, also $\max_{0 \le n \le N}\norm{\errvec_n} = \bigO(\hstep^p)$.
 \end{satzbox}
 
 \begin{proof}
@@ -288,7 +288,7 @@ Aus \glref{eq:I_5_euler_energie} folgt eine entscheidende Unterscheidung, die h\
     \ln\!\left(\frac{E_N}{E_0}\right) = \frac{T}{\hstep}\ln\!\bigl(1 + (\hstep\angfreq)^2\bigr) = T\angfreq^2\hstep + \bigO(\hstep^3) \xrightarrow{\;\hstep \to 0\;} 0.
   \]
   Auf jedem festen Intervall $[0, T]$ konvergiert die numerische Energie also mit Ordnung $1$ gegen $E_0$ (in \tabref{tab:I_5_energie} sinkt der relative Zuwachs bei $T = 1{,}0\unit{s}$ beim Verkleinern von $\hstep = 0{,}05\unit{s}$ auf $0{,}01\unit{s}$ von $+22{,}02\,\%$ auf $+4{,}08\,\%$). Dies steht in vollem Einklang mit \satzref{satz:I_5_konvergenz}.
-  \item \textbf{Energiedrift bei langen L\"aufen mit festem $\hstep > 0$:} H\"alt man umgekehrt eine noch so kleine Schrittweite $\hstep > 0$ fest und verl\"angert die Simulationszeit $T \to \infty$, w\"achst die Energie exponentiell wie $E(T)/E_0 \approx \exp(\angfreq^2 \hstep T)$ \"uber alle Grenzen --- bei $\hstep = 0{,}05\unit{s}$ nach $10\unit{s}$ bereits um $+631{,}60\,\%$ und selbst bei $\hstep = 0{,}01\unit{s}$ noch um $+49{,}17\,\%$.
+  \item \textbf{Energiedrift bei langen L\"aufen mit festem $\hstep > 0$:} H\"alt man umgekehrt eine noch so kleine Schrittweite $\hstep > 0$ fest und verl\"angert die Simulationszeit $T \to \infty$, w\"achst die Energie f\"ur $T=N\hstep$ exakt wie $E(T)/E_0 = \exp\bigl(T\ln(1+\angfreq^2\hstep^2)/\hstep\bigr)$ \"uber alle Grenzen (die Rate ist f\"ur kleines $\hstep$ n\"aherungsweise $\angfreq^2\hstep$) --- bei $\hstep = 0{,}05\unit{s}$ nach $10\unit{s}$ bereits um $+631{,}60\,\%$ und selbst bei $\hstep = 0{,}01\unit{s}$ noch um $+49{,}17\,\%$.
   \item \textbf{Kleine s\"akulare Drift bei \texttt{rk4}/\texttt{rk45} gegen\"uber beschr\"anktem Energiefehler symplektischer Verfahren:} Wie \tabref{tab:I_5_energie} zeigt, dr\"ucken h\"ohere nicht-symplektische Verfahren mit fester Schrittweite (\texttt{rk4}) oder adaptiver Schrittweitenregelung (\texttt{rk45}) die Energiedrift bei endlichem $\hstep > 0$ bzw.\ fester Toleranz drastisch herunter, behalten auf langen Horizonten jedoch eine kleine s\"akulare Drift (bei $\rtol = 10^{-4}$ verliert \texttt{rk45} \"uber zehn Sekunden bereits $-0{,}0395\,\%$, und selbst bei $\rtol = 10^{-8}$ verbleibt eine Restdrift von $-0{,}000005\,\%$). Adaptive Regler steuern n\"amlich nur den lokalen Diskretisierungsfehler, nicht Erhaltungsgr\"o{\ss}en. Auch symplektische Integratoren wie das St\"ormer--Verlet-Verfahren (\kapref{ch:I_8}) erhalten die physikalische Energie $E$ bei festem $\hstep > 0$ \emph{nicht} exakt (f\"ur die Parameter aus \tabref{tab:I_5_energie} sinkt sie schon im ersten St\"ormer--Verlet-Schritt mit $\hstep = 0{,}05\unit{s}$ von $E_0 = 0{,}25\unit{J}$ auf $E_1 = 0{,}249993765625\unit{J}$). F\"ur den linearen harmonischen Oszillator besitzt St\"ormer--Verlet unter der Stabilit\"atsbedingung $0 < \hstep\angfreq < 2$ jedoch eine \emph{exakte} quadratische modifizierte Energieinvariante $\tilde{H}_{\hstep}$, sodass $E_n$ bei festem $\hstep$ dauerhaft eine beschr\"ankte $\bigO(\hstep^2)$-Oszillation ohne s\"akulare Drift ausf\"uhrt. Bei allgemeinen nichtlinearen Hamilton-Systemen liefert die R\"uckw\"artsfehleranalyse hingegen nur eine formale bzw.\ abgestutzte modifizierte Hamilton-Funktion, die unter Glattheits- bzw.\ Analytizit\"atsannahmen, hinreichend kleinem festem $\hstep$ und auf kompakten Phasenraumgebieten \"uber endliche (bei Analytizit\"at exponentiell lange) Zeitintervalle n\"aherungsweise erhalten bleibt --- niemals aber bedingungslos f\"ur beliebige Schrittweiten oder unbegrenzte Zeiten. Exakte Energieerhaltung gelingt bei quadratischen Hamilton-Funktionen bzw.\ quadratischen Invarianten bereits mit der impliziten Mittelpunktregel, w\"ahrend f\"ur allgemeine Hamilton-Funktionen diskrete Gradienten-, Average-Vector-Field-(AVF)- oder Projektionsverfahren eingesetzt werden.
 \end{enumerate}
 
@@ -446,20 +446,20 @@ Die untere Dezimalgrenze ist ab-, die obere aufgerundet. Damit schlie{\ss}t das 
 
 \begin{algorithmus}[Generischer expliziter Runge--Kutta-Integrator]
 \label{alg:I_5_erk}
-\textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$.\\
+\textbf{Eingabe:} $\statevec{f}(t,\statevec{y})$, $[\tzero, \tend]$, $\statevec{y}_0$, nominale Schrittweite $\hstep_{\mathrm{nom}} > 0$, Butcher-Tableau $(\mat{A}, \statevec{b}, \statevec{c})$ der Stufenzahl $s$, Maximalzahl Schritte $N_{\max}$ und endliche absolute Zeilensummentoleranz $\tau_A\ge0$ (Vorgabe $10^{-14}$ in Binary64, $0$ bei exakter Rechnung).\\
 \textbf{Ausgabe:} Zeitgitter $(t_n)$, Zustandsfolge $(\statevec{y}_n)$, Z\"ahler $(\mathrm{accepted\_steps}, \mathrm{rhs\_evals})$.
 \begin{enumerate}
-  \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $n \leftarrow 0$, $\mathrm{evals} \leftarrow 0$.
+  \item Pr\"ufe alle numerischen Eingaben auf Endlichkeit und fordere $\tzero\le\tend$, $\hstep_{\mathrm{nom}}>0$ sowie ganze $N_{\max},s\ge1$. Pr\"ufe die Dimensionen $s\times s,s,s$ von $\mat{A},\statevec{b},\statevec{c}$, $a_{ij}=0$ f\"ur $j\ge i$ und $c_1=0$ jeweils exakt. Vergleiche f\"ur $i=2,\dots,s$ den Wert $c_i$ mit $\sum_{j<i}a_{ij}$ (Abweichung im Betrag h\"ochstens $\tau_A$, summiere von links nach rechts mit aufsteigendem $j$). Brich bei nicht endlicher Teilsumme ab. Bei Verletzung brich mit Fehler ab. Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $n \leftarrow 0$, $\mathrm{evals} \leftarrow 0$. Speichere $(\tzero,\statevec{y}_0)$ auch bei $\tzero=\tend$.
   \item Solange $t < \tend$:
   \begin{enumerate}
     \item Falls $n \ge N_{\max}$: Fehler (\texttt{max\_steps} \"uberschritten).
-    \item Klemme letzten Schritt exakt auf den Rand: $\hstep \leftarrow \min(\hstep_{\mathrm{nom}}, \tend - t)$.
-    \item \textbf{Gleitkomma-Unterlaufschutz:} Falls $t + \hstep = t$ (Aufl\"osungsgrenze): Fehler ausl\"osen.
+    \item Setze $r=\tend-t$ und $\hstep=\min(\hstep_{\mathrm{nom}},r)$. W\"ahle als Zielzeit $t_+=\tend$ bei $r\le\hstep_{\mathrm{nom}}$, sonst $t_+=\min(\tend,t+\hstep)$. So bleibt das vorgegebene Ende auch dann erhalten, wenn $t+(\tend-t)$ gerundet davon abweicht.
+    \item \textbf{Gleitkomma-Unterlaufschutz:} Falls $r$ oder $t+\hstep$ nicht endlich ist oder $t_+\le t$ (Aufl\"osungsgrenze): Fehler ausl\"osen.
     \item F\"ur $i = 1, \dots, s$:
       $\statevec{u}_i \leftarrow \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$; \quad
-      $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep, \statevec{u}_i)$; \quad $\mathrm{evals} \leftarrow \mathrm{evals} + 1$.
+      $t_i=t_+$ bei $c_i=1$, sonst $t_i=t+c_i\hstep$. Pr\"ufe vor dem Feldaufruf $t_i$ und alle Komponenten von $\statevec{u}_i$ auf Endlichkeit. Setze $\statevec{k}_i \leftarrow \statevec{f}(t_i, \statevec{u}_i)$; \quad $\mathrm{evals} \leftarrow \mathrm{evals} + 1$. Pr\"ufe sofort auch jede Komponente von $\statevec{k}_i$. Brich bei jedem nicht endlichen Stufenwert mit Fehler ab.
     \keepnextitem\item $\statevec{y} \leftarrow \statevec{y} + \hstep \sum_{i=1}^s b_i \statevec{k}_i$; pr\"ufe Endlichkeit jeder Komponente.
-    \resetitembreak\item $t \leftarrow \min(\tend, t + \hstep)$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
+    \resetitembreak\item $t \leftarrow t_+$; $n \leftarrow n + 1$; speichere $(t, \statevec{y})$.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
@@ -471,7 +471,7 @@ Die untere Dezimalgrenze ist ab-, die obere aufgerundet. Damit schlie{\ss}t das 
 Die modulare Python-Implementierung von \texttt{euler} und \texttt{rk4} (exakt nach \algref{alg:I_5_erk} inklusive Endlichkeitsschutz und \texttt{SolverStats}) steht in \texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{explicit.py}}. Den Vertragstest zu $\tdot{y} = -2y$ finden Sie in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{rk4\_vertrag.py}}; kompakte Einzelversuche zum Energiewachstum des Euler-Verfahrens sowie zur Konvergenzordnung von Runge--Kutta-Verfahren bieten die Mini-Experimente \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me01\_euler\_energy\_growth}/} und \texttt{\mbox{labs}/\allowbreak\mbox{\_mini\_experiments}/\allowbreak\mbox{me02\_rk\_convergence\_order}/}.
 \end{laborbox}
 
-Das Listing zeigt die beiden Heun-Stufen. Der bereits eingef\"uhrte Modellvertrag \texttt{InitialValueProblem} verlangt endliche Anfangsdaten und $t_0<t_{\mathrm{end}}$. Seine Methode \texttt{evaluate} pr\"uft bei beiden Stufen die Zustandsdimension und die Endlichkeit der Auswertung. Der Integrator pr\"uft Schrittbudget, Zeitfortschritt und Endzustand. Die Vergleichsrechnung nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
+Das Listing zeigt die beiden Heun-Stufen. Der Modellvertrag \texttt{InitialValueProblem} (wie zuvor eingef\"uhrt) verlangt endliche Anfangsdaten und $t_0<t_{\mathrm{end}}$. Seine Methode \texttt{evaluate} pr\"uft bei beiden Stufen die Zustandsdimension und die Endlichkeit der Auswertung. Der Integrator pr\"uft Schrittbudget, Zeitfortschritt und Endzustand. Die Vergleichsrechnung nutzt \texttt{solve\_ivp} aus \texttt{\mbox{argesim\_benchmarks.runtime}} f\"ur \texttt{euler} und \texttt{rk4}, um die empirische Konvergenzordnung $p_{\mathrm{beob}} = \log_2\bigl(E(\hstep)/E(\hstep/2)\bigr)$ zu messen.
 
 \begin{argesimlisting}[language=Python]{Empirische Konvergenzstudie f\"ur Euler, Heun und RK4 in Python.}
 import math
@@ -590,7 +590,7 @@ Alle drei Verfahren streben sauber gegen ihre theoretischen Ordnungen $1$, $2$ u
 \begin{merksatz}[Konsistenz plus Nullstabilit\"at ergibt Konvergenz]
 Ein lokaler Schrittfehler der Ordnung $\bigO(\hstep^{p+1})$ f\"uhrt bei hinreichender Regularit\"at der Differentialgleichung, lokaler Konsistenz ($p \ge 1$) und Stabilit\"at (Lipschitz-Stetigkeit der Inkrementfunktion / Nullstabilit\"at) durch Aufsummieren \"uber $N = (\tend - \tzero)/\hstep$ Schritte auf dem festen endlichen Intervall $[\tzero, \tend]$ f\"ur $\hstep \to 0$ zur globalen Konvergenzordnung $\bigO(\hstep^p)$. Auf einem festen Intervall $[0, T]$ konvergiert unter diesen Voraussetzungen so auch eine glatte Gr\"o{\ss}e $E(\statevec{y}(t))$ gegen ihren exakten Wert $E(\statevec{y}_{\mathrm{exakt}}(t))$ (und gegen $E_0$, sofern $E$ eine exakte Invariante der ODE ist).
 
-Bei festem Schritt zeigt \tabref{tab:I_5_energie} den Unterschied zwischen Drift und einer beschr\"ankten Energieschwankung. F\"ur den linearen Oszillator mit $0<h\omega<2$ erh\"alt St\"ormer--Verlet die oben hergeleitete modifizierte quadratische Energie.
+Bei festem Schritt zeigt \tabref{tab:I_5_energie} den Unterschied zwischen Drift und einer beschr\"ankten Energieschwankung. F\"ur den linearen Oszillator setzen wir $u=\angfreq q$, $s=\hstep\angfreq\in(0,2)$, $a=1-s^2/2$ und $b=1-s^2/4>0$. Ein St\"ormer--Verlet-Schritt (Kick--Drift--Kick) bildet $(u,v)$ auf $(au+sv,av-sbu)$ ab. In $b(au+sv)^2+(av-sbu)^2$ heben sich die Mischterme auf. Wegen $a^2+s^2b=1$ bleibt $bu^2+v^2$. Damit erh\"alt das Verfahren die modifizierte Energie $\tilde H_{\hstep}=\tfrac{m}{2}(bu^2+v^2)$.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

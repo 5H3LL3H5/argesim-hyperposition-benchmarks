@@ -34,7 +34,7 @@ _EVIDENCE = {
     "C17R": "Default ODE trajectories validated. The spatial FHP-I comparison uses a published single-run statistic. [C17R results](docs/PUBLISHED_REFERENCE_CHECKS.md#c17r-default-ode-and-spatial-comparison)",
     "C18": "ARX, static and recurrent networks implemented. Figure reconstruction executable. Original training and validation recordings missing. [Provenance](docs/C18_FIGURE_RECONSTRUCTION.md)",
     "C19R": "Groundwater profiles, continuous and scheduled treatment. The 1 m grid retains spatial error at breakthrough and near the disks. [Accuracy](docs/PUBLISHED_REFERENCE_CHECKS.md#c19r-spatial-and-time-accuracy)",
-    "C20": "Layout, blocking, rework and disruptions. 360 runs on three generated order books, 36 transport replays. [Experiment](docs/C20_EXPERIMENT_20261120.json)",
+    "C20": "Layout, blocking, rework and disruptions. 360 runs with three generated order books per order scenario (nine distinct books), 36 internal transport replays. [Experiment](docs/C20_EXPERIMENT_20261120.json)",
     "C21": "Published contact and pendulum quantities, plus residual checks on three RLC realizations.",
     "C22": "Published jockeying, abandonment and class waiting-time records.",
     "CP1": "Serial/parallel RK4, pair and rope decompositions. Published ten-population endpoint for Task B.",

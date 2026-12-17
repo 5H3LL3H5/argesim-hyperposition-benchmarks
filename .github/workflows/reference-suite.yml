@@ -11,7 +11,37 @@ permissions:
   contents: read
 
 jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build_studienbuch.py --check-manifest-edition --expected-edition v12.0
+
+  required:
+    name: Required reference tests
+    if: always()
+    needs: [manifest, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require manifest and all four interpreters
+        env:
+          MANIFEST: ${{ needs.manifest.result }}
+          MATRIX: ${{ needs.test.result }}
+          PY310: ${{ needs.test.outputs.py310 }}
+          PY311: ${{ needs.test.outputs.py311 }}
+          PY312: ${{ needs.test.outputs.py312 }}
+          PY313: ${{ needs.test.outputs.py313 }}
+        run: test "$MANIFEST/$MATRIX/$PY310/$PY311/$PY312/$PY313" = success/success/success/success/success/success
+
   test:
+    needs: manifest
+    outputs:
+      py310: ${{ steps.passed.outputs.py310 }}
+      py311: ${{ steps.passed.outputs.py311 }}
+      py312: ${{ steps.passed.outputs.py312 && steps.diode.outcome || '' }}
+      py313: ${{ steps.passed.outputs.py313 && steps.ruff.outcome == 'success' && steps.fast_gate.outcome || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -49,15 +79,25 @@ jobs:
         if: matrix.python-version == '3.12'
         run: python -m pip install ".[dae]"
       - name: Unit tests
+        id: unit
         run: python -m unittest discover -s tests -v
+      - name: Record completed interpreter
+        if: success() && steps.unit.outcome == 'success'
+        id: passed
+        env:
+          VERSION: ${{ matrix.python-version }}
+        run: echo "py${VERSION//./}=success" >> "$GITHUB_OUTPUT"
       - name: Independent diode trajectory comparison
+        id: diode
         if: matrix.python-version == '3.12'
         run: python scripts/c21_dae_reference.py
       - name: Ruff
+        id: ruff
         if: matrix.python-version == '3.13'
         run: |
           python -m pip install ruff==0.15.21
           ruff check --no-fix .
       - name: Fast quality gate
+        id: fast_gate
         if: matrix.python-version == '3.13'
         run: python scripts/run_quality_gates.py --gate fast

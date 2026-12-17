@@ -40,6 +40,21 @@ def _combine(
     return result
 
 
+def _step_endpoint(t: float, h: float, bound: float) -> float:
+    """Use the prescribed final time even if t + (bound - t) rounds away from it."""
+    if not math.isfinite(h):
+        raise IntegrationError("step size must be finite")
+    return bound if h == bound - t else min(bound, t + h)
+
+
+def _stage_offset(h: float, numerator: int, denominator: int) -> float:
+    """Preserve the usual order unless the intermediate product overflows."""
+    product = numerator * h
+    if math.isfinite(product):
+        return product / denominator
+    return (numerator / denominator) * h
+
+
 def _fixed_step(
     problem: InitialValueProblem,
     step: float,
@@ -64,11 +79,12 @@ def _fixed_step(
         if len(times) - 1 >= step_limit:
             raise IntegrationError(f"{method} exceeded max_steps")
         h = min(h_nominal, problem.t_bound - t)
-        if t + h == t:
+        end = _step_endpoint(t, h, problem.t_bound)
+        if end <= t:
             raise IntegrationError(f"{method} step no longer advances time")
         y, used = advance(problem, t, y, h)
         evaluations += used
-        t = min(problem.t_bound, t + h)
+        t = end
         if problem._record_step(times, states, t, y):
             break
 
@@ -101,7 +117,8 @@ def _rk4_step(
     k1 = problem.evaluate(t, y)
     k2 = problem.evaluate(t + h / 2.0, _combine(y, h, ((0.5, k1),)))
     k3 = problem.evaluate(t + h / 2.0, _combine(y, h, ((0.5, k2),)))
-    k4 = problem.evaluate(t + h, _combine(y, h, ((1.0, k3),)))
+    end = _step_endpoint(t, h, problem.t_bound)
+    k4 = problem.evaluate(end, _combine(y, h, ((1.0, k3),)))
     return _combine(
         y,
         h,
@@ -225,7 +242,8 @@ def rk45(
         if accepted + rejected >= step_limit:
             raise IntegrationError("rk45 exceeded max_steps")
         h = min(h, maximum_step, problem.t_bound - t)
-        if (h < minimum_step and h < problem.t_bound - t) or t + h == t:
+        end = _step_endpoint(t, h, problem.t_bound)
+        if (h < minimum_step and h < problem.t_bound - t) or end <= t:
             raise IntegrationError("rk45 required a step below min_step")
 
         if k1 is None:
@@ -233,15 +251,15 @@ def rk45(
             evaluations += 1
         k2 = problem.evaluate(t + h / 5.0, _combine(y, h, ((1.0 / 5.0, k1),)))
         k3 = problem.evaluate(
-            t + 3.0 * h / 10.0,
+            t + _stage_offset(h, 3, 10),
             _combine(y, h, ((3.0 / 40.0, k1), (9.0 / 40.0, k2))),
         )
         k4 = problem.evaluate(
-            t + 4.0 * h / 5.0,
+            t + _stage_offset(h, 4, 5),
             _combine(y, h, ((44.0 / 45.0, k1), (-56.0 / 15.0, k2), (32.0 / 9.0, k3))),
         )
         k5 = problem.evaluate(
-            t + 8.0 * h / 9.0,
+            t + _stage_offset(h, 8, 9),
             _combine(
                 y,
                 h,
@@ -254,7 +272,7 @@ def rk45(
             ),
         )
         k6 = problem.evaluate(
-            t + h,
+            end,
             _combine(
                 y,
                 h,
@@ -278,7 +296,7 @@ def rk45(
                 (11.0 / 84.0, k6),
             ),
         )
-        k7 = problem.evaluate(t + h, y5)
+        k7 = problem.evaluate(end, y5)
         y4 = _combine(
             y,
             h,
@@ -298,7 +316,7 @@ def rk45(
         )
 
         if error_norm <= 1.0:
-            t = min(problem.t_bound, t + h)
+            t = end
             y = y5
             accepted += 1
             if problem._record_step(times, states, t, y):

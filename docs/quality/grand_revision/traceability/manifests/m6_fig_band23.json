@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-05T04:55:00Z",
+  "generated_utc": "2026-12-14T14:40:04Z",
   "records": [
     {
       "artifact_id": "m6:fig:fig_II_01_software_architecture",
@@ -57,7 +57,9 @@
         "book/figures/band2/fig_II_02_adaptive_fsal_dense.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/embedded23.py",
-      "input_data_sha256": "81138235e2321a09e5ce8113ed031f1fdd75c8070ead6d287a860dffbe6e8f80"
+      "input_data_sha256": "09f9c5487b2a177e5667c65f056ed422412bb3367748b4d863451b4e016ae7e6",
+      "previous_input_data_sha256": "81138235e2321a09e5ce8113ed031f1fdd75c8070ead6d287a860dffbe6e8f80",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_03_implicit_newton_jacobian",
@@ -140,26 +142,31 @@
         }
       },
       "input_data_path": "argesim_benchmarks/solvers/dae.py",
-      "input_data_sha256": "6b7eb76e1b0af49fde029c880d5e02b424fc180f35265e2b86f56ec067b17147"
+      "input_data_sha256": "926bac28f02a2ba13ee8e783ca3fcf4c70346c798c6aa95d25d5481b3d8d1a72",
+      "previous_input_data_sha256": "6b7eb76e1b0af49fde029c880d5e02b424fc180f35265e2b86f56ec067b17147",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_05_event_localization_brent",
       "artifact_type": "figure",
-      "git_commit": "5e6cdea9174c491afb6fd07d564b91faa9ff3b90",
+      "git_commit": "f23abe6e97808aea25866d0056cd21975c723fbf",
       "experiment_id": "m6_fig_band2",
       "config_path": "book/figures/band2/generate_band2_figures.py",
       "solver_id": "brentq",
-      "solver_version": "argesim-m6-fig-v1",
-      "seed": 0,
+      "solver_version": "Python 3.14.7; Matplotlib 3.10.9+dfsg1; NumPy 2.4.6",
+      "seed": null,
       "command": [
         "python3",
-        "book/figures/band2/generate_band2_figures.py"
+        "-B",
+        "-c",
+        "from pathlib import Path; import sys; from book.figures.band2.generate_band2_figures import fig_05_event_localization_brent; print(fig_05_event_localization_brent(Path(sys.argv[1])))",
+        "book/figures/band2"
       ],
       "data_path": "book/figures/band2/fig_II_05_event_localization_brent.pdf",
-      "data_sha256": "21385bf92296d844f83e0d22b027e2948709a51e8d9fcc9b4b1ce8c608e82087",
+      "data_sha256": "5df940a7d45bd1571ae5bb09761ad25931b5d8699b8c2c4d9773682e6917bf9f",
       "figure_id": "fig_II_05_event_localization_brent",
       "book_section": "II.5",
-      "verified_utc": "2026-12-05T04:55:00Z",
+      "verified_utc": "2026-12-11T22:55:48+00:00",
       "legacy_migrated_ids": [
         "Abb. 5.1",
         "Abb. 5.2",
@@ -170,7 +177,13 @@
         "book/figures/band2/fig_II_05_event_localization_brent.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/roots.py",
-      "input_data_sha256": "881cdf3bc22e0c630c9a0ad3073c0095c8a75c8ad6595abfad986bddb886127d"
+      "input_data_sha256": "881cdf3bc22e0c630c9a0ad3073c0095c8a75c8ad6595abfad986bddb886127d",
+      "config_sha256": "bcc0efc0f40d08cba41c8a14182e3fb9a6add8b0675d9eaaf5b304c4b5568ba7",
+      "style_path": "book/figures/style.py",
+      "style_sha256": "8e5482b0463ecaff5795a5140fe3a881d100f7a7598b4fc31bde65b87791020a",
+      "svg_path": "book/figures/band2/fig_II_05_event_localization_brent.svg",
+      "svg_sha256": "a2213263fbb98348bd1a5e44760e738bd52344209910d71112bde0f33ec7d86d",
+      "notes": "Generated from the working tree based on git_commit. The generator differed from that commit and is bound by config_sha256. Panel B compares both sets of guard evaluations (27 bisection and 36 Brent) against math.acos(0.35) = 1.2132252231493863 s. The first midpoint distance is 0.3632252231493863 s. Brent evaluation 8 matches the Binary64 reference. The standalone PDF was rendered and inspected by the author. Independent review is pending."
     },
     {
       "artifact_id": "m6:fig:fig_II_06_devs_hypertime",
@@ -229,7 +242,9 @@
         "book/figures/band2/fig_II_07_qss_order_hysteresis.svg"
       ],
       "input_data_path": "argesim_benchmarks/solvers/qss.py",
-      "input_data_sha256": "4c2c9c5a561e00d2ac1e7c2ddbd11d81fd6efc5f9fba32e65e6983880f28a2f9"
+      "input_data_sha256": "eaa879801d751f463ea93ed4a7c0bec56cab639b0776271783e96ba84f6e8d31",
+      "previous_input_data_sha256": "4c2c9c5a561e00d2ac1e7c2ddbd11d81fd6efc5f9fba32e65e6983880f28a2f9",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_08_liqss_stiff_qss",
@@ -349,7 +364,9 @@
         "book/figures/band2/fig_II_11_lbm_d2q9.svg"
       ],
       "input_data_path": "argesim_benchmarks/models/cp2_parallel_and_distributed.py",
-      "input_data_sha256": "21d6860640001e1e5cc0daa9d04dafb3f4c9dd9c9a57111d4ae5a865206d7c79"
+      "input_data_sha256": "f5c831dca56dbde1c8a12e674c1a2ea6de8eb5da4f781072416f67fe0bd2c305",
+      "previous_input_data_sha256": "21d6860640001e1e5cc0daa9d04dafb3f4c9dd9c9a57111d4ae5a865206d7c79",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_II_12_hpc_scaling_aos_soa",
@@ -479,7 +496,9 @@
         "book/figures/band3/fig_III_03_argesim_des_hybrid.svg"
       ],
       "input_data_path": "argesim_benchmarks/models/c21_state_events.py",
-      "input_data_sha256": "f1e5c35858954b640e94bf8325dcaec9675bb2f6aa6d2810fc2dff9c26baa420"
+      "input_data_sha256": "6790e78ec2b0ad7f6f25a162b960c91da13d07d8a6a13b12b51a200ec7b9af01",
+      "previous_input_data_sha256": "f1e5c35858954b640e94bf8325dcaec9675bb2f6aa6d2810fc2dff9c26baa420",
+      "input_scope": "Current source bytes in the working tree based on a2a5a656e80be78de3881602dacbb77b2146df5a. The previous digest is retained as recorded. Output hashes and producer metadata still identify the existing figure."
     },
     {
       "artifact_id": "m6:fig:fig_III_04_c19r_groundwater",
@@ -580,36 +599,6 @@
       ],
       "input_data_path": "docs/quality/grand_revision/traceability/data/m3_perf_scaling_study.json",
       "input_data_sha256": "f53817b0c26bc8f79bd0efd66988f57c4f2afe124767fceba7a6c41785819f26"
-    },
-    {
-      "artifact_id": "m6:fig:fig_III_07_sciml_c18_ident",
-      "artifact_type": "figure",
-      "git_commit": "1fd943efe146a70d3575778133ebfe670a27fa60",
-      "experiment_id": "m6_fig_band3",
-      "config_path": "book/figures/band3/generate_band3_figures.py",
-      "solver_id": "c18_arx_ann",
-      "solver_version": "argesim-m6-fig-v1",
-      "seed": 2027,
-      "command": [
-        "python3",
-        "book/figures/band3/generate_band3_figures.py"
-      ],
-      "data_path": "book/figures/band3/fig_III_07_sciml_c18_ident.pdf",
-      "data_sha256": "4f8a2a006a20e0ef4f461602f6f93d287735e2fe5b18045ff7b634dca81e757f",
-      "figure_id": "fig_III_07_sciml_c18_ident",
-      "book_section": "III.7",
-      "verified_utc": "2026-12-05T21:45:06Z",
-      "legacy_migrated_ids": [
-        "Abb. A.6",
-        "Abb. C.2"
-      ],
-      "output_paths": [
-        "book/figures/band3/fig_III_07_sciml_c18_ident.pdf",
-        "book/figures/band3/fig_III_07_sciml_c18_ident.svg"
-      ],
-      "notes": "C18 signals digitized from official Figure 1 PDF traces on 100 Hz grid; M4 study correlations evaluated at 5 Hz subsampling",
-      "input_data_path": "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json",
-      "input_data_sha256": "7d82078685567d45caba44b3bc3f24f82e5dd62acedbbb813da6d0cb6b2d12ec"
     },
     {
       "artifact_id": "m6:fig:fig_III_08_neural_operators_compare",
@@ -741,34 +730,6 @@
       ],
       "input_data_path": "docs/quality/grand_revision/traceability/data/m4_mpc_crane_study.json",
       "input_data_sha256": "18c117e530e4c793ba4dd385c4f7101c3055ae5d0bf9973b984889735c0f5c9b"
-    },
-    {
-      "artifact_id": "m6:fig:fig_III_12_method_selection_map",
-      "artifact_type": "figure",
-      "git_commit": "42ea24e6681a0b2221300c0f03363928da4df7bb",
-      "experiment_id": "m6_fig_band3",
-      "config_path": "book/figures/band3/generate_band3_figures.py",
-      "solver_id": "argesim-synthesis-map",
-      "solver_version": "argesim-m6-fig-v1",
-      "seed": 0,
-      "command": [
-        "python3",
-        "book/figures/band3/generate_band3_figures.py"
-      ],
-      "data_path": "book/figures/band3/fig_III_12_method_selection_map.pdf",
-      "data_sha256": "955af8d4e69bc3ecbb3f1001d833fefa5a28d475306fa5e6bc9c0ea8b7de8bcb",
-      "figure_id": "fig_III_12_method_selection_map",
-      "book_section": "III.12",
-      "verified_utc": "2026-12-08T03:03:31Z",
-      "legacy_migrated_ids": [
-        "Abb. 17.2"
-      ],
-      "output_paths": [
-        "book/figures/band3/fig_III_12_method_selection_map.pdf",
-        "book/figures/band3/fig_III_12_method_selection_map.svg"
-      ],
-      "input_data_path": "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json",
-      "input_data_sha256": "7d82078685567d45caba44b3bc3f24f82e5dd62acedbbb813da6d0cb6b2d12ec"
     }
   ]
 }

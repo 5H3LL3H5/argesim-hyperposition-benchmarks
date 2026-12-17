@@ -15,6 +15,17 @@ class BrentRootTests(unittest.TestCase):
         self.assertEqual(brentq(lambda value: value, 0.0, 2.0), 0.0)
         self.assertEqual(brentq(lambda value: value - 2.0, 0.0, 2.0), 2.0)
 
+    def test_wide_finite_bracket_bisects_without_overflow(self) -> None:
+        evaluated = []
+
+        def identity(value: float) -> float:
+            self.assertTrue(math.isfinite(value))
+            evaluated.append(value)
+            return value
+
+        self.assertEqual(brentq(identity, -1.0e308, 1.0e308, maxiter=1), 0.0)
+        self.assertEqual(evaluated, [-1.0e308, 1.0e308, 0.0])
+
     def test_rejects_unbracketed_and_non_finite_functions(self) -> None:
         with self.assertRaises(ValueError):
             brentq(lambda value: value * value + 1.0, -1.0, 1.0)

@@ -13,20 +13,23 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from fractions import Fraction
+from sys import float_info
 
 from .hypertime import HyperTime, Scalar, _as_fraction
 
 
 def _macro_float(macro: Fraction) -> float:
-    """Convert an exact Fraction macro time to a finite float for bucketing."""
+    """Project macro times monotonically onto the finite floats for bucketing."""
 
     try:
         value = float(macro)
     except OverflowError:
-        return -1.0e300 if macro < 0 else 1.0e300
-    if not math.isfinite(value):
-        return -1.0e300 if macro < 0 else 1.0e300
-    return value
+        pass
+    else:
+        if math.isfinite(value):
+            return value
+    # A smaller sentinel can put an overflowed time before a finite one.
+    return -float_info.max if macro < 0 else float_info.max
 
 
 @dataclass
@@ -889,6 +892,15 @@ class LadderQueue(EventCalendar):
             heapq.heapify(self._bottom)
         self.telemetry.resizes += 1
 
+    @staticmethod
+    def _bucket_index(m: float, start: float, width: float, count: int) -> int:
+        # Called only for m >= start. A late arrival in the current parent
+        # bucket may be many orders of magnitude beyond a finer rung.
+        ratio = (m - start) / width
+        if not math.isfinite(ratio) or ratio >= count:
+            return count - 1
+        return math.floor(ratio)
+
     def _build_rung(self, slots: list[_Slot], *, is_top_rung: bool) -> _LadderRung | None:
         macros = [_macro_float(s.time.macro) for s in slots]
         lo = min(macros)
@@ -902,14 +914,12 @@ class LadderQueue(EventCalendar):
             return None
         buckets: list[list[_Slot]] = [[] for _ in range(nbuckets)]
         for s, m in zip(slots, macros):
-            idx = int(math.floor((m - lo) / width))
-            if idx < 0:
-                idx = 0
-            elif idx >= nbuckets:
-                idx = nbuckets - 1
+            idx = self._bucket_index(m, lo, width, nbuckets)
             buckets[idx].append(s)
         if is_top_rung:
-            self._top_start = lo + nbuckets * width
+            # A rounded horizon can equal hi. Never split equal projections
+            # between Top and a rung, which are drained in different phases.
+            self._top_start = max(lo + nbuckets * width, math.nextafter(hi, math.inf))
         self.telemetry.resizes += 1
         return _LadderRung(
             r_start=lo,
@@ -972,21 +982,16 @@ class LadderQueue(EventCalendar):
     def _insert_slot(self, slot: _Slot) -> None:
         self._slot_count += 1
         m = _macro_float(slot.time.macro)
-        # If Bottom already holds events and this event is not strictly later
-        # than the current Bottom horizon (or no rungs/top exist), insert into Bottom.
         if self._top_start is not None and m >= self._top_start:
             self._top.append(slot)
             return
 
         for rung in self._rungs:
             if m >= rung.r_start:
-                idx = int(math.floor((m - rung.r_start) / rung.bucket_width))
-                if idx >= rung.nbuckets:
-                    # Fits between rung's upper edge and parent's cur_bucket.
-                    if rung.cur_bucket < rung.nbuckets:
-                        rung.buckets[rung.nbuckets - 1].append(slot)
-                        return
-                elif idx >= rung.cur_bucket:
+                idx = self._bucket_index(
+                    m, rung.r_start, rung.bucket_width, rung.nbuckets
+                )
+                if idx >= rung.cur_bucket:
                     rung.buckets[idx].append(slot)
                     return
             # Earlier than rung.cur_bucket -> fall through to finer rung / Bottom.
@@ -1023,6 +1028,18 @@ class LadderQueue(EventCalendar):
                 heapq.heapify(live)
                 self._bottom = live
 
+    def _restore_live_slots(self) -> None:
+        # A failed placement can leave a partial split or stale heap entries.
+        # Recover from the committed handles, without changing their identity.
+        self._top = [
+            _Slot(e.time, e.priority, e.sequence, e._version, e)
+            for e in self._active.values()
+        ]
+        self._top_start = None
+        self._rungs.clear()
+        self._bottom.clear()
+        self._slot_count = len(self._top)
+
     def push(
         self,
         time: HyperTime,
@@ -1040,10 +1057,14 @@ class LadderQueue(EventCalendar):
             args=args,
             priority=priority,
         )
+        slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
+        try:
+            self._insert_slot(slot)
+        except Exception:
+            self._restore_live_slots()
+            raise
         self._active[id(entry)] = entry
         self._record_push()
-        slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
-        self._insert_slot(slot)
         return entry
 
     def peek(self) -> CalendarEntry | None:
@@ -1098,14 +1119,20 @@ class LadderQueue(EventCalendar):
             raise ValueError("cannot reschedule inactive or cancelled entry")
         new_prio = entry.priority if priority is None else priority
         self._validate_priority(new_prio)
+        previous = (entry.time, entry.priority, entry.sequence, entry._version)
         entry._version += 1
         entry.time = new_time
         entry.priority = new_prio
         entry.sequence = self._next_sequence()
-        slot = _Slot(entry.time, entry.priority, entry.sequence, entry._version, entry)
-        self._insert_slot(slot)
+        try:
+            slot = _Slot(new_time, new_prio, entry.sequence, entry._version, entry)
+            self._insert_slot(slot)
+            self._maybe_compact()
+        except Exception:
+            entry.time, entry.priority, entry.sequence, entry._version = previous
+            self._restore_live_slots()
+            raise
         self.telemetry.reschedules += 1
-        self._maybe_compact()
         return entry
 
     def clear(self) -> None:

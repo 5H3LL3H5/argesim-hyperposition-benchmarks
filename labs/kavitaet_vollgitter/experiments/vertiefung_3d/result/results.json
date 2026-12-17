@@ -1,0 +1,156 @@
+{
+  "scope": "small exploratory CP2-inspired independent pilot; not ARGESIM CP2 or 3D fluid validation",
+  "config": {
+    "nx": 24,
+    "ny": 24,
+    "nz": 13,
+    "steps": 2400,
+    "wall_speed": 0.04,
+    "reynolds": 24,
+    "checkpoints": [
+      600,
+      1200,
+      2400
+    ],
+    "periodic_normalized_tolerance": 1e-10
+  },
+  "lattice_units": {
+    "viscosity": 0.04,
+    "tau": 0.62,
+    "mach": 0.06928203230275509,
+    "normalized_span": 0.5416666666666666,
+    "lid_height": 24,
+    "near_lid_y_over_L": 0.9791666666666666
+  },
+  "provenance": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "script_sha256": "7613c5ba6f07ea3b4c4d3b50e0fdce6fad4002a64b5825defc25cc5520e96522",
+    "config_sha256": "86348dd29a3199837c0e5ee289e2221510bb746f41d84ad6de4b3d8c0fa4e2c3"
+  },
+  "quadrature_projected_weights_and_nonzero_equilibrium_pass": true,
+  "equilibrium_projection_max_abs": 0.0,
+  "periodic_control_pass": true,
+  "checkpoints": {
+    "600": {
+      "time_U_over_L": 1.0,
+      "periodic_control": {
+        "mid_plane_xy_rms_over_U": 3.5329036069288947e-15,
+        "mid_plane_xy_max_over_U": 1.3183898417423734e-14,
+        "near_side_plane_xy_rms_over_U": 3.5329036069288947e-15,
+        "near_lid_mid_plane_ux_rms_over_U": 4.2346542872207905e-15,
+        "near_lid_near_side_plane_ux_rms_over_U": 4.2346542872207905e-15,
+        "max_spanwise_velocity_over_U": 0.0,
+        "z_variation_xy_max_over_U": 0.0,
+        "mid_plane_density_max_abs": 1.3322676295501878e-15
+      },
+      "solid_endwalls": {
+        "mid_plane_xy_rms_over_U": 0.020333909517421023,
+        "mid_plane_xy_max_over_U": 0.08599285218702725,
+        "near_side_plane_xy_rms_over_U": 0.07138047473164279,
+        "near_lid_mid_plane_ux_rms_over_U": 0.018094928631386495,
+        "near_lid_near_side_plane_ux_rms_over_U": 0.05567597654825431,
+        "max_spanwise_velocity_over_U": 0.04989159614238888,
+        "z_variation_xy_max_over_U": 0.485604840347384,
+        "mirror_parity_xy_max_over_U": 6.6773301297951004e-15,
+        "mirror_parity_z_max_over_U": 7.631693098881433e-15
+      },
+      "run_health": {
+        "d2q9": {
+          "relative_mass_error": 5.289595921769635e-14,
+          "minimum_population": 0.02267933453317155
+        },
+        "d3q19_periodic": {
+          "relative_mass_error": 5.271376877262966e-14,
+          "minimum_population": 0.022679334533171537
+        },
+        "d3q19_solid_endwalls": {
+          "relative_mass_error": 5.271376877262966e-14,
+          "minimum_population": 0.02094945534697019
+        }
+      }
+    },
+    "1200": {
+      "time_U_over_L": 2.0,
+      "periodic_control": {
+        "mid_plane_xy_rms_over_U": 4.34969185133443e-15,
+        "mid_plane_xy_max_over_U": 1.6219664500383146e-14,
+        "near_side_plane_xy_rms_over_U": 4.34969185133443e-15,
+        "near_lid_mid_plane_ux_rms_over_U": 5.075569206888433e-15,
+        "near_lid_near_side_plane_ux_rms_over_U": 5.075569206888433e-15,
+        "max_spanwise_velocity_over_U": 0.0,
+        "z_variation_xy_max_over_U": 0.0,
+        "mid_plane_density_max_abs": 1.3322676295501878e-15
+      },
+      "solid_endwalls": {
+        "mid_plane_xy_rms_over_U": 0.024304149577171294,
+        "mid_plane_xy_max_over_U": 0.09462260318218378,
+        "near_side_plane_xy_rms_over_U": 0.07646227690504123,
+        "near_lid_mid_plane_ux_rms_over_U": 0.017521279115962574,
+        "near_lid_near_side_plane_ux_rms_over_U": 0.055440137276366395,
+        "max_spanwise_velocity_over_U": 0.049847907743875985,
+        "z_variation_xy_max_over_U": 0.48795419000771406,
+        "mirror_parity_xy_max_over_U": 6.765421556309548e-15,
+        "mirror_parity_z_max_over_U": 1.0219821343303589e-14
+      },
+      "run_health": {
+        "d2q9": {
+          "relative_mass_error": 1.0658141036401503e-13,
+          "minimum_population": 0.02267030762318152
+        },
+        "d3q19_periodic": {
+          "relative_mass_error": 1.0639921991894834e-13,
+          "minimum_population": 0.022670307623181493
+        },
+        "d3q19_solid_endwalls": {
+          "relative_mass_error": 1.0639921991894834e-13,
+          "minimum_population": 0.02094965997227599
+        }
+      }
+    },
+    "2400": {
+      "time_U_over_L": 4.0,
+      "periodic_control": {
+        "mid_plane_xy_rms_over_U": 4.981854944740993e-15,
+        "mid_plane_xy_max_over_U": 1.6425662913155392e-14,
+        "near_side_plane_xy_rms_over_U": 4.981854944740993e-15,
+        "near_lid_mid_plane_ux_rms_over_U": 3.3646232735526923e-15,
+        "near_lid_near_side_plane_ux_rms_over_U": 3.3646232735526923e-15,
+        "max_spanwise_velocity_over_U": 0.0,
+        "z_variation_xy_max_over_U": 0.0,
+        "mid_plane_density_max_abs": 1.3322676295501878e-15
+      },
+      "solid_endwalls": {
+        "mid_plane_xy_rms_over_U": 0.02481423072944955,
+        "mid_plane_xy_max_over_U": 0.09457968358896893,
+        "near_side_plane_xy_rms_over_U": 0.07712736965172591,
+        "near_lid_mid_plane_ux_rms_over_U": 0.01704845497243917,
+        "near_lid_near_side_plane_ux_rms_over_U": 0.054971867539592496,
+        "max_spanwise_velocity_over_U": 0.04984616476112704,
+        "z_variation_xy_max_over_U": 0.4880000555520144,
+        "mirror_parity_xy_max_over_U": 6.591949208711867e-15,
+        "mirror_parity_z_max_over_U": 6.764131215668772e-15
+      },
+      "run_health": {
+        "d2q9": {
+          "relative_mass_error": 2.1395231265665239e-13,
+          "minimum_population": 0.02266947821837093
+        },
+        "d3q19_periodic": {
+          "relative_mass_error": 2.137701222115857e-13,
+          "minimum_population": 0.022669478218370894
+        },
+        "d3q19_solid_endwalls": {
+          "relative_mass_error": 2.1389158250829682e-13,
+          "minimum_population": 0.02095026606856469
+        }
+      }
+    }
+  },
+  "wall_time_seconds": {
+    "d2q9": 0.7548886930017034,
+    "d3q19_periodic": 13.248571452997567,
+    "d3q19_solid_endwalls": 13.045459196000593
+  },
+  "peak_rss_kib": 40796
+}

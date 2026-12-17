@@ -198,9 +198,14 @@ class M2SolverVerificationTests(unittest.TestCase):
         self.assertIn("solve_rattle_pendulum", dir(solvers))
 
     def test_weak_scaling_negative_speedup_and_c18_provenance_regression(self) -> None:
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
         from argesim_benchmarks.models.c18_nonlinear_identification import (
             c18_digitized_data,
+            c18_synthetic_data,
         )
+        from argesim_benchmarks.models.c18_synthetic import csv_bytes
         from argesim_benchmarks.parallel import HostTopology, compute_scaling_metrics
 
         topo = HostTopology(
@@ -229,12 +234,35 @@ class M2SolverVerificationTests(unittest.TestCase):
         self.assertLess(m_slow.speedup, 1.0)
         self.assertTrue(m_slow.negative_speedup)
 
-        # M7-E-007: C18 provenance accurately reflects subsampled sampling_hz vs 100 Hz.
-        tr_100, _ = c18_digitized_data(sampling_hz=100)
-        tr_5, _ = c18_digitized_data(sampling_hz=5)
-        self.assertIn("100 Hz grid", tr_100.provenance)
-        self.assertIn("5 Hz subsampled from 100 Hz", tr_5.provenance)
-        self.assertEqual(tr_5.sampling_hz, 5.0)
+        # M7-E-007: C18 provenance distinguishes the output rate from the source grid.
+        full = c18_synthetic_data(sampling_hz=100)
+        subsampled = c18_synthetic_data(sampling_hz=5)
+        for role, data_100, data_5 in zip(
+            ("training", "validation"), full, subsampled, strict=True
+        ):
+            with self.subTest(role=role):
+                self.assertEqual(data_100.kind, "synthetic")
+                self.assertEqual(data_5.kind, "synthetic")
+                self.assertIn(f"C18-SYNTHETIC-v1; {role}; 100 Hz from 100 Hz source grid",
+                              data_100.provenance)
+                self.assertIn(f"C18-SYNTHETIC-v1; {role}; 5 Hz from 100 Hz source grid",
+                              data_5.provenance)
+                self.assertEqual(data_100.sampling_hz, 100.0)
+                self.assertEqual(data_5.sampling_hz, 5.0)
+                self.assertEqual(len(data_100.force), 2000)
+                self.assertEqual(len(data_5.force), 100)
+                self.assertEqual(data_5.thickening, data_100.thickening[::20])
+                self.assertEqual(data_5.force, data_100.force[::20])
+
+        with self.assertRaisesRegex(ValueError, "require an explicit local CSV path"):
+            c18_digitized_data()
+        with TemporaryDirectory() as tmp:
+            synthetic_csv = Path(tmp) / "synthetic.csv"
+            with self.assertRaises(FileNotFoundError):
+                c18_digitized_data(path=synthetic_csv)
+            synthetic_csv.write_bytes(csv_bytes())
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                c18_digitized_data(path=synthetic_csv)
 
 
 if __name__ == "__main__":

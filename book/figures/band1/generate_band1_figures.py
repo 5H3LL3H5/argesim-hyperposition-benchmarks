@@ -2184,7 +2184,7 @@ def main(argv: list[str] | None = None) -> int:
                 "chapter": meta.chapter,
                 "print_width_pt": f"{print_w:.2f}",
                 "print_height_pt": f"{print_h:.2f}",
-                "visual_check_status": "verified",
+                "visual_check_status": "pending_w05_w08",
                 "legacy_migrated_ids": LEGACY_MIGRATED_IDS.get(meta.figure_id, ""),
                 "superseded_note": "",
             }

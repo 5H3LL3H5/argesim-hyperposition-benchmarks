@@ -71,6 +71,42 @@ Bei einem gekoppelten linearen System $\tdot{\statevec{y}} = \mat{M}\statevec{y}
 \end{fehlerquelle}
 
 % =============================================================================
+\begin{rechenbeispiel}[Zwei Steigungen beim Crank--Nicolson-Schritt]
+\label{bsp:I_7_cn_zwei_steigungen}
+Das Steigungstrapez in \abbref{fig:I_7_cn_steigungen} liefert die gemittelte \"Anderung.
+F\"ur $y'=-y$, $y_0=1$, $h=1/2$ ergibt expliziter Euler
+$1+h(-1)=1/2$. R\"uckw\"arts-Euler benutzt $-y_1$ und liefert
+$y_1=1/(1+h)=2/3$. Crank--Nicolson mittelt $-1$ und $-y_1$:
+\[
+  y_1=1-\tfrac h2(1+y_1),\qquad y_1=\frac{1-h/2}{1+h/2}=\frac35 .
+\]
+Die exakte L\"osung ist $\exp(-1/2)\approx0{,}60653066$. Die
+Fl\"ache des Steigungstrapezes liefert den Zuwachs $-0{,}4$.
+Mehr Stufen zur Zeitintegration und mehr Iterationen zur L\"osung
+der Stufengleichung sind verschiedene Entscheidungen.
+\end{rechenbeispiel}
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{0.85pt}
+\begin{picture}(262,100)
+  \put(30,75){\vector(1,0){202}}
+  \put(50,20){\vector(0,1){70}}
+  \put(235,73){$t$}
+  \put(28,85){$f$}
+  \put(50,25){\line(0,1){50}}
+  \put(196,45){\line(0,1){30}}
+  \qbezier(50,25)(123,35)(196,45)
+  \put(8,21){$-1$}
+  \put(200,40){$-0{,}6$}
+  \put(60,79){$0$}
+  \put(188,79){$h$}
+  \put(87,51){Steigungstrapez}
+\end{picture}
+\caption{Crank--Nicolson verwendet beim linearen Testproblem die
+Steigungen am Anfang und am berechneten Ende. Eigenes Schema.}
+\label{fig:I_7_cn_steigungen}
+\end{figure}
+
 \section{Nichtlineare Gleichungssysteme und Newton-Iteration im Zeitschritt}
 \label{sec:I_7_newton}
 % =============================================================================
@@ -233,7 +269,7 @@ F\"ur jedes $z \in \Cset^- \setminus \{0\}$ ist mindestens $x > 0$ oder $w = \et
 
 Beachten wir f\"ur die Implementierung und das Schrittinnere zwei wichtige Eigenschaften:
 \begin{enumerate}
-  \item \textbf{Innere Stufenwerte und Kollokationsdefekt:} Am Temperaturf\"uhler $\tdot{d} = -1000\,d$ ($\hstep = 10\,\unit{ms}$, $z = -10$) nimmt die zweite Stufe bei $c_2 \hstep \approx 6{,}4495\,\unit{ms}$ den leicht negativen Wert $Y_2 \approx -0{,}06074$ an, obwohl die exakte L\"osung stets positiv bleibt --- erst am Schrittende $c_3 = 1$ stellt \texttt{Radau~IIA} den positiven D\"ampfungsfaktor $R(-10) = 3/58 \approx 0{,}051724$ her. Zudem erf\"ullt das kubische Kollokationspolynom $\statevec{p}(\theta)$ die Differentialgleichung \emph{nur} an den drei Knoten $c_1, c_2, c_3$, nicht \"uberall im Schrittinneren (Stufenordnung~$3$, Innenfehler $\bigO(\hstep^4)$, wie an $\tdot{y} = t^3$ mit Mittelfehler $\hstep^4/320$ pr\"ufbar).
+  \item \textbf{Innere Stufenwerte und Kollokationsdefekt:} Am Temperaturf\"uhler $\tdot{d} = -1000\,d$ ($\hstep = 10\,\unit{ms}$, $z = -10$) nimmt die zweite Stufe bei $c_2 \hstep \approx 6{,}4495\,\unit{ms}$ den leicht negativen Wert $Y_2 \approx -0{,}06074$ an, obwohl die exakte L\"osung stets positiv bleibt --- erst am Schrittende $c_3 = 1$ stellt \texttt{Radau~IIA} den positiven D\"ampfungsfaktor $R(-10) = 3/58 \approx 0{,}051724$ her. Zudem erf\"ullt das kubische Kollokationspolynom $\statevec{p}(\theta)$ die Differentialgleichung \emph{nur} an den drei Knoten $c_1, c_2, c_3$, nicht \"uberall im Schrittinneren. Die Kollokationsidentit\"aten an diesen Knoten ergeben Stufenordnung~$3$ (Anhang~E, \ref{sol:I_7_4}). Der Mittelfehler $\hstep^4/320$ bei $\tdot{y}=t^3$ illustriert separat den Fehler der dichten Ausgabe bei $\theta=1/2$.
   \item \textbf{Gekoppelte Radau-Stufen.} Jede Stufe $i$ h\"angt \"uber $a_{ij}$ von allen Stufenwerten $Y_j$ ab. Differenziert man das Residuum $G_i=Y_i-y_n-h\sum_j a_{ij}f(t_n+c_jh,Y_j)$ nach $Y_j$, erh\"alt man den Block $\delta_{ij}\eye_d-ha_{ij}J_j$ mit $J_j=f_y(t_n+c_jh,Y_j)$. Die $J_j$ k\"onnen verschieden sein. Beim vereinfachten Newton-Verfahren friert man eine gemeinsame Matrix $J$ ein. Erst dann besitzt das System die Form $\eye_3\otimes\eye_d-h\mat A\otimes J$ und l\"asst sich \"uber die Stufenmatrix in ein reelles und ein komplexes System der Dimension $d$ zerlegen \cite{hairer1996stiff}. F\"ur ein lineares System mit konstantem Jacobian ist diese Darstellung exakt. Rosenbrock--Euler l\"ost f\"ur ein autonomes System nur $(\eye-hJ_n)k=f(y_n)$ und setzt $y_{n+1}=y_n+hk$.
 \end{enumerate}
 
@@ -247,7 +283,7 @@ Wer die gekoppelte $3d\times 3d$-Blockmatrix von voll-implizitem Radau~IIA verme
   \statevec{Y}_i - \hstep \gamma\,\statevec{f}(t_n + c_i\hstep, \statevec{Y}_i)
   = \statevec{y}_n + \hstep \sum_{j=1}^{i-1} a_{ij} \statevec{k}_j,
 \]
-Bei gemeinsam eingefrorener Jacobi-Matrix $\jac$ und unver\"andertem $\hstep\gamma$ verwenden die impliziten Stufen dieselbe LU-Zerlegung von $\mat{M}=\eye-\hstep\gamma\jac$. Ein ge\"anderter Schritt oder Jacobian erfordert eine neue Faktorisierung. Im Repository ist \texttt{esdirk32} (\texttt{argesim\_benchmarks/solvers/embedded23.py}, nach Kv{\ae}rn{\o}~2004 \cite{kvaerno2004esdirk}) mit $4$ Stufen (Ordnung~$3$, eingebettet~$2$, \emph{stiffly accurate} und L-stabil) als Referenz-Stiff-Solver implementiert. Der Diagonalparameter $\gamma \approx 0{,}435866521508459$ ist die mittlere reelle Wurzel des L-Stabilit\"atspolynoms $\gamma^3 - 3\gamma^2 + \frac{3}{2}\gamma - \frac{1}{6} = 0$, und das vollst\"andige Butcher-Tableau lautet (Koeffizienten auf $15$ Nachkommastellen entsprechend \texttt{embedded23.py}):
+Bei gemeinsam eingefrorener Jacobi-Matrix $\jac$ und unver\"andertem $\hstep\gamma$ verwenden die impliziten Stufen dieselbe LU-Zerlegung von $\mat{M}=\eye-\hstep\gamma\jac$. Ein ge\"anderter Schritt oder Jacobian erfordert eine neue Faktorisierung. Im Repository ist \texttt{esdirk32} (\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{embedded23.py}}, nach Kv{\ae}rn{\o}~2004 \cite{kvaerno2004esdirk}) mit $4$ Stufen (Ordnung~$3$, eingebettet~$2$, \emph{stiffly accurate} und L-stabil) als Referenz-Stiff-Solver implementiert. Der Diagonalparameter $\gamma \approx 0{,}435866521508459$ ist die mittlere reelle Wurzel des L-Stabilit\"atspolynoms $\gamma^3 - 3\gamma^2 + \frac{3}{2}\gamma - \frac{1}{6} = 0$, und das vollst\"andige Butcher-Tableau lautet (Koeffizienten auf $15$ Nachkommastellen entsprechend \texttt{embedded23.py}):
 \begin{equation}
   \renewcommand{\arraystretch}{1.15}
   \setlength{\arraycolsep}{7pt}
@@ -301,13 +337,13 @@ Ableiten an $s = 0$ ergibt $\sprime{\ell}_0(0) = 3/2$, $\sprime{\ell}_1(0) = -2$
   \end{tabularx}}
 \end{table}
 
-Warum stoppt die Tabelle bei $k = 6$? Wenden wir \texttt{BDF2} auf $\tdot{y} = \lambda y$ an ($z = \hstep\lambda$), f\"uhrt der Ansatz $y_n = \xi^n$ auf das charakteristische Polynom $(3 - 2z)\xi^2 - 4\xi + 1 = 0$. Bei $z = 0$ sind die Wurzeln $\xi_1 = 1$ (physikalisch) und $\xi_2 = 1/3$ (numerisch abklingend): Das Verfahren ist \emph{nullstabil}. Auf dem Einheitskreis $\xi = \mathrm{e}^{\mathrm{i}\varphi}$ liegt die \emph{Wurzelortskurve} (Randkurve des Stabilit\"atsgebiets $\mathcal{S}$, auf der mindestens eine Wurzel $\abs{\xi} = 1$ hat) bei
+Warum stoppt die Tabelle bei $k = 6$? Wenden wir \texttt{BDF2} auf $\tdot{y} = \lambda y$ an ($z = \hstep\lambda$), f\"uhrt der Ansatz $y_n = \xi^n$ auf das charakteristische Polynom $(3 - 2z)\xi^2 - 4\xi + 1 = 0$. Bei $z = 0$ sind die Wurzeln $\xi_1 = 1$ (physikalisch) und $\xi_2 = 1/3$ (numerisch abklingend): Damit erf\"ullt \texttt{BDF2} die Wurzelbedingung der \emph{Nullstabilit\"at}. Bei $z=0$ m\"ussen alle Wurzeln $\abs{\xi}\le1$ erf\"ullen und diejenigen mit $\abs{\xi}=1$ einfach sein. Auf dem Einheitskreis $\xi = \mathrm{e}^{\mathrm{i}\varphi}$ liegt die \emph{Wurzelortskurve} (Randkurve des Stabilit\"atsgebiets $\mathcal{S}$, auf der mindestens eine Wurzel $\abs{\xi} = 1$ hat) bei
 \begin{align*}
   z(\varphi) &= \frac{3 - 4\mathrm{e}^{-\mathrm{i}\varphi} + \mathrm{e}^{-2\mathrm{i}\varphi}}{2} \\
   \implies \mathrm{Re}\bigl(z(\varphi)\bigr) &= \frac{3 - 4\cos\varphi + \cos 2\varphi}{2}
   = \frac{3 - 4\cos\varphi + 2\cos^2\varphi - 1}{2} = (1 - \cos\varphi)^2 \ge 0.
 \end{align*}
-Alle Randpunkte liegen in der rechten Halbebene, und f\"ur $\abs{z} \to \infty$ schrumpfen beide Wurzeln der $2\times 2$-Begleitmatrix (Summe $4/(3-2z) \to 0$, Produkt $1/(3-2z) \to 0$) gegen $0$: \texttt{BDF1} und \texttt{BDF2} sind A-stabil mit \emph{stiff decay}. F\"ur $k \ge 3$ dringt die Wurzelortskurve $z(\varphi) = \sum_{j=0}^k \alpha_j \mathrm{e}^{-\mathrm{i}j\varphi}$ in die linke Halbebene vor; der maximale Sektorwinkel $\alpha = \min_{\mathrm{Re}(z(\varphi)) < 0}(\pi - \abs{\arg z(\varphi)})$, der noch vollst\"andig au{\ss}erhalb der Instabilit\"atsschleife liegt, definiert den $A(\alpha)$-Winkel (gem\"a{\ss} der \emph{zweiten Dahlquist-Barriere} kann kein A-stabiles lineares Mehrschrittverfahren h\"ohere Ordnung als $2$ besitzen). Ab \texttt{BDF7} tritt bereits bei $z = 0$ eine St\"orwurzel $\abs{\xi} > 1$ auf: Das Verfahren verliert die Nullstabilit\"at und divergiert selbst f\"ur $\hstep \to 0$.
+F\"ur $\mathrm{Re}\,z\le0$ verschwindet $3-2z$ nie. Die Wurzeln h\"angen als ungeordnete Menge mit Vielfachheiten stetig von $z$ ab. F\"ur $\abs{z}\to\infty$ gehen beide gegen null, denn Summe $4/(3-2z)$ und Produkt $1/(3-2z)$ verschwinden. Im zusammenh\"angenden Gebiet $\mathrm{Re}\,z\le0$, $z\ne0$, kann keine Wurzel den Einheitskreis erreichen. Nur bei $z=0$ liegt die einfache Wurzel $1$ darauf. Somit sind \texttt{BDF2} und auch \texttt{BDF1} mit $\xi=1/(1-z)$ A-stabil mit \emph{stiff decay}. \par F\"ur $3\le k\le6$ enth\"alt $\mathcal{S}$ die negative reelle Achse, doch die Wurzelortskurve $z(\varphi)=\sum_{j=0}^k\alpha_j\mathrm{e}^{-\mathrm{i}j\varphi}$ dringt in die linke Halbebene vor. Mit $\arg z\in(-\pi,\pi]$ ergibt sich der $A(\alpha)$-Winkel aus $\alpha=\min_{\mathrm{Re}\,z(\varphi)<0}(\pi-\abs{\arg z(\varphi)})$. Nach der zweiten Dahlquist-Barriere besitzt kein A-stabiles lineares Mehrschrittverfahren eine Ordnung \"uber zwei \cite{hairer1996stiff}. \par \textbf{Nullstabilit\"at und Konvergenz.} Ein lineares $k$-Schrittverfahren mit festen reellen Koeffizienten und $\alpha_0\ne0$ hat die Form \[ \sum_{j=0}^k\alpha_j\statevec{y}_{m-j}=\hstep\sum_{j=0}^k\beta_j\statevec{f}(t_{m-j},\statevec{y}_{m-j}),\qquad m\ge k. \] Setze $\rho(\xi)=\sum_{j=0}^k\alpha_j\xi^{k-j}$ und $\sigma(\xi)=\sum_{j=0}^k\beta_j\xi^{k-j}$. Exaktheit f\"ur konstante und lineare Bahnen ergibt die Konsistenzbedingungen $\rho(1)=0$ und $\rho^\prime(1)=\sigma(1)$. F\"ur stetiges, im Zustand global $L$-Lipschitz-stetiges $\statevec{f}$ macht $\hstep L\abs{\beta_0/\alpha_0}<1$ die Gleichung f\"ur den neuen Wert zur Kontraktion in Fixpunktform. \par Der \"Aquivalenzsatz von Dahlquist \cite[Abschn.~III.4]{hairer1993nonstiff} besagt f\"ur konsistente Verfahren auf gleichm\"a{\ss}igen Gittern eines festen Intervalls, dass die Wurzelbedingung f\"ur $\rho$ genau der Konvergenz entspricht. F\"ur jedes solche Anfangswertproblem und \emph{jede} Folge von Startwerten mit $\max_{0\le j<k}\norm{\errvec_j}\to0$ muss $\max_{0\le j\le N}\norm{\errvec_j}\to0$ f\"ur $\hstep=(\tend-\tzero)/N\to0$ gelten. \par \emph{Notwendigkeit.} Bei $\tdot y=0$ und exakter Nulll\"osung liefert eine Wurzel $\abs{\xi}>1$ die numerische Folge $\mathrm{Re}(\xi^{n-N})$. Bei einer mehrfachen Einheitskreiswurzel nehme man $(n/N)\mathrm{Re}(\xi^{n-N})$. Beide erf\"ullen im jeweiligen Fall die Rekursion. Die ersten $k$ Werte gehen gegen null, der letzte bleibt eins. \emph{Beweisidee der R\"uckrichtung.} Die Wurzelbedingung beschr\"ankt die Potenzen der Begleitmatrix, da ihre Jordan-Bl\"ocke auf dem Einheitskreis einfach sind. Sei $M\ge1$ eine gemeinsame Schranke dieser Potenzen. Als Norm des Zustandsblocks nehmen wir das Maximum der $k$ Zustandsnormen und f\"ur Matrizen die zugeh\"orige Operatornorm. Setzt man die exakte L\"osung ein, so bleibt der Rest $r_m=\hstep\,o(1)$. Dies gilt wegen der Konsistenz und der gleichm\"a{\ss}igen Stetigkeit der Ableitung einheitlich f\"ur $k\le m\le N$. Setze \[ d_h=\frac{1}{\abs{\alpha_0}}\sum_{\ell=k}^{N}\norm{r_\ell}=o(1),\qquad K_L=\frac{ML}{\abs{\alpha_0}}\sum_{j=0}^k\abs{\beta_j}. \] Die Fehler $E_m=\max_{0\le j\le m}\norm{\errvec_j}$ und $d_h$ haben dieselbe Einheit. $K_L$ ist eine Rate, also ist $K_L\hstep$ dimensionslos. Aufrollen der Rekursion und die Lipschitz-Schranke ergeben \[ E_m\le M(E_{k-1}+d_h)+K_L\hstep\sum_{\ell=k}^{m}E_\ell. \] F\"ur $K_L\hstep\le1/2$ gilt auch $\hstep L\abs{\beta_0/\alpha_0}\le1/2<1$. Bei $L=0$ entf\"allt diese Schrittweitenbeschr\"ankung. Wir ziehen $K_L\hstep E_m$ nach links und teilen durch $1-K_L\hstep\ge1/2$. Das diskrete Gronwall-Lemma liefert $E_N\le2M(E_{k-1}+d_h)\exp(2K_L(\tend-\tzero))\to0$. \par \emph{Warum scheitert \texttt{BDF7}?} Aus den Ableitungsgewichten $ \alpha_j=(-1)^j\binom{7}{j}/j$ f\"ur $1\le j\le7$ und $\alpha_0=-\sum_{j=1}^7\alpha_j$ folgt $420\alpha_0=1089$. Setze $w=0{,}07680460586133+1{,}01932879466066\,\mathrm{i}$. Mit diesen endlichen Dezimalzahlen ergibt das Horner-Schema in rationaler Arithmetik $\abs{420\rho(w)}<10^{-11}$. L\"agen alle sieben Wurzeln in der abgeschlossenen Einheitsscheibe, w\"are wegen $\abs{w}>1{,}02$ nach der Produktdarstellung $\abs{420\rho(w)}\ge1089(\abs{w}-1)^7>10^{-9}$. Der Widerspruch belegt die St\"orwurzel au{\ss}erhalb des Einheitskreises.
 
 \"Andert sich die Schrittweite ($\hstep_{\mathrm{alt}} \neq \hstep$), liegen die normierten St\"utzstellen $s = (t - t_{n+1})/\hstep$ bei $s_0 = 0$, $s_1 = -1$ und $s_2 = -1 - 1/r$ mit dem Schrittverh\"altnis $r = \hstep / \hstep_{\mathrm{alt}}$. Aufstellen der drei Lagrange-Basispolynome liefert
 \[
@@ -322,7 +358,7 @@ und Ableiten bei $s = 0$ (Produktregel auf dem Z\"ahler, da je ein Faktor bei $s
   \alpha_2 = \sprime{\ell}_2(0) = \frac{r^2}{1 + r}.
   \label{eq:I_7_var_bdf2}
 \end{equation}
-Achtung bei starkem Schrittweitenwachstum: F\"ur festes Schrittverh\"altnis $r$ lautet die homogene Rekurrenz bei $z = 0$ genau $\alpha_0 y_{n+1} + \alpha_1 y_n + \alpha_2 y_{n-1} = 0$, deren charakteristisches Polynom neben $\xi_1 = 1$ die zweite Wurzel $\xi_2 = \alpha_2/\alpha_0 = r^2/(1 + 2r)$ besitzt (sodass St\"orungen $d_n = y_{n+1} - y_n$ gem\"a{\ss} $d_{n+1} = \frac{r^2}{1+2r}d_n$ skalieren). Sie w\"achst an, sobald $r^2 > 1 + 2r$, d.\,h.\ $r > 1 + \sqrt{2} \approx 2{,}4142$! Adaptive BDF2-L\"oser begrenzen den Wachstumsfaktor daher streng auf $r \le r_{\max} < 1 + \sqrt{2}$ (typisch $r_{\max} = 2{,}0$).
+F\"ur festes Schrittverh\"altnis $r>0$ gilt bei $z=0$ die Rekurrenz $\alpha_0 y_{n+1}+\alpha_1 y_n+\alpha_2 y_{n-1}=0$. Ihre Wurzeln sind $\xi_1=1$ und $\xi_2=\alpha_2/\alpha_0=r^2/(1+2r)$. Mit $d_n=y_{n+1}-y_n$ folgt $d_n=\xi_2 d_{n-1}$. Bei $r=1+\sqrt{2}$ ist $1$ eine doppelte Wurzel. Dann gilt $y_n=y_0+n d_0$, ein Anfangsfehler kann linear wachsen. Bei $r>1+\sqrt{2}$ w\"achst ein von null verschiedenes $d_n$ geometrisch. F\"ur abklingende Differenzen ist $r\le r_{\max}<1+\sqrt{2}$ (etwa $r_{\max}=2$) hinreichend. Das ist eine Schranke aus dieser Rekurrenz, kein allgemeiner Satz \"uber beliebige adaptive Gitter.
 Besonders kritisch bei Mehrschrittverfahren ist eine \emph{Unstetigkeit} (z.\,B.\ Sto{\ss} beim Ball in C21 oder Schaltflanke in C05): Beh\"alt \texttt{BDF2} nach einem Geschwindigkeitssprung $J := v^+ - v^-$ (bei $v^+ = -e v^-$) eine alte Geschwindigkeit $v_{-h_{\mathrm{alt}}} = v^- + g_0 \hstep_{\mathrm{alt}}$ aus der Flugphase vor dem Sto{\ss} in seiner Historie, entsteht zun\"achst bei \emph{gleicher} Schrittweite ($r = \hstep/\hstep_{\mathrm{alt}} = 1$) aus $3 v_1 = 4 v^+ - v_{-h} - 2 g_0 \hstep$ gegen\"uber der wahren Bahn $v_1^* = v^+ - g_0 \hstep$ ein konstanter, schrittweitenunabh\"angiger Sprungfehler
 \begin{equation}
   v_1 - v_1^* = \frac{v^+ - v^-}{3} \neq \bigO(\hstep)!
@@ -367,11 +403,11 @@ Wir betrachten das normierte Abklingen $\tdot{y} = -y^2$, $y(0) = 1$ (exakte L\"
   k = 2:&\quad G\!\left(\frac{13}{21}\right) = \frac{169}{441} + \frac{273}{441} - 1 = \frac{1}{441} \approx 0{,}002268.
 \end{align*}
 \textbf{Vereinfachtes Newton-Verfahren} h\"alt die Anfangssteigung $G'(1) = 3$ fest:
-\[
-  Y^{(1)} = \frac{2}{3}, \qquad
-  Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}629630, \qquad
-  G\!\left(\frac{17}{27}\right) = \frac{289+459-729}{729}=\frac{19}{729}\approx0{,}026063.
-\]
+\begin{align*}
+  Y^{(1)} &= \frac{2}{3}, \qquad
+  Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}629630, \\
+  G\!\left(\frac{17}{27}\right) &= \frac{289+459-729}{729} = \frac{19}{729} \approx 0{,}026063.
+\end{align*}
 Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben\"otigt aber in einem $d$-dimensionalen System eine neue LU-Zerlegung pro Iteration. Beide n\"ahern die Schrittwurzel $Y_* \approx 0{,}618034$ an --- der zeitliche Fehler $Y_* - y(1) \approx 0{,}118034$ bleibt eine eigenst\"andige Gr\"o{\ss}e der Schrittweite $\hstep = 1\,\unit{s}$.
 \end{rechenbeispiel}
 
@@ -398,18 +434,18 @@ Das volle Newton-Verfahren erreicht den engeren Rest mit frischer Ableitung, ben
 
 \begin{algorithmus}[Adaptives ESDIRK-Verfahren mit vereinfachtem Newton]
 \label{alg:I_7_esdirk}
-\textbf{Eingabe:} RHS $\statevec{f}$, optionale analytische Jacobi-Funktion $\jac$ (sonst zentrale Differenzen), Startwert $(t_0, \statevec{y}_0)$, Butcher-Tableau $(\statevec{c}, \mat{A}, \statevec{b}^{[3]}, \statevec{b}^{[2]})$ mit Diagonaleintrag $\gamma = a_{ii}$ ($i \ge 2$, hier~\eqref{eq:I_7_esdirk32_tableau}), Toleranzen $(\atol, \rtol)$, Newton-Limit $K_{\max}$.
+\textbf{Eingabe} ist ein Anfangswertproblem ohne Ereignisse mit $\statevec{f}$, $(t_0,\statevec{y}_0)$, $t_0<\tend$, $\rtol,\atol_j>0$, $\hstep_0>0$, $0<\hmin\le\hmax$ und positiven ganzen Grenzen $N_{\max}$ f\"ur Versuche und $K_{\max}$ f\"ur Newton-Durchl\"aufe je Stufe (Vorgabe $8$). Verwende \eqref{eq:I_7_esdirk32_tableau} mit $s=4$ und $\gamma=a_{22}$. Gib $\jac$ analytisch oder eine relative Differenzenschrittweite $\epsilon>0$ (Vorgabe $10^{-6}$).\\ \textbf{Ausgabe} sind die Start- und akzeptierten Gitterwerte sowie die Zahlen angenommener und abgelehnter Schritte. Ung\"ultige Eingaben oder ein ung\"ultiger Startwert der RHS f\"uhren zum Abbruch.
 \begin{enumerate}
-  \item Initialisiere $\statevec{k}_1 \leftarrow \statevec{f}(t_0, \statevec{y}_0)$ (explizite Stufe~1, da $a_{11} = 0$).
-  \item \textbf{F\"ur jeden Schrittversuch $(t, \statevec{y}, \hstep)$:}
+  \item Starte bei $(t_0,\statevec{y}_0)$ mit $\statevec{k}_1=\statevec{f}(t_0,\statevec{y}_0)$, $\hstep=\max(\hstep_0,\hmin)$ und beiden Z\"ahlern auf null. Verwende f\"ur Vektoren $v,u,w$ die Norm $W(v;u,w)=\bigl[d^{-1}\sum_{j=1}^d(v_j/(\atol_j+\rtol\max(\abs{u_j},\abs{w_j})))^2\bigr]^{1/2}$.
+  \item \textbf{Solange $t<\tend$} setze $\hstep\leftarrow\min(\hstep,\hmax,\tend-t)$. Setze bei $\hstep=\tend-t$ das Ziel $t_+=\tend$, sonst $t_+=t+\hstep$. Liegt das Ziel nicht nach $t$ oder sind schon $N_{\max}$ Versuche verbraucht, brich mit Fehler ab.
   \begin{enumerate}
-    \item Bilde (oder pr\"ufe) $\jac(t, \statevec{y})$ und faktorisiere die einzige $d\times d$-Matrix $\mat{M} = \eye - \hstep \gamma \jac$ per LU-Zerlegung mit Spaltenpivotierung; bei Singularit\"at verwerfe mit $\hstep \leftarrow \hstep/2$.
+    \item Berechne $\jac(t,\statevec{y})$ neu. Ohne analytische Matrix verwende zentrale Differenzen mit $\delta_j=\epsilon\max(1,\abs{y_j})$, also Spalte $j$ aus der Differenz der RHS bei $\statevec{y}\pm\delta_j\statevec{e}_j$ geteilt durch $2\delta_j$. Faktorisiere $\mat{M}=\eye-\hstep\gamma\jac$ einmal per LU. W\"ahle in der aktiven Spalte den ersten betragsgr\"o{\ss}ten verbleibenden Eintrag durch Zeilentausch als Pivot. Bei Nullpivot, nicht endlichem Rechenwert oder fehlgeschlagener Stufe verwerfe den Versuch mit Faktor $F=1/2$ und gehe zur Schrittanpassung.
     \item \textbf{F\"ur jede implizite Stufe $i = 2, \dots, s$:}
-          Berechne expliziten Vorrat $\statevec{b}_i = \statevec{y} + \hstep \sum_{j=1}^{i-1} a_{ij}\statevec{k}_j$ und Startsch\"atzung $\statevec{Y}_i^{(0)} = \statevec{Y}_{i-1}$ (mit $\statevec{Y}_1 = \statevec{y}$).
-          Iteriere maximal $K_{\max}$ vereinfachte Newton-Schritte:
-          $\statevec{r} = \statevec{b}_i - \statevec{Y}_i^{(k)} + \hstep\gamma \statevec{f}(t + c_i\hstep, \statevec{Y}_i^{(k)})$, l\"ose $\mat{M}\,\Delta\statevec{Y} = \statevec{r}$, pr\"ufe skalierte Korrektur und Nachresiduum; bei Nichtkonvergenz brich den Versuch ab und halbiere $\hstep$. Nach Konvergenz setze $\statevec{k}_i \leftarrow \statevec{f}(t + c_i\hstep, \statevec{Y}_i)$.
-    \item Berechne Fehlerdifferenz $\statevec{\delta} = \statevec{Y}_s - \statevec{Y}_{s-1}$ (in~\eqref{eq:I_7_esdirk32_tableau} entspricht $\statevec{Y}_4$ Ordnung~$3$ mit $\statevec{b}^{[3]}$ und $\statevec{Y}_3$ der eingebetteten Stufe $\statevec{b}^{[2]}$ zweiter Ordnung); berechne RMS-Norm $E$.
-    \item Bei $E \le 1$: akzeptiere $(t+\hstep, \statevec{Y}_s)$ mit FSAL $\statevec{k}_1 \leftarrow \statevec{k}_s$ und passe $\hstep$ an; sonst wiederhole am alten $(t, \statevec{y})$ mit kleinerem $\hstep$.
+          Setze $t_2=t+c_2\hstep$ und $t_3=t_4=t_+$. Damit stimmen auch beim gerundeten Restschritt beide Endstufen mit der gespeicherten Zeit \"uberein. Bilde $\statevec{b}_i=\statevec{y}+\hstep\sum_{j<i}a_{ij}\statevec{k}_j$ und $r(Y)=\statevec{b}_i-Y+\hstep\gamma\statevec{f}(t_i,Y)$. Starte mit $Y=\statevec{Y}_{i-1}$, wobei $\statevec{Y}_1=\statevec{y}$.
+          F\"uhre h\"ochstens $K_{\max}$ Newton-Durchl\"aufe aus. Jeder beginnt mit der Pr\"ufung von $r(Y)$ und umfasst auch die etwaige Korrektur samt Nachpr\"ufung an $Z$. Ist $r(Y)=\zero$, \"ubernimm $Y$ sofort. Sonst l\"ose $\mat{M}\Delta=r(Y)$ und setze $Z=Y+\Delta$. \"Ubernimm $Z$ genau dann, wenn $W(v;Y,Z)\le0{,}01$ f\"ur alle drei Vektoren $v=\Delta$, $r(Z)$ und $\mat{M}^{-1}r(Z)$ gilt. Andernfalls setze $Y\leftarrow Z$ und iteriere weiter. Auch bei einer linearen Stufe kann eine gro{\ss}e erste Korrektur eine weitere Pr\"ufung erfordern.
+          Ohne \"Ubernahme ist die Stufe fehlgeschlagen. Andernfalls speichere den \"ubernommenen Wert als $\statevec{Y}_i$ und die zugeh\"orige Steigung als $\statevec{k}_i=\statevec{f}(t_i,\statevec{Y}_i)$.
+    \item Berechne $E=W(\statevec{Y}_4-\statevec{Y}_3;\statevec{y},\statevec{Y}_4)$. Setze $F=5$ bei $E=0$, sonst $F=\min(5,\max(0{,}2,\,0{,}9 E^{-1/3}))$. Bei $E\le1$ akzeptiere $t_+$ und $\statevec{Y}_4$ mit FSAL $\statevec{k}_1\leftarrow\statevec{k}_4$. Bei $E>1$ verwerfe den Versuch.
+    \item \textbf{Schrittanpassung.} Erh\"ohe den jeweiligen Z\"ahler. Bei Ablehnung bleiben $t,\statevec{y},\statevec{k}_1$ unver\"andert. Brich dann bei $\hstep\le\hmin$ mit Fehler ab, auch beim Restschritt. F\"ur jeden weiteren Versuch setze $\hstep\leftarrow\max(\hmin,F\hstep)$.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
@@ -508,7 +544,7 @@ Beim Ziel $10^{-4}$ bestehen alle drei L\"aufe bei $\rtol = 10^{-6}$; \texttt{BD
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Steifigkeit und impliziten Verfahren]
-Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den expliziten Zeitschritt diktiert. L-stabilit\"at ($\abs{R(z)} \le 1$ links und $R(\infty) = 0$) d\"ampft abgeklungene schnelle Moden zuverl\"assig weg; der Preis daf\"ur sind Jacobi-Matrizen und lineare Gleichungsl\"osungen im Newton-Verfahren.
+Steifigkeit liegt vor, wenn Stabilit\"at --- nicht Genauigkeit --- den expliziten Zeitschritt diktiert. L-Stabilit\"at ($\abs{R(z)} \le 1$ links und $R(\infty) = 0$) d\"ampft abgeklungene schnelle Moden zuverl\"assig weg; der Preis daf\"ur sind Jacobi-Matrizen und lineare Gleichungsl\"osungen im Newton-Verfahren.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

@@ -41,11 +41,19 @@ F\"ur die zeitlich in acht Abschnitte zu je $1{,}25\unit{d}$ unterteilte Schadst
 \label{subsec:appD_c18}
 
 \noindent
-\textbf{C18-Datenprovenienz:} Die beiden originalen 100-Hz-Rohmessdateien von Ale\v{s} Beli\v{c}~\cite{belic2002c18} stehen in den externen ARGESIM-Archiven weiterhin aus. Alle nachfolgenden C18-Werte stammen nachvollziehbar aus den digitalisierten Vektorverl\"aufen von Abbildung~1 der Originaldefinition (je $2\,000$ Abtastwerte auf $[0;\, 19{,}99]\unit{s}$, PDF-SHA-256 \texttt{af31e3a2...}). Anpassung und Skalierung erfolgen strikt auf Muskel~1, Auswertung im freien geschlossenen Rollout ab Index~2 auf Muskel~2 (\tabref{tab:appD_c18}).
+\textbf{Archivbefund, nicht Ergebnis des synthetischen Lehrlabors.}
+Die C18-Kennzahlen in diesem Anhang stammen aus fr\"uheren Auswertungen
+von Kurven, die aus den Abbildungen~1 und~2 bei Beli\v{c}~\cite{belic2002c18}
+rekonstruiert wurden. Die Angaben zu Muskel~1 (Anpassung) und Muskel~2
+(Validierung) in \tabref{tab:appD_c18} beziehen sich auf dieses
+100-Hz-Raster, nicht auf gepr\"ufte Rohmessungen. Die Kurven werden
+nicht mitgeliefert. Aus den Kennzahlen folgt keine Freigabe zur
+Weitergabe der Kurven. Die Zahlen sind keine Vergleichsschwellen f\"ur
+\texttt{C18-SYNTHETIC-v1}.
 
 \begin{table}[htbp]
   \centering
-  \caption{C18-Vorhersage auf den digitalisierten 100-Hz-Kurven (\volref[Kap.~III.7]{III}{ch:III_7}).}
+  \caption{Archiv: C18-Vorhersage auf rekonstruierten Kurven bei 100\,Hz. Zum synthetischen Gegenbeispiel siehe \volref[Kap.~III.7]{III}{ch:III_7}.}
   \label{tab:appD_c18}
   \footnotesize
   \begin{tabular}{@{}lrrr@{}}
@@ -101,7 +109,7 @@ Welche Gewichte lernt dieser Versuch? Im CP2-Labor liefern drei feste Fourierb\"
 % =============================================================================
 
 \noindent
-Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit den 352 endlichen Katalogszenarien und den sieben Transformationskernen im Labor \texttt{labs/\allowbreak transferatlas/} reproduzierbar hinterlegt.
+Der Transferkatalog in \texttt{labs/\allowbreak transferatlas/} umfasst 28 Aufgaben. Die 352 endlichen Szenarien der historischen Messplanung und die sieben Transformationskerne der Archivmatrix (\tabref{tab:appD_70er_matrix}) beschreiben zwei verschiedene Vergleiche. Das Lehrlabor verwendet f\"ur C18 \texttt{C18-SYNTHETIC-v1}. Damit lassen sich weder die historischen C18-Ablesesummen noch die beiden C18-Zeilen der Archivmatrix reproduzieren.
 
 \subsection{\"Ubertragbarkeits-Pr\"ufkatalog aller 28 ARGESIM-Teilaufgaben}
 \label{subsec:appD_28_katalog}
@@ -120,7 +128,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
     \textbf{Aufgabe} & \textbf{Umfang} & \textbf{Begr\"undung und Pr\"ufgegenstand} \\
     \midrule
     \texttt{C01, C03, C11, C12, C21} & Klassisch & Steife ODEs, exakte Schaltereignisse, Stromgrenzen, Impulsresets und DAE-Falten verlangen klassische oder analytische Phasenrechnung. \\
-    \texttt{C02, C04, C06, C08, C10, C14, C16, C20, C22} & Klassisch & Ereignisdiskrete Kapazit\"ats-, Konflikt-, Takt-, Warteschlangen- und Agentenregeln erfordern exakte \texttt{HyperTime}-Ereignisketten. \\
+    \texttt{C02, C04, C06, C08, C10, C14, C16, C20, C22} & Klassisch & Ereignisdiskrete Kapazit\"ats-, Konflikt-, Takt-, Warteschlangen- und Agentenregeln erfordern eine pr\"azise Ordnung kausal abh\"angiger Ereignisse. \texttt{HyperTime} ist eine m\"ogliche Darstellung. \\
     \texttt{C17R}, \texttt{CP1/A}, \texttt{CP1/B}, \texttt{CP2/1} & Klassisch & R\"aumliche CA-Muster (\texttt{C17R}) und direkte ODE-/Monte-Carlo-Studien besitzen keine surrogierten Zielgr\"o{\ss}en. \\
     \texttt{C05} (Hysterese) & Versuch & FNO sch\"atzt langsamen Verz\"ogerungsfaktor ($8/8$, $\Score_{\max}=0{,}003229$); Schaltung durch Nullstellensuche gepr\"uft. \\
     \texttt{C07} (Stiftpendel) & Versuch & Mittelpunkts-FNO-Hybrid ($12/12$, $\Score_{\max}=0{,}0696$); \texttt{Euler}-FNO scheitert ($0/12$); Stiftkontakt bleibt klassisch. \\
@@ -164,7 +172,7 @@ Die \"Ubertragbarkeitspr\"ufungen aller 28~ARGESIM-Aufgaben sind zusammen mit de
 
 \begin{table}[hbp]
   \centering
-  \caption{Messmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volrefrange[Kap.~III.8--III.9]{III}{ch:III_8}{ch:III_9}, \texttt{labs/operator\_vergleich/}).}
+  \caption{Archivmatrix der sieben Transformationskerne auf den zehn ARGESIM-Aufgaben (\volrefrange[Kap.~III.8--III.9]{III}{ch:III_8}{ch:III_9}, \texttt{labs/operator\_vergleich/}). Die beiden C18-Zeilen betreffen die historische Rekonstruktion aus \tabref{tab:appD_c18}.}
   \label{tab:appD_70er_matrix}
   \scriptsize
   \setlength{\tabcolsep}{3pt}
@@ -256,7 +264,7 @@ Die neue Referenzstudie (\texttt{argesim\_\allowbreak benchmarks/\allowbreak exp
     Kleinstichproben-Regime ($N = 8$) & \texttt{Strang (DST)} $0{,}00891$ vs.\ \texttt{Modal} $0{,}06084$ vs.\ \texttt{FNO2d} $0{,}36501$ & Bei wenigen Trainingsl\"aufen \"ubertreffen die getesteten klassischen Verfahren die evaluierten datengetriebenen Architekturen deutlich. \\
     Fehlende CPU-Amortisation ($13^2$) & \texttt{Strang (DST)} $0{,}165\unit{ms}$ vs.\ tiefe NOs $0{,}38$--$0{,}91\unit{ms}$ ($C_{\mathrm{Daten}} = 0{,}0431\unit{s}$) & Kein Break-Even ($N_{\min} = \infty$) auf kleinen $13^2$-Gittern; nur \texttt{POD-Linear} ($N_{\min} \approx 334$) und \texttt{Modal} ($N_{\min} \approx 4\,180$ als Mittelwert der Seeds $4\,516$ und $3\,844$) schneller. \\
     OOD-Extrapolation & Reine NOs: $1{,}71$--$2{,}54$ Rel-$L_2$ bei Hochfrequenz-Shift & Die evaluierten reinen Black-Box-Operatoren versagen ohne OOD-Detektor und klassischen R\"uckfall (\texttt{Hybrid}); bei reinem \texttt{OOD Param} greift der Eingangs-Spektraldetektor jedoch nicht ($0{,}65851$). \\
-    C18-Freilauf-L\"ucke (25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$ vs.\ Dyn.-ANN $0{,}5701$ & Kurz trainierte rekurrente Netze versagen im 5-Hz-Subsampling-Rollout der digitalisierten 100-Hz-PDF-Kurven (\texttt{sampling\_hz=5}). \\
+    C18 (Archiv, 25 Epochen) & ARX $r = 0{,}9492$, Parallel-ANN $0{,}9507$, Dyn.-ANN im Freilauf $0{,}5701$ & 5-Hz-Teilstichprobe der damaligen 100-Hz-Rekonstruktion. Die Rangfolge gilt nur f\"ur diesen Versuch, nicht f\"ur synthetische Daten. \\
     \bottomrule
   \end{tabularx}
 \end{table}

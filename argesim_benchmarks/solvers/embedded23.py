@@ -19,6 +19,8 @@ from .explicit import (
     _positive_finite,
     _positive_integer,
     _rms_error,
+    _stage_offset,
+    _step_endpoint,
 )
 
 _GAMMA = 0.435866521508459
@@ -83,11 +85,12 @@ def _implicit_stage(problem, time, base, guess, weight, matrix, atol, rtol, limi
         rate = problem.evaluate(time, updated)
         norm = _rms_error(correction, guess, updated, atol, rtol, "esdirk32")
         if norm <= 0.01:
-            # Check the nonlinear equation again at the corrected point.
+            # A stale stage matrix can make the simplified correction small
+            # even if the corrected point still has a large equation residual.
             defect = [b - x + weight * f for b, x, f in zip(base, updated, rate)]
             if (
-                _rms_error(matrix.solve(defect), guess, updated, atol, rtol, "esdirk32")
-                <= 0.01
+                _rms_error(defect, guess, updated, atol, rtol, "esdirk32") <= 0.01
+                and _rms_error(matrix.solve(defect), guess, updated, atol, rtol, "esdirk32") <= 0.01
             ):
                 return updated, rate
         guess = updated
@@ -100,13 +103,15 @@ def _esdirk_trial(
     jac, _ = validated_jacobian(problem, t, y, jacobian, jacobian_step)
     weight = h * _GAMMA
     matrix = _StageMatrix(jac, weight)
+    end = _step_endpoint(t, h, problem.t_bound)
     stages = [k1]
     state = y
     for c, coefficients in _ROWS:
         base = _combine(y, h, tuple(zip(coefficients, stages)))
         previous = state
+        stage_time = end if c == 1.0 else t + c * h
         state, rate = _implicit_stage(
-            problem, t + c * h, base, previous, weight, matrix, atol, rtol, iterations
+            problem, stage_time, base, previous, weight, matrix, atol, rtol, iterations
         )
         stages.append(rate)
     return state, previous, stages[-1]
@@ -114,9 +119,10 @@ def _esdirk_trial(
 
 def _rk23_trial(problem, t, y, h, k1, _atol, _rtol):
     k2 = problem.evaluate(t + h / 2, _combine(y, h, ((1 / 2, k1),)))
-    k3 = problem.evaluate(t + 3 * h / 4, _combine(y, h, ((3 / 4, k2),)))
+    k3 = problem.evaluate(t + _stage_offset(h, 3, 4), _combine(y, h, ((3 / 4, k2),)))
     high = _combine(y, h, ((2 / 9, k1), (1 / 3, k2), (4 / 9, k3)))
-    k4 = problem.evaluate(t + h, high)
+    end = _step_endpoint(t, h, problem.t_bound)
+    k4 = problem.evaluate(end, high)
     low = _combine(y, h, ((7 / 24, k1), (1 / 4, k2), (1 / 3, k3), (1 / 8, k4)))
     return high, low, k4
 
@@ -145,7 +151,7 @@ def _integrate(
             raise IntegrationError(f"{method} exceeded max_steps")
         remaining = problem.t_bound - t
         h = min(h, maximum, remaining)
-        end = problem.t_bound if h == remaining else t + h
+        end = _step_endpoint(t, h, problem.t_bound)
         if end <= t:
             raise IntegrationError(f"{method} step no longer advances time")
         try:

@@ -26,10 +26,16 @@ MODEL_SPEC = LabModelSpec(
     lab_id=LAB_ID,
     title='Neural Operator Benchmarks on C18 & C19R',
     book_section=BOOK_SECTION,
-    summary='Evaluates FNO, linear, and projection surrogates on ARGESIM C18 dynamic system identification traces and C19R groundwater advection-dispersion.',
+    summary='Evaluates FNO, linear, and projection surrogates on synthetic C18 identification traces and C19R groundwater advection-dispersion.',
     field_archives=('Transfer_und_Vergleichsfelder.zip',),
-    state_variables=('thickening(t), force(t): C18 rheological shear-thickening time series at 100 Hz (2000 samples)', 'c(t, x, y): C19R groundwater solute concentration field on finite-volume grid'),
-    governing_equations=('C18 ARX baseline: y_k = a1*y_{k-1} + a2*y_{k-2} + b1*u_{k-1} + b2*u_{k-2}', 'Causal Fourier window operator over WINDOW=64 samples with MODES=12 spectral modes and ridge=5e-4'),
+    state_variables=(
+        'u[k], y[k]: dimensionless C18 synthetic input and output at 100 Hz (2000 samples per sequence)',
+        'c(t, x, y): C19R groundwater solute concentration field on finite-volume grid',
+    ),
+    governing_equations=(
+        'C18 ARX baseline: y_k = a1*y_{k-1} + a2*y_{k-2} + b0*u_k + b1*u_{k-1}, k >= 2',
+        'Causal Fourier window operator over WINDOW=64 samples with DC and MODES=12 positive frequencies and ridge=5e-4',
+    ),
 )
 
 

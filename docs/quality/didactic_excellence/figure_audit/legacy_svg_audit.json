@@ -386,7 +386,43 @@
       "didactic_content_lost": "omitted - Appendix A catalog scatter plots for C17R, C18, C20, C21",
       "recommended_action": "supersede_with_new_v11",
       "priority": "P3",
-      "notes": "C18 is covered by fig_III_07 and C21 by fig_III_03 Panel D; C17R and C20 have no figures in v10."
+      "notes": "C18 is covered by fig_III_07 and C21 by fig_III_03 Panel D; C17R and C20 have no figures in v10.",
+      "v12_replacement": {
+        "scope": "Above reviewer record is historical only. New A.6: 36 preserved model scenarios, 20 new synthetic C18 windows. No measured or fitted C18 data.",
+        "status": "pending independent review and printed-page verification",
+        "prior_svg_sha256": "4f3c6c948b73464e96073cf70d617018228b7bb98db9815bc62d9499af8db19a",
+        "prior_plate_sha256": "721128aad9d1e0896736d6016815a2ca22486e3e50f9ffc244af57bbb6080029",
+        "svg_sha256": "b1bed3695fcec492193a1026eb86a3bfce5685d455699d90bd9760e748f137ec",
+        "plate": "docs/lehrbuch/gesamtausgabe/druck/Druckabbildungen.zip!atlas_mess_c17.pdf",
+        "plate_sha256": "e1eaa06ceb3a02548c7bd14cf70c7d4d7db3d7562861d0c995a4e49dd927d6aa",
+        "source": "labs/transferatlas/experiments/bilder.py",
+        "source_sha256": "b981665e9265bb394360ba744a80156460625357c4359dde34ebfe67694d6cda",
+        "model_panels": {
+          "ids": [
+            "C17R",
+            "C20",
+            "C21"
+          ],
+          "scenarios_per_panel": 12,
+          "source": "labs/messplanung/results/messung/messplanung.json",
+          "base_git_blob": "6202751edc8f24b24c3bf6c919fe52ee28b49371",
+          "scope": "First rounded reading and first reference value only, identical to the model summaries; not the historical C18 case."
+        },
+        "synthetic_panel": {
+          "id": "C18",
+          "generator_sha256": "35a5ee9d9c73f56f3734b3b9ad6ec610eaf56acbfc562effb06e5c91c6ea63f3",
+          "synthetic_csv_sha256": "c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17",
+          "recipe": "C18-SYNTHETIC-v1, validation seed 941, 100 Hz. For n=100,180,...,1620: x=0.05*floor(u[n]/0.05+0.5), y=y[n+45]. Dimensionless, no training or measurements."
+        },
+        "pair_proof": "Per panel, SHA-256 of compact JSON pairs [device_code[0]*quantum, values[0]] in case order, preserving multiplicities.",
+        "ordered_xy_sha256": {
+          "C17R": "fe5a12f000725faaaeceb8a013d70decaa81aab22e4f96c5e470b7ce104d114b",
+          "C18": "3d51ba20564185485d626c80d543e80e42441049f14f6afb1354b06df3252453",
+          "C20": "33dbdddd50ba2608ff175cecf45f900f8888b843d329d8ac55f0faf5b325099b",
+          "C21": "73377721421da3c98ec70f6612e519412f3e4bbaa861be8f8e655d658abe73a8"
+        },
+        "target": "Appendix B describes the four tasks. The inline fig:III_07 in III.7 is a separate synthetic example, not these four scatter plots."
+      }
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/atlas_mess_cp1.svg",
@@ -667,7 +703,21 @@
       "didactic_content_lost": "none - C18 digitized force/thickening signals and ARX vs ANN identification comparison cleanly updated in fig_III_07",
       "recommended_action": "keep_consolidated",
       "priority": "none",
-      "notes": "fig_III_07 honestly documents the C18 digitized-data identification gap (M6-BOOK-004)."
+      "notes": "fig_III_07 honestly documents the C18 digitized-data identification gap (M6-BOOK-004).",
+      "v12_replacement": {
+        "scope": "Above reviewer record is historical only. New independent synthetic comparison, not a reconstruction; no trained model or claim of empirical performance.",
+        "status": "pending independent review and printed-page verification",
+        "prior_svg_sha256": "b8afee4269b750e143d377c926f40a5d437b3f8519de8373658035e9cae2a88c",
+        "prior_plate_sha256": "61d41901cef7d61b0b94f92bbf67012bcf6d44302aac1a4689cda520622437d9",
+        "svg_sha256": "6b4777e65fcea699e28293f02d73dd3ecf6ebefbbcf534a7ce84832c240afddc",
+        "plate": "docs/lehrbuch/gesamtausgabe/druck/Druckabbildungen.zip!fno_c18_vergleich.pdf",
+        "plate_sha256": "f8f96d5101aa58cc29da8e8e81eb8b311e0a0397b47725ff4edf4dede596fe54",
+        "source": "argesim_benchmarks/models/c18_synthetic.py",
+        "source_sha256": "35a5ee9d9c73f56f3734b3b9ad6ec610eaf56acbfc562effb06e5c91c6ea63f3",
+        "synthetic_csv_sha256": "c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17",
+        "recipe": "C18-SYNTHETIC-v1, recording(941) / 1000000, n=0..200 (100 Hz). g(u)=0.30*u+0.25*u^2. S[n]=g(u[n])/0.55 and H[n]=0.45*H[n-1]+g(u[n]), H[0]=H[1]=0. Plot absolute errors to y for n=2..200.",
+        "target": "fig:III_07 is a separate synthetic training-series example (seed 173); the legacy filename does not denote a new FNO measurement."
+      }
     },
     {
       "svg_path": "docs/lehrbuch/gesamtausgabe/abbildungen/fno_c19r_vergleich.svg",

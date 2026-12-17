@@ -368,10 +368,20 @@ def _save_and_check(
     fig_id: str,
     out_dir: Path,
     title: str,
+    *,
+    ascii_svg: bool = False,
 ) -> tuple[float, float, dict[str, Any]]:
     layout_info = _validate_figure_layout(fig, fig_id, pad_pt=4.0)
     w_in, h_in = fig.get_size_inches()
     saved = save_figure(fig, fig_id, out_dir, title=title)
+    if ascii_svg:
+        svg_path = saved["svg"]
+        lines = svg_path.read_text(encoding="utf-8").splitlines()
+        svg_path.write_text(
+            "\n".join(line.rstrip() for line in lines) + "\n",
+            encoding="ascii",
+            errors="xmlcharrefreplace",
+        )
     svg_info = _validate_svg_file(saved["svg"])
     return float(w_in * 72.0), float(h_in * 72.0), {**layout_info, **svg_info}
 
@@ -902,7 +912,7 @@ def fig_04_dae_init_baumgarte(out_dir: Path) -> tuple[float, float, dict[str, An
 
 
 def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float, dict[str, Any]]:
-    """II.5: Brent bracketing, asymmetric ULP resolution, and grazing contact."""
+    """II.5: Crossing, grazing contact, and comparison of root evaluations."""
     fig, (ax_a, ax_b) = _make_band2_figure(1, 2, aspect=0.57)
 
     ts = np.linspace(0.0, 1.0, 250)
@@ -929,101 +939,71 @@ def fig_05_event_localization_brent(out_dir: Path) -> tuple[float, float, dict[s
     ax_a.plot(root_x, 0.0, "o", mfc="white", mec=PALETTE["blue"], ms=6.5, zorder=5)
     ax_a.plot(0.68, 0.0, "D", mfc="white", mec=PALETTE["orange"], ms=5.8, zorder=5)
     _panel_title(ax_a, "A", "Durchgang vs. Streifkontakt")
-    ax_a.set_xlabel("Zeit t [s]")
+    ax_a.set_xlabel("Zeit t [s]", labelpad=6.0)
     ax_a.set_ylabel("W\u00e4chterwert g(t) [1]")
     ax_a.set_ylim(-0.9, 1.05)
     format_de_axis(ax_a)
     _place_external_legend(ax_a, ncol=1, fontsize=6.7, y_anchor=-0.27)
 
-    # Panel B: Asymmetric ULP time resolution & Brent vs Bisection bracket width
+    # Panel B: Compare each guard evaluation against one analytic reference.
     def f_root(t: float) -> float:
         return math.cos(t) - 0.35
 
+    root_ref = math.acos(0.35)
     a_b, b_b = 0.2, 1.5
-    bis_widths = [b_b - a_b]
+    bis_pts = [a_b, b_b]
     fa = f_root(a_b)
+    if not fa > 0.0 > f_root(b_b):
+        raise ValueError("Panel B requires a decreasing sign change")
     for _ in range(25):
         mid = 0.5 * (a_b + b_b)
         fm = f_root(mid)
+        bis_pts.append(mid)
         if (fa > 0) == (fm > 0):
             a_b, fa = mid, fm
         else:
             b_b = mid
-        bis_widths.append(b_b - a_b)
 
-    eval_pts: list[float] = []
+    brent_pts: list[float] = []
 
     def tracked_f(t: float) -> float:
-        eval_pts.append(t)
+        brent_pts.append(t)
         return f_root(t)
 
-    root_brent = float(brentq(tracked_f, 0.2, 1.5, tol=1e-13))
-    brent_errs = [max(abs(x - root_brent), 1e-16) for x in eval_pts[2:]]
-
-    t_big = 1.0e8
-    half_ulp = 0.5 * math.ulp(t_big)
-    bracket = brentq(
-        lambda t: (t - t_big) - half_ulp,
-        t_big,
-        t_big + 16.0 * math.ulp(t_big),
-        tol=1e-12,
-        return_bracket=True,
-    )
-
-    ax_b.semilogy(
-        range(len(bis_widths)),
-        bis_widths,
-        "--",
+    brentq(tracked_f, 0.2, 1.5, tol=1e-13)
+    ax_b.plot(
+        range(1, len(bis_pts) + 1),
+        [abs(t - root_ref) for t in bis_pts],
+        "x--",
+        ms=3.0,
         color=PALETTE["slate"],
-        label="Bisektion: Intervallbreite",
+        label="Bisektion",
     )
-    ax_b.semilogy(
-        range(1, len(brent_errs) + 1),
-        brent_errs,
+    ax_b.plot(
+        range(1, len(brent_pts) + 1),
+        [abs(t - root_ref) for t in brent_pts],
         "o-",
-        ms=4.0,
+        ms=3.0,
+        mfc="none",
         color=PALETTE["green"],
-        label=f"Brent (brentq): {len(brent_errs)} Schritte",
+        label="Brent (brentq)",
     )
-    ulp_val = abs(bracket.right - bracket.left)
-    ax_b.axhline(ulp_val, color=PALETTE["orange"], ls=":", lw=1.3, alpha=0.6)
-    # Numbered leader on the ULP line; explanation sits in reserved external note strip
-    ax_b.annotate(
-        "[1]",
-        xy=(16.0, ulp_val),
-        xytext=(16.0, ulp_val * 0.08),
-        ha="center",
-        va="top",
-        fontsize=7.3,
-        fontweight="bold",
-        color="#9A3412",
-        arrowprops={"arrowstyle": "-|>", "color": "#9A3412", "lw": 1.0},
-        url="ignore_data_check",
-    )
-    _panel_title(ax_b, "B", "Brent-Konvergenz & ULP-Grenze")
-    ax_b.set_xlabel("Iteration / Auswertung k [1]")
-    ax_b.set_ylabel("Abstand zur Nullstelle [s]")
-    ax_b.set_ylim(1e-16, 2.0)
+    _panel_title(ax_b, "B", "Bisektion und Brent")
+    ax_b.set_xlabel("W\u00e4chterauswertung $k$ [1]", labelpad=6.0)
+    ax_b.set_ylabel(r"$|t_k-t_*|$ [s]")
+    ax_b.set_yscale("symlog", linthresh=1e-13)
+    ax_b.set_ylim(-3e-14, 2.0)
     format_de_axis(ax_b, axis="x")
-    _place_external_legend(ax_b, ncol=1, fontsize=6.7, y_anchor=-0.27)
-    ax_b.text(
-        0.5,
-        -0.49,
-        f"[1] ULP-Grenze ($t = 10^8$ s): {format_de_number(ulp_val, 3)} s",
-        transform=ax_b.transAxes,
-        ha="center",
-        va="top",
-        fontsize=7.2,
-        fontweight="bold",
-        color="#9A3412",
-        bbox={"boxstyle": "round,pad=0.22", "facecolor": "#FCEEE8", "edgecolor": "#9A3412", "lw": 0.9},
-    )
+    ax_b.set_yticks([0.0, 1e-12, 1e-9, 1e-6, 1e-3, 1.0])
+    legend = _place_external_legend(ax_b, ncol=1, fontsize=6.7, y_anchor=-0.27)
+    legend.set_title(r"$t_* = \arccos(0{,}35)\,\mathrm{s}$", prop={"size": 6.7})
 
     return _save_and_check(
         fig,
         "fig_II_05_event_localization_brent",
         out_dir,
-        "Ereignislokalisierung mit Brent und ULP-Grenze",
+        "Ereignislokalisierung mit Bisektion und Brent",
+        ascii_svg=True,
     )
 
 

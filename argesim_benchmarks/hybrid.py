@@ -190,9 +190,15 @@ def _locate_event(
                 left_derivative, state_left, right_derivative, state_right, span, fraction,
             )
 
-    def interpolated_guard(fraction: float) -> float:
-        state = state_at(fraction)
-        value = float(event.guard(t_left + fraction * span, state))
+    def state_at_time(time: float) -> Vector:
+        if time == t_left:
+            return state_left
+        if time == t_right:
+            return state_right
+        return state_at((time - t_left) / span)
+
+    def interpolated_guard(time: float) -> float:
+        value = float(event.guard(time, state_at_time(time)))
         if not math.isfinite(value):
             raise IntegrationError(f"event {event.name!r} returned a non-finite guard")
         return value
@@ -200,7 +206,8 @@ def _locate_event(
     # Between extrema a coordinate guard is monotone on the Hermite cubic.
     # This also arms a guard which leaves its reset surface and returns within
     # the same accepted step, without firing again at its left endpoint.
-    points = [0.0]
+    # Test the same representable times and states that Brent will see.
+    points = [t_left]
     if isinstance(event.guard, StateThreshold) and not linear:
         i = event.guard.index
         change = state_right[i] - state_left[i]
@@ -210,20 +217,29 @@ def _locate_event(
             [a, 2 * (3 * change - 2 * a - b), 3 * (a + b - 2 * change)],
             1e-14,
         )
-        points.extend(s for s in extrema if 0 < s < 1 and abs(interpolated_guard(s)) > tolerance)
-    elif abs(interpolated_guard(0.0)) <= tolerance:
+        for fraction in extrema:
+            if 0 < fraction < 1:
+                time = t_left + fraction * span
+                if points[-1] < time < t_right and abs(interpolated_guard(time)) > tolerance:
+                    points.append(time)
+    elif abs(interpolated_guard(t_left)) <= tolerance:
         # A callback may combine coordinates or depend on time. On a return
         # from its reset surface, search for a point on the armed side before
         # applying the usual bracketed locator. An unobservably brief excursion
         # requires segment_span or an explicit StateThreshold.
         probe = 0.5
-        end_value = interpolated_guard(1.0)
-        while t_left + probe * span > t_left and probe >= 2.0**-48:
-            if _crosses(interpolated_guard(probe), end_value, event.direction, tolerance):
-                points.append(probe)
+        end_value = interpolated_guard(t_right)
+        while probe >= 2.0**-48:
+            time = t_left + probe * span
+            if time <= t_left:
+                break
+            if time < t_right and _crosses(
+                interpolated_guard(time), end_value, event.direction, tolerance,
+            ):
+                points.append(time)
                 break
             probe *= 0.5
-    points.append(1.0)
+    points.append(t_right)
     left = points[0]
     before = interpolated_guard(left)
     for right in points[1:]:
@@ -233,16 +249,14 @@ def _locate_event(
                 # A guard-unit tolerance can accept an endpoint before its
                 # exact crossing. Do not label this a time-accuracy result.
                 diagnosis = "exact_guard_zero" if after == 0.0 else "guard_tolerance"
-                return t_left + right * span, state_at(right), None, diagnosis
+                return right, state_at_time(right), None, diagnosis
             root = brentq(
-                lambda time: interpolated_guard((time - t_left) / span),
-                t_left + left * span, t_left + right * span,
-                tol=time_tolerance, return_bracket=True,
+                interpolated_guard, left, right, tol=time_tolerance, return_bracket=True,
             )
             if isinstance(root, EventBracket):
                 chosen = root.left if abs(root.left_value) <= abs(root.right_value) else root.right
-                return chosen, state_at((chosen - t_left) / span), root, root.diagnosis
-            return root, state_at((root - t_left) / span), None, "time_tolerance"
+                return chosen, state_at_time(chosen), root, root.diagnosis
+            return root, state_at_time(root), None, "time_tolerance"
         left, before = right, after
     return None
 

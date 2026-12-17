@@ -54,7 +54,7 @@ def kernel_checks():
     result = {}
     blockmap = np.repeat(np.eye(8),8,axis=1)
     methods = ["fourier","laplace","wavelet","hankel","radon","wavelet_laplace","fourier_mellin"]
-    with np.load(LAB/"operator_vergleich/messung/c18.npz") as archive:
+    with np.load(LAB/"operator_vergleich/messung/basis64.npz") as archive:
         for method in methods:
             basis = archive["direct_"+method+"_basis"]
             codes = blockmap @ basis
@@ -67,7 +67,7 @@ def kernel_checks():
                                   null_vectors=null.tolist(),null_residual=residual)
     # Multiplying a stored dictionary by one impulse selects its corresponding row.
     points = np.array([0,17,31,42,51,58,62,63])
-    with np.load(LAB/"operator_vergleich/messung/c18.npz") as archive:
+    with np.load(LAB/"operator_vergleich/messung/basis64.npz") as archive:
         radon = archive["direct_radon_basis"]
     for center in (30,31,35,41):
         impulse = np.eye(64)[center]

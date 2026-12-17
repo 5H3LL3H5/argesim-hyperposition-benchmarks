@@ -266,7 +266,9 @@ pdf_path = sys.argv[1]
 doc = pymupdf.open(pdf_path)
 toc = doc.get_toc()
 out_of_bounds = []
+margin_overflow = []
 leaks = []
+white_body_pages = []
 for page in doc:
     rect = page.rect
     for block in page.get_text("blocks"):
@@ -276,6 +278,26 @@ for page in doc:
             continue
         if x0 < rect.x0 - 2.0 or y0 < rect.y0 - 2.0 or x1 > rect.x1 + 2.0 or y1 > rect.y1 + 2.0:
             out_of_bounds.append({"page": page.number + 1, "bbox": [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)], "rect": [round(rect.x0, 2), round(rect.y0, 2), round(rect.x1, 2), round(rect.y1, 2)]})
+    for blk in page.get_text("dict").get("blocks", []):
+        if blk.get("type") != 0:
+            continue
+        for ln in blk.get("lines", []):
+            sps = [sp for sp in ln.get("spans", []) if sp.get("text", "").strip()]
+            if not sps:
+                continue
+            lx0 = min(sp["bbox"][0] for sp in sps)
+            lx1 = max(sp["bbox"][2] for sp in sps)
+            if rect.width >= 500.0 and (lx1 > rect.x1 - 40.0 or lx0 < rect.x0 + 35.0):
+                ltxt = "".join(sp.get("text", "") for sp in sps).strip()
+                margin_overflow.append({"page": page.number + 1, "x0": round(lx0, 1), "x1": round(lx1, 1), "text": ltxt[:80]})
+    white_serif_chars = 0
+    for blk in page.get_text("dict").get("blocks", []):
+        for ln in blk.get("lines", []):
+            for sp in ln.get("spans", []):
+                if sp.get("color") == 0xFFFFFF and "NotoSerif" in sp.get("font", ""):
+                    white_serif_chars += len(sp.get("text", "").strip())
+    if white_serif_chars > 40:
+        white_body_pages.append({"page": page.number + 1, "white_serif_chars": white_serif_chars})
     page_text = page.get_text()
     if unicodedata.normalize("NFC", page_text) != page_text:
         leaks.append({"page": page.number + 1, "issue": "non-NFC"})
@@ -285,6 +307,10 @@ print(json.dumps({
     "embedded_files": len(doc.embfile_names()),
     "out_of_bounds_blocks": out_of_bounds[:50],
     "out_of_bounds_count": len(out_of_bounds),
+    "margin_overflow_blocks": margin_overflow[:50],
+    "margin_overflow_count": len(margin_overflow),
+    "white_body_text_pages": white_body_pages[:50],
+    "white_body_text_count": len(white_body_pages),
     "text_issues": leaks[:20],
 }))
 """
@@ -341,6 +367,16 @@ print(json.dumps({
     if data["out_of_bounds_count"] > 0:
         issues.append(
             f"{data['out_of_bounds_count']} text block(s) exceed page MediaBox"
+        )
+    if data.get("margin_overflow_count", 0) > 0:
+        issues.append(
+            f"{data['margin_overflow_count']} line(s) severely overflow page margins "
+            f"(first={data.get('margin_overflow_blocks', [])[:5]})"
+        )
+    if data.get("white_body_text_count", 0) > 0:
+        issues.append(
+            f"{data['white_body_text_count']} page(s) have invisible white serif body text "
+            f"(first={data.get('white_body_text_pages', [])[:5]})"
         )
     if data["text_issues"]:
         issues.append(f"{len(data['text_issues'])} page(s) with non-NFC text")

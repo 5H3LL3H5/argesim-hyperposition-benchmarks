@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -20,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tests.test_resource_controller import _make_sample  # noqa: E402
 from tools.review_workflows import (  # noqa: E402
     common,
+    resource_controller,
     run_didactic_gates,
     w01_full_chapter_audit,
     w02_leitbeispiel_continuity,
@@ -35,6 +38,18 @@ from tools.review_workflows import (  # noqa: E402
     w09_main_delta_review,
     w10_final_release_acceptance,
 )
+
+
+@contextlib.contextmanager
+def _w04_fixture_admission(mem_available_gib: float = 4.0) -> Iterator[None]:
+    # Keep parser fixtures independent of the host and its persisted admission state.
+    controller = resource_controller.AdmissionController(
+        sampler=lambda: _make_sample(
+            mem_available_gib=mem_available_gib, mem_free_gib=mem_available_gib / 2
+        )
+    )
+    with mock.patch.object(common, "get_admission_controller", return_value=controller):
+        yield
 
 
 def _sample_finding(
@@ -376,7 +391,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(report["discovery"]["frontmatter_count"], 3)
         self.assertEqual(report["discovery"]["appendix_count"], 12)
         self.assertTrue(report["exercise_alignment"]["aligned"])
-        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 142)
+        self.assertEqual(report["exercise_alignment"]["total_chapter_exercises"], 143)
+        self.assertEqual(report["exercise_alignment"]["covered_in_appE"], 143)
         self.assertTrue(report["citation_integrity"]["integrity_ok"])
 
         with tempfile.TemporaryDirectory(prefix="argesim-w01-") as tmp:
@@ -547,6 +563,424 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(bad_report["status"], "fail")
             self.assertEqual(bad_report["boost_escalation_ledger"], [])
 
+    @_w04_fixture_admission(mem_available_gib=0.4)
+    def test_w04_denied_admission_defers_before_discovery(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "out"
+            with mock.patch.object(common, "discover_canonical_chapters") as discover:
+                report = w04_algorithm_reconstruction.run_w04(root=root, bundle_out_dir=out)
+            discover.assert_not_called()
+            self.assertEqual(report["status"], "resource_deferred")
+            self.assertFalse(report["admission"]["admitted"])
+            self.assertEqual(report["generated_bundles"], [])
+            self.assertFalse(out.exists())
+
+    def test_w04_includes_referenced_local_math_without_copying_listings(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        with tempfile.TemporaryDirectory(prefix="argesim-w04-equations-") as tmp:
+            root = Path(tmp)
+            ch = root / "chapter.tex"
+            ch.write_text(
+                r"""
+\begin{algorithmus}
+Use \glref{eq:delta}, \eqref{eq:weights}, \glref{eq:delta} and \eqref{eq:known}.
+See also \glref{eq:comment}, \glref{eq:code} and \glref{eq:external}.
+\end{algorithmus}
+\begin{equation} a=0 \label{eq:unused}\end{equation}
+\begin{definitionbox}
+\begin{equation} b=1 \label{eq:known}\end{equation}
+\end{definitionbox}
+\begin{equation}
+\begin{aligned} d &= b-a \end{aligned}
+\label{eq:delta}
+\end{equation}
+\begin{align} w &= 1/2 \label{eq:weights}\end{align}
+% \begin{equation} HIDDEN \label{eq:comment}\end{equation}
+\begin{lstlisting}
+\begin{equation} HIDDEN \label{eq:code}\end{equation}
+from argesim_benchmarks.solvers import brentq
+\end{lstlisting}
+\input{other}
+""",
+                encoding="ascii",
+            )
+            (root / "other.tex").write_text(
+                r"\begin{equation} HIDDEN \label{eq:external}\end{equation}", encoding="ascii"
+            )
+            result = w04.extract_blind_algorithm_bundle(ch, output_dir=root, root=root)
+            directory = Path(result["bundle_dir"])
+            text = (directory / "prerequisites.md").read_text(encoding="ascii")
+            self.assertIn(r"\begin{aligned} d &= b-a \end{aligned}", text)
+            for label in ("delta", "weights", "known"):
+                self.assertEqual(text.count(r"\label{eq:" + label + "}"), 1)
+            self.assertEqual(result["manifest"]["prerequisite_blocks_count"], 3)
+            self.assertNotIn("unused", text)
+            self.assertNotIn("HIDDEN", text)
+            self.assertNotIn("brentq", text)
+            self.assertEqual(w04.verify_blind_bundle_isolation(directory), [])
+
+    def test_w04_ignores_literal_examples_and_commented_references(self) -> None:
+        display = r"\begin{equation}HIDDEN\label{eq:only}\end{equation}"
+        references = r"\begin{algorithmus}\eqref{eq:only}\end{algorithmus}"
+        real = r"\begin{equation}1\%=0.01\label{eq:real}\end{equation}"
+        for sample in (
+            r"\begin{verbatim*}" + "\n" + display + "\n" + r"\end{verbatim*}",
+            r"\verb|" + display + "|",
+            r"\lstinline|" + display + "|",
+            "x" + r"\\% " + display,
+            "\\begin{verbatim}\nsample: \\end{verbatim}\n" + display + "\n\\end{verbatim}",
+        ):
+            with self.subTest(sample=sample):
+                blocks = w04_algorithm_reconstruction._referenced_equations(
+                    sample + "\n" + real, [references, r"\glref{eq:real}"], []
+                )
+                self.assertEqual(blocks, [real])
+        for unused in (r"% \eqref{eq:only}", r"\verb|\glref{eq:only}|"):
+            with self.subTest(unused=unused):
+                blocks = w04_algorithm_reconstruction._referenced_equations(
+                    display, [unused], []
+                )
+                self.assertEqual(blocks, [])
+
+        for prefix in (r"\verb|x|", r"\lstinline!x!", r"\verb|%|"):
+            with self.subTest(prefix=prefix):
+                blocks = w04_algorithm_reconstruction._referenced_equations(
+                    real, [prefix + r" \glref{eq:real}"], []
+                )
+                self.assertEqual(blocks, [real])
+
+    def test_w04_selects_live_blocks_in_chapter_context(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        fake = r"\begin{algorithmus}\eqref{eq:fake}\end{algorithmus}"
+        real = r"\begin {algorithmus}READ\% \eqref {eq:real}\end {algorithmus}"
+        displays = (
+            r"\begin{equation}\label{eq:fake}HIDDEN\end{equation}" "\n"
+            r"\begin {equation}\label {eq:real}a=1\%\end {equation}"
+        )
+        for first in (
+            "% " + fake,
+            r"\\" + "% " + fake,
+            r"\verb|" + fake + "|",
+            "\\begin {lstlisting}\n" + fake + "\n\\end{lstlisting}",
+            "\\begin% example\n{verbatim}\n" + fake + "\n\\end{verbatim}",
+            "% " + r"\begin{definitionbox}HIDDEN\end{definitionbox}",
+            r"\lstinline|\begin{satzbox}HIDDEN\end{satzbox}|",
+        ):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "chapter.tex"
+                path.write_text("\n".join((first, real, displays)), encoding="ascii")
+                row = w04.extract_blind_algorithm_bundle(path, output_dir=root, root=root)
+                self.assertEqual(row["manifest"]["algorithm_blocks_count"], 1)
+                folder = Path(row["bundle_dir"])
+                spec = (folder / "algorithm_spec.md").read_text(encoding="ascii")
+                prereq = (folder / "prerequisites.md").read_text(encoding="ascii")
+                self.assertIn(real, spec)
+                self.assertNotIn("HIDDEN", prereq)
+                self.assertIn(r"a=1\%", prereq)
+                self.assertEqual(row["manifest"]["prerequisite_blocks_count"], 1)
+
+    def test_w04_masks_spaced_listing_and_checks_ambiguous_closure(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for end in (r"\end{lstlisting}", r"\end{lstlisting} is a token"):
+            with self.subTest(end=end), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "chapter.tex"
+                tex = (
+                    r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}" "\n"
+                    r"\begin {lstlisting}" "\n"
+                    r"\begin{equation}\label{eq:x}HIDDEN\end{equation}" "\n"
+                )
+                path.write_text(tex + end, encoding="ascii")
+                if end.endswith("token"):
+                    with self.assertRaises(ValueError):
+                        w04.extract_blind_algorithm_bundle(path, output_dir=root, root=root)
+                else:
+                    record = w04.extract_blind_algorithm_bundle(path, output_dir=root, root=root)
+                    self.assertEqual(record["manifest"]["prerequisite_blocks_count"], 0)
+
+    def test_w04_forbids_typeset_paths_at_extraction_and_readback(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for token in (
+            r"\texttt{argesim\_benchmarks/solvers/example.py}",
+            r"argesim\textunderscore{}benchmarks.\allowbreak solvers",
+            r"labs/\allowbreak sample/impl.py",
+            r"labs/{sample}/\texttt{impl}.{c}pp",
+            r"argesim\_benchmarks\slash{}sol\discretionary{}{}{}vers",
+            r"labs/\hspace{0pt}sample/imp\-l.py",
+        ):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                tex = (
+                    r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}"
+                    r"\begin{equation}\label{eq:x}\text{" + token + r"}\end{equation}"
+                )
+                path = root / "chapter.tex"
+                path.write_text(tex, encoding="ascii")
+                with self.assertRaises(ValueError):
+                    w04.extract_blind_algorithm_bundle(path, output_dir=root, root=root)
+                self.assertFalse((root / "chapter" / "prerequisites.md").exists())
+                bundle = root / "bundle"
+                bundle.mkdir()
+                (bundle / "prerequisites.md").write_text(token, encoding="ascii")
+                self.assertTrue(w04.verify_blind_bundle_isolation(bundle))
+
+    @_w04_fixture_admission()
+    def test_w04_discovery_and_extraction_use_the_same_active_blocks(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chapters = root / "book" / "canonical" / "band1"
+            chapters.mkdir(parents=True)
+            inert = (
+                r"% \begin{algorithmus}FAKE\end{algorithmus}" "\n"
+                r"\begin {verbatim}" "\n"
+                r"\begin{algorithmus}FAKE\end{algorithmus}" "\n"
+                r"\end{verbatim}" "\n"
+            )
+            (chapters / "ch01_inert.tex").write_text(inert, encoding="ascii")
+            active = r"\begin {algorithmus}ACTIVE\end {algorithmus}"
+            (chapters / "ch02_live.tex").write_text(inert + active, encoding="ascii")
+            for dry in (True, False):
+                with self.subTest(dry=dry):
+                    result = w04.run_w04(root=root, dry_run=dry, bundle_out_dir=root / "out")
+                    self.assertEqual(result["chapters_with_algorithms"], 1)
+                    self.assertEqual(result["total_algorithm_blocks"], 1)
+                    self.assertEqual(result["discovered"][0]["chapter_id"], "I.2")
+                    expected = [] if dry else ["I_2"]
+                    self.assertEqual([b["bundle_id"] for b in result["generated_bundles"]], expected)
+            self.assertFalse((root / "out" / "I_1").exists())
+            spec = (root / "out" / "I_2" / "algorithm_spec.md").read_text(encoding="ascii")
+            self.assertIn(active, spec)
+            self.assertNotIn("FAKE", spec)
+
+    def test_w04_handles_nested_lab_paths_and_discretionary_breaks(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for token in (
+            r"labs/\allowbreak first/second/impl.py",
+            r"argesim\_benchmarks/\penalty0 solvers",
+            r"labs/name/impl.\linebreak[0]hpp",
+        ):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                (folder / "test.md").write_text(token, encoding="ascii")
+                self.assertTrue(w04.verify_blind_bundle_isolation(folder))
+
+    @_w04_fixture_admission()
+    def test_w04_masks_digit_and_underscore_delimited_examples(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        fake = r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}"
+        real = r"\begin{algorithmus}REAL\end{algorithmus}"
+        display = r"\begin{equation}\label{eq:x}HIDDEN\end{equation}"
+        for cmd in (r"\verb_", r"\verb0", r"\verb9", r"\verb*1", r"\lstinline2"):
+            literal = cmd + fake + cmd[-1]
+            for count, lines in (
+                (0, (literal, display)),
+                (1, (real, literal, display)),
+                (1, (fake, cmd + display + cmd[-1])),
+            ):
+                with self.subTest(cmd=cmd, lines=lines), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    path = root / "book" / "canonical" / "band1" / "ch01_live.tex"
+                    path.parent.mkdir(parents=True)
+                    path.write_text("\n".join(lines), encoding="ascii")
+                    out = root / "out"
+                    for dry in (True, False):
+                        state = w04.run_w04(root=root, dry_run=dry, bundle_out_dir=out)
+                        self.assertEqual(state["total_algorithm_blocks"], count)
+                        if dry or not count:
+                            self.assertFalse((out / "I_1").exists())
+                    if count:
+                        spec = (out / "I_1" / "algorithm_spec.md").read_text(encoding="ascii")
+                        prereq = (out / "I_1" / "prerequisites.md").read_text(encoding="ascii")
+                        self.assertIn(lines[0], spec)
+                        self.assertNotIn("HIDDEN", prereq)
+                        self.assertNotIn(literal, spec)
+
+    def test_w04_rejects_incomplete_inline_examples_and_file_commands(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for token in (r"\verb_", r"\verb0", r"\verb*|*", r"\lstinline9", r"\mintinline_"):
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                w04._math_prose(token)
+        for token in (r"\input0", r"\read9", r"\include_"):
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                w04._block_text(token)
+
+    @_w04_fixture_admission()
+    def test_w04_recognizes_controls_adjacent_to_escaped_path_separators(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for token in (
+            r"argesim\allowbreak\_benchmarks/solvers/roots.py",
+            r"argesim\nobreak\_benchmarks/solvers/roots.py",
+            r"argesim\nobreak\textunderscore{}benchmarks\allowbreak\slash{}solvers",
+        ):
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "book" / "canonical" / "band1" / "ch01_live.tex"
+                path.parent.mkdir(parents=True)
+                tex = (
+                    r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}"
+                    r"\begin{equation}\label{eq:x}\text{\texttt{" + token + r"}}\end{equation}"
+                )
+                path.write_text(tex, encoding="ascii")
+                out = root / "out"
+                with self.assertRaises(ValueError):
+                    w04.run_w04(root=root, bundle_out_dir=out)
+                with self.assertRaises(ValueError):
+                    w04.extract_blind_algorithm_bundle(path, output_dir=out, root=root)
+                self.assertFalse(list(out.rglob("*.md")))
+                out.mkdir(exist_ok=True)
+                (out / "prerequisites.md").write_text(token, encoding="ascii")
+                self.assertTrue(w04.verify_blind_bundle_isolation(out))
+
+    @_w04_fixture_admission()
+    def test_w04_checks_spaced_break_options_in_all_emitted_blocks(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for insert in (r"\linebreak[0]", r"\linebreak [2]", "\\linebreak\n[4]"):
+            for name in ("algorithmus", "definitionbox", "equation"):
+                with self.subTest(insert=insert, name=name), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    path = root / "book" / "canonical" / "band1" / "ch01_live.tex"
+                    path.parent.mkdir(parents=True)
+                    token = r"argesim" + insert + r"\_benchmarks/solvers/roots.py"
+                    block = r"\begin{" + name + r"}\label{eq:x}\text{\texttt{"
+                    block += token + r"}}\end{" + name + "}"
+                    if name != "algorithmus":
+                        block = r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}" + block
+                    path.write_text(block, encoding="ascii")
+                    out = root / "out"
+                    with self.assertRaises(ValueError):
+                        w04.run_w04(root=root, bundle_out_dir=out)
+                    with self.assertRaises(ValueError):
+                        w04.extract_blind_algorithm_bundle(path, output_dir=out, root=root)
+                    self.assertFalse(list(out.rglob("*.md")))
+                    out.mkdir(exist_ok=True)
+                    data = out / "prerequisites.md"
+                    data.write_text(token, encoding="ascii")
+                    self.assertTrue(w04.verify_blind_bundle_isolation(out))
+                    data.write_text(token.replace("solvers", "models"), encoding="ascii")
+                    self.assertFalse(w04.verify_blind_bundle_isolation(out))
+
+    def test_w04_preserves_text_immediately_after_a_dimension(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for gap in (r"\kern0pt", r"\kern .0em ", r"\hskip0pt", r"\hskip 0pt plus 0fil minus 0pt"):
+            for token in (
+                r"argesim\_" + gap + r"benchmarks/solvers/roots.py",
+                "labs/operator" + r"\_vergleich/impl." + gap + "py",
+            ):
+                with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    path = root / "case.tex"
+                    path.write_text(
+                        r"\begin{algorithmus}\texttt{" + token + r"}\end{algorithmus}",
+                        encoding="ascii",
+                    )
+                    with self.assertRaises(ValueError):
+                        w04.extract_blind_algorithm_bundle(path, output_dir=root / "out", root=root)
+                    self.assertFalse(list(root.rglob("*.md")))
+                    self.assertTrue(w04.verify_blind_bundle_isolation(root))
+                    safe = token.replace("solvers", "models").replace("impl.", "readme.")
+                    path.write_text(safe, encoding="ascii")
+                    self.assertFalse(w04.verify_blind_bundle_isolation(root))
+
+    @_w04_fixture_admission()
+    def test_w04_treats_grouped_line_break_strength_as_layout(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for insert in (r"\linebreak [{0}]", r"\nolinebreak[{2}]", "\\linebreak\n[{ 4 }]"):
+            for name in ("algorithmus", "definitionbox", "satzbox", "equation"):
+                with self.subTest(insert=insert, name=name), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    chapter = root / "book" / "canonical" / "band1" / "ch01_group.tex"
+                    chapter.parent.mkdir(parents=True)
+                    token = r"argesim" + insert + r"\_benchmarks/solvers/roots.py"
+                    block = r"\begin{" + name + r"}\label{eq:x}\text{\texttt{"
+                    block += token + r"}}\end{" + name + "}"
+                    if name != "algorithmus":
+                        block = r"\begin{algorithmus}\eqref{eq:x}\end{algorithmus}" + block
+                    chapter.write_text(block, encoding="ascii")
+                    out = root / "bundles"
+                    with self.assertRaisesRegex(ValueError, "Unsafe W04"):
+                        w04.run_w04(root=root, bundle_out_dir=out)
+                    with self.assertRaisesRegex(ValueError, "Unsafe W04"):
+                        w04.extract_blind_algorithm_bundle(chapter, output_dir=out, root=root)
+                    self.assertFalse(list(out.rglob("*.md")))
+                    out.mkdir(exist_ok=True)
+                    saved = out / "prerequisites.md"
+                    saved.write_text(token, encoding="ascii")
+                    self.assertTrue(w04.verify_blind_bundle_isolation(out))
+                    saved.write_text(token.replace("solvers", "models"), encoding="ascii")
+                    self.assertFalse(w04.verify_blind_bundle_isolation(out))
+
+    def test_w04_keeps_literal_brackets_after_controls_without_strength(self) -> None:
+        w04 = w04_algorithm_reconstruction
+        for control in (r"\allowbreak", r"\nobreak", r"\relax", r"\ttfamily"):
+            with self.subTest(control=control), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "book" / "canonical" / "band1" / "ch01_visible.tex"
+                path.parent.mkdir(parents=True)
+                name = r"argesim\_benchmarks/" + control + " [0]solvers/roots.py"
+                block = r"\begin{algorithmus}\texttt{" + name + r"}\end{algorithmus}"
+                path.write_text(block, encoding="ascii")
+                out = root / "bundles"
+                item = w04.extract_blind_algorithm_bundle(path, output_dir=out, root=root)
+                directory = Path(item["bundle_dir"])
+                self.assertIn(name, (directory / "algorithm_spec.md").read_text(encoding="utf-8"))
+                self.assertFalse(w04.verify_blind_bundle_isolation(directory))
+
+    def test_w04_refuses_ambiguous_literal_boundaries(self) -> None:
+        display = r"\begin{equation}HIDDEN\label{eq:test}\end{equation}"
+        for sample in (
+            r"\lstinline{" + display + "}",
+            r"\mintinline{text}|" + display + "|",
+            "\\begin{lstlisting}\n" + display,
+            r"\begin{verbatim}" + display + r"\end{verbatim}",
+        ):
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                w04_algorithm_reconstruction._referenced_equations(
+                    sample, [r"\glref{eq:test}"], []
+                )
+
+    def test_w04_reconstructs_rk_inputs_from_the_textbook_equations(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w04-rk-") as tmp:
+            for chapter, labels in (
+                (6, ["eq:I_6_delta", "eq:I_6_pi_controller"]),
+                (7, ["eq:I_7_esdirk32_tableau"]),
+            ):
+                with self.subTest(chapter=chapter):
+                    path, = (ROOT / "book/canonical/band1").glob(f"ch{chapter:02}_*.tex")
+                    record = w04_algorithm_reconstruction.extract_blind_algorithm_bundle(
+                        path, output_dir=Path(tmp), root=ROOT
+                    )
+                    folder = Path(record["bundle_dir"])
+                    prereqs = (folder / "prerequisites.md").read_text(encoding="ascii")
+                    for label in labels:
+                        self.assertEqual(prereqs.count(r"\label{" + label + "}"), 1)
+                    self.assertTrue(record["isolation_clean"])
+
+    def test_w04_rejects_unsafe_or_ambiguous_equations_before_writing(self) -> None:
+        for body in (
+            r"\input{labs/a/impl.py}",
+            r"\text{argesim_benchmarks/solvers/roots.py}",
+            r"\begin{lstlisting} HIDDEN \end{lstlisting}",
+            r"\lstinline|HIDDEN|",
+            r"\verb*|HIDDEN|",
+            r"\label{eq:test}",
+        ):
+            with self.subTest(body=body), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "example.tex"
+                path.write_text(
+                    r"\begin{algorithmus}\eqref{eq:test}\end{algorithmus}"
+                    r"\begin{equation}\label{eq:test}" + body + r"\end{equation}",
+                    encoding="ascii",
+                )
+                with self.assertRaises(ValueError):
+                    w04_algorithm_reconstruction.extract_blind_algorithm_bundle(
+                        path, output_dir=root, root=root
+                    )
+                self.assertFalse((root / "example" / "prerequisites.md").exists())
+
     def test_w04_blind_bundle_strictly_excludes_solvers_and_impl(self) -> None:
         with tempfile.TemporaryDirectory(prefix="argesim-w04-") as tmp:
             tmp_path = Path(tmp)
@@ -704,10 +1138,48 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertTrue(conflicts2)
 
     def test_w08_manifest_generation(self) -> None:
-        report = w08_pdf_page_audit.run_w08(root=ROOT, dry_run=True)
-        self.assertEqual(report["status"], "pass", report)
-        self.assertEqual(len(report["volumes"]), 4)
-        self.assertTrue(report["serialized_lock_enforced"])
+        with tempfile.TemporaryDirectory(prefix="argesim-w08-manifest-") as tmp:
+            root = Path(tmp)
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                _write_minimal_pdf(root / rel_pdf, page_count=1, tag=edition)
+            report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            self.assertEqual(report["status"], "pass", report)
+            self.assertEqual(len(report["volumes"]), 4)
+            self.assertTrue(report["serialized_lock_enforced"])
+
+            _, missing_pdf = w08_pdf_page_audit.VOLUME_PDFS[-1]
+            (root / missing_pdf).unlink()
+            report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            self.assertEqual(report["status"], "fail", report)
+            self.assertEqual(report["missing_pdfs"], [missing_pdf])
+
+    def test_w08_render_command_table_at_96_dpi(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="argesim-w08-command-") as tmp:
+            root = Path(tmp)
+            for _, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                path = root / rel_pdf
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b"inert command fixture")
+            with (
+                mock.patch.object(common, "check_admission", return_value={"admitted": True}),
+                mock.patch.object(w08_pdf_page_audit, "_count_pdf_pages_fast", return_value=2),
+                mock.patch.object(common, "run_serialized_command") as render,
+            ):
+                report = w08_pdf_page_audit.run_w08(root=root, dry_run=True)
+            render.assert_not_called()
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(
+            [(volume["edition"], volume["render_command"][2:]) for volume in report["volumes"]],
+            [
+                (edition, [path, "--pages", "all", "--dpi", "96", "--require-german-umlauts", *flags])
+                for edition, path, flags in (
+                    ("band1", "docs/ARGESIM_Band_I_Grundlagen.pdf", ["--allow-even-blank-pages"]),
+                    ("band2", "docs/ARGESIM_Band_II_Solvertechnik.pdf", ["--allow-even-blank-pages"]),
+                    ("band3", "docs/ARGESIM_Band_III_Anwendungen.pdf", ["--allow-even-blank-pages"]),
+                    ("gesamtausgabe", "docs/ARGESIM_SOLVER_STUDY.pdf", []),
+                )
+            ],
+        )
 
     def test_w08_coverage_matrix_and_gdid08_enforcement(self) -> None:
         with (
@@ -1051,6 +1523,32 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
         self.assertEqual(impact["directly_impacted_chapters"], sorted(chapters))
         self.assertEqual(impact["impacted_appendices"], [appendix])
 
+    def test_w09_routes_inline_tex_parents_to_their_w05_figure_ids(self) -> None:
+        cases = {
+            "book/canonical/band1/ch03_mathematische_grundlagen.tex": {"fig_I_3_zwei_toene"},
+            "book/canonical/band1/ch07_stabilitaet_steifheit_implizit.tex": {"fig_I_7_cn_steigungen"},
+            "book/canonical/band3/ch29_sciml_grundlagen_c18.tex": {"fig_III_07_c18_memory_v12"},
+            "book/canonical/band3/method_selection_map_v12.tex": {"fig_III_12_decision_map_v12"},
+            "book/canonical/band1/ch10_pde_mol_auswahl.tex": {"fig_I_10_feldoperationen"},
+            "book/canonical/band3/ch27_stroemung_kavitaet_cp2.tex": {
+                "fig_III_5_dfg_sonden", "fig_III_5_dfg_druckzellen", "fig_III_5_dfg_spiegel",
+            },
+        }
+        inline_ids = set.union(*cases.values())
+        csv_ids = {row["figure_id"] for row in w09_main_delta_review._load_figure_registry(ROOT)}
+        self.assertTrue(csv_ids.isdisjoint(inline_ids))
+        for path, expected in {**cases, "book/figures/style.py": csv_ids}.items():
+            with self.subTest(path=path):
+                delta = [{"status": "M", "path": path}]
+                with mock.patch.object(common, "git_diff_name_status", return_value=delta):
+                    report = w09_main_delta_review.analyze_delta_impact(
+                        root=ROOT, base_sha="a" * 40, head_sha="b" * 40,
+                    )
+                impacted = set(report["impact"]["impacted_figures"])
+                self.assertEqual(impacted & inline_ids, expected & inline_ids)
+                self.assertLessEqual(expected, impacted)
+                self.assertIn("W05", report["applicable_workflows"])
+
     def test_w09_routes_mini_changes_without_standard_lab_alias(self) -> None:
         mini = "labs/_mini_experiments/ME01/run.py"
         std = "labs/lab_fixture/README.md"
@@ -1172,6 +1670,16 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
         # Fixture evaluation of G-DID-01..G-DID-08 on synthetic complete state
         with tempfile.TemporaryDirectory(prefix="argesim-gates-fix-") as tmp:
+            fixture_root = Path(tmp) / "w10_dry_run"
+            fixture_docs = fixture_root / "docs"
+            fixture_outputs = _write_w10_buchstand_fixture(fixture_root)
+            for edition, rel_pdf in w08_pdf_page_audit.VOLUME_PDFS:
+                path = fixture_root / rel_pdf
+                _write_minimal_pdf(path, page_count=1, tag=edition)
+                fixture_outputs[path.name] = common.sha256_file(path)
+            common.write_json_ascii(fixture_docs / "ARGESIM_Buchstand.json", {
+                "outputs_sha256": fixture_outputs,
+            })
             sdir = Path(tmp) / "state"
             (sdir / "coverage").mkdir(parents=True)
             cov_records = [
@@ -1182,7 +1690,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 json.dumps(cov_records), encoding="ascii"
             )
             (sdir / "coverage" / "w08_page_coverage_matrix.json").write_text(
-                json.dumps(_build_complete_w08_matrix(ROOT / "docs")), encoding="ascii"
+                json.dumps(_build_complete_w08_matrix(fixture_docs)), encoding="ascii"
             )
             (sdir / "figure_audit").mkdir(parents=True)
             (sdir / "figure_audit" / "figure_registry_v11.json").write_text(
@@ -1213,7 +1721,7 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
                 g3 = run_didactic_gates.evaluate_gate("G-DID-03", root=ROOT, state_dir=sdir)
                 g5 = run_didactic_gates.evaluate_gate("G-DID-05", root=ROOT, state_dir=sdir)
                 g7 = run_didactic_gates.evaluate_gate("G-DID-07", root=ROOT, state_dir=sdir)
-                g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=ROOT, state_dir=sdir)
+                g8 = run_didactic_gates.evaluate_gate("G-DID-08", root=fixture_root, state_dir=sdir)
             self.assertEqual(g1["status"], "PASS", g1)
             # Only I_1 has reconstruction_result.json; missing W04 chapters must fail G-DID-03
             self.assertEqual(g3["status"], "FAIL", g3)
@@ -1228,6 +1736,8 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             self.assertEqual(g7["status"], "PASS", g7)
             # This fixture deliberately provides no actual rendered-page inventory.
             self.assertEqual(g8["status"], "FAIL", g8)
+            self.assertEqual(g8["checks"]["w08"]["missing_pdfs"], [])
+            self.assertIn("missing or unsafe render_root; release requires actual PNGs", g8["errors"])
 
             # Write reports explicitly to temp output_dir
             out_dir = Path(tmp) / "out_gates"
@@ -1270,13 +1780,14 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
 
             # W10 emits machine-readable verdict structure
             verdict = w10_final_release_acceptance.run_w10(
-                root=ROOT, state_dir=sdir, dry_run=True
+                root=fixture_root, state_dir=sdir, dry_run=True
             )
-            self.assertIn(verdict["release_verdict"], {"PASS", "FAIL"})
+            self.assertEqual(verdict["release_verdict"], "FAIL")
             self.assertIn("didactic_gates_summary", verdict)
             self.assertIn("w08_provenance", verdict)
             self.assertEqual(verdict["w08_provenance"]["render_provenance"], "not_verified")
             self.assertTrue(verdict["buchstand_check"]["ok"])
+            self.assertEqual(verdict["buchstand_check"]["artifact_sha256"], fixture_outputs)
 
             # W10 active non-dry mode forwards pdf_dir/w08_matrix_path/render_root and dry_run=False
             # to evaluate_all_gates, propagates G-DID-08 provenance, and still fails closed on
@@ -1329,13 +1840,23 @@ class TestWorkflowsW01ToW10(unittest.TestCase):
             }
             shutil.copytree(sdir / "findings", candidate_state / "findings")
             gates_dir = candidate / common.GRAND_REVISION_REL / "gates"
-            for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
-                common.write_json_ascii(
-                    gates_dir / f"{gate}_report.json",
-                    {"git_commit": candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"},
-                )
             manifest_rel = "docs/ARGESIM_Buchstand.json"
             manifest_sha = common.sha256_file(candidate / manifest_rel)
+            pdf_hashes = {Path(path).name: expected_outputs[Path(path).name]
+                          for _, path in w08_pdf_page_audit.VOLUME_PDFS}
+            publication_digests = {
+                "manifest_sha256": manifest_sha,
+                "outputs_sha256": expected_outputs,
+                "pdf_sha256": pdf_hashes,
+            }
+            for gate in w10_final_release_acceptance.REQUIRED_GATES_1_TO_5:
+                report = {"git_commit": candidate_sha, "gate": gate, "exit_code": 0, "status": "PASS"}
+                if gate == "publication":
+                    names = ["canonical_book_build", *(f"pdf_visual_text_check_{Path(name).stem}" for name in pdf_hashes)]
+                    steps = [{"name": name, "exit_code": 0, "status": "PASS"} for name in names]
+                    steps[0]["stdout_tail"] = json.dumps({"source_commit": candidate_sha, **publication_digests})
+                    report.update(publication_digests, steps=steps)
+                common.write_json_ascii(gates_dir / f"{gate}_report.json", report)
             ext_sha = {
                 "m14_offline_acceptance.json": "0" * 64,
                 "ARGESIM_Full_Rechenlabor.zip": "0" * 64,
@@ -1651,7 +2172,7 @@ milestones:
             self.assertIn(f"\\refstepcounter{{{ctr}}}", preamble)
             self.assertIn(f"\\newenvironment{{{env}}}", preamble)
 
-        # Masters: appF in band3_anwendungen.tex and \cleardoublepage before Parts in gesamtausgabe.tex
+        # Masters: appF in band3_anwendungen.tex and \clearpage (openany) before Parts in gesamtausgabe.tex
         band3_master = (ROOT / "book" / "masters" / "band3_anwendungen.tex").read_text(
             encoding="ascii"
         )
@@ -1666,7 +2187,8 @@ milestones:
         self.assertEqual(len(parts), 4)
         for m in parts:
             preceding = gesa_master[max(0, m.start() - 40) : m.start()]
-            self.assertIn("\\cleardoublepage", preceding)
+            self.assertIn("\\clearpage", preceding)
+            self.assertNotIn("\\cleardoublepage", preceding)
 
         # BibTeX & appF bibliographic integrity (M8-B3B-008 & M8-B3B-009)
         bib_core = (canonical_dir / "bib_core.bib").read_text(encoding="ascii")

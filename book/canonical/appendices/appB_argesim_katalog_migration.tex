@@ -7,7 +7,13 @@
 \label{app:B}
 
 \noindent
-Die 24 Referenzbl\"atter verbinden die offizielle Vergleichsaufgabe mit der im Repository ausf\"uhrbaren Variante. Jedes Blatt nennt die physikalische Frage, wesentliche Parameter und den Einstieg in die Rechnung. Das zugeh\"orige Kapitel und die registrierte Funktion enthalten die vollst\"andigen Modell- und Ereignisregeln.
+Die 24 Referenzbl\"atter stehen f\"ur die Familien des
+Projektkatalogs. Die 75 registrierten Paare aus Familie und
+CLI-Aufgabe z\"ahlen lokale Einstiegspunkte. Die Zahl der
+Teilaufgaben einer Originaldefinition ergibt sich aus deren
+Ausgabe und Abschnitt. Ein Lehrlabor oder eine zus\"atzliche
+Solvervariante besitzt einen eigenen Nachweisstand.
+Die Referenzbl\"atter verbinden die offizielle Vergleichsaufgabe mit der im Repository ausf\"uhrbaren Variante. Jedes Blatt nennt die physikalische Frage, wesentliche Parameter und den Einstieg in die Rechnung. Das zugeh\"orige Kapitel und die registrierte Funktion enthalten die vollst\"andigen Modell- und Ereignisregeln.
 
 % =============================================================================
 \section{Bewertungsma{\ss}stab, Katalog\"ubersicht und Alt-Neu-Migration}
@@ -30,7 +36,7 @@ Das Kernpaket \texttt{argesim\_\allowbreak benchmarks} ben\"otigt ausschlie{\ss}
 \label{subsec:appB_katalog_tabelle}
 
 \noindent
-\tabref{tab:appB_24_katalog} und \tabref{tab:appB_24_katalog_b} fassen alle $24$ offiziellen ARGESIM-Referenzaufgaben mit Modellklasse, Pr\"ufstatus, Verortung im Gesamtwerk und ihrer Bestehensbilanz in der 456-Matrix zusammen.
+\tabref{tab:appB_24_katalog} und \tabref{tab:appB_24_katalog_b} fassen $24$ ARGESIM-Familien mit Modellklasse, lokaler Katalogkennung, Verortung und Bestehensbilanz in der Projektmatrix zusammen. \texttt{validated} und \texttt{implemented} sind lokale Kennungen, keine offizielle numerische Abnahme. Die vier Lehrpiloten trennen Originalaufgabe, lokale Variante und Grenzen des Nachweises.
 
 \begin{table}[htbp]
   \centering
@@ -182,7 +188,7 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
   \item \textbf{Ph\"anomen und Leitfrage:} Ein schneller Zustand $y_1$ relaxiert mit Zeitkonstante $1/a \approx 0{,}370\,\mu\unit{s}$ gegen das bewegte Ziel von $y_2$ und l\"ost gerichtete Schaltungen mit Hysterese aus.
   \item \textbf{Gleichungen und Parameter:} $\tdot{y}_1 = a(y_2 + c_2 - y_1)$, $\tdot{y}_2 = b(c_4 - y_2)$ (\glref{eq:III_2_c05}) mit $a = 2{,}7\cdot 10^6\unit{s}^{-1}$, $b = 3{,}5651205\unit{s}^{-1}$, Anfangszustand $(4{,}2;\, 0{,}3)$, Schwellen $5{,}8 / 2{,}5$ sowie Moduspaaren $(c_2, c_4) = (0{,}4;\, 5{,}5)$ bzw.\ $(-0{,}3;\, 2{,}73)$ in \texttt{c05\_\allowbreak two\_\allowbreak state.py} (\volref[Kap.~III.2]{III}{subsec:III_2_c05}).
   \item \textbf{H\"artefall und Methodenvergleich:} Explizites Euler ist auf $h \le 2/a = 0{,}7407\,\mu\unit{s}$ begrenzt, aus dem Stabilit\"atsintervall von \texttt{dop54} ergeben sich rechnerisch rund $2{,}86\cdot 10^6$ Schritte als Aufwandssch\"atzung \"uber $3{,}5\unit{s}$. Exakte st\"uckweise L\"osung plus Bisektion liefert Referenzschaltzeiten ($t_1 = 1{,}108306\unit{s}$, $t_2 = 2{,}129685\unit{s}$, $t_3 = 3{,}054153\unit{s}$).
-  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C05 validate}}. Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen; erst implizite L\"oser (\texttt{Radau}, \texttt{ESDIRK32}, \texttt{BDF}) mit Ereignissteuerung bestehen in der 138er-Steifigkeitsstudie.
+  \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{C}, \texttt{D}, \texttt{simulate}, \texttt{validate}:\\ \mbox{\texttt{python3 -m argesim\_benchmarks.cli run C05 validate}}. Standardreferenz: 5~Schaltungen (Aufgabe~D: 62~Schaltungen; $3{,}5$-s-Fenster: 3~Schaltungen). \textbf{456-Matrix:} \textbf{0 von 57} Einstellungen bestehen. In der 520er-Auswahlstudie und der 138er-Steifigkeitsstudie besteht \texttt{Radau} auf den Stufen~0 bis~2. \texttt{BDF} verfehlt in beiden Studien auf Stufe~0 die Genauigkeitsgrenze und besteht auf den Stufen~1 und~2. Dasselbe gilt in der 138er-Studie f\"ur \texttt{ESDIRK32}.
 \end{itemize}
 
 \subsection{B.5 \textperiodcentered\ C07 \textperiodcentered\ Stiftpendel}
@@ -200,7 +206,7 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Zwei gekoppelte zylindrische Tanks werden \"uber einen zeitdiskreten Fuzzy-Regler (Sample-and-Hold im Takt $T_{\mathrm{ab}}$) auf Sollpegel geregelt.
-  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t = 0{,}0154\unit{m^2}$, Ausflusskonstanten $k_{12}, k_a$, Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}) . Im lokalen Ein-Tank-Modell mit proportionalem Regler und Halteglied gilt f\"ur das im Kapitel gew\"ahlte Reglerverh\"altnis $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
+  \item \textbf{Gleichungen und Parameter:} Torricelli-Bilanz \glref{eq:III_3_c09_tanks} mit Querschnittsfl\"ache $A_t$, Kopplung $k_{12}$, Ausfluss $k_a(H_2)$ und Stellspannung $u(t)$ (Varianten \texttt{P-FC}, \texttt{I-FC1}, \texttt{I-FC2}). In \texttt{c09\_plant\_rhs} sind die Koeffizienten bereits auf die Querschnittsfl\"ache bezogen. Im separaten Ein-Tank-Beispiel mit $A_t=0{,}0154\unit{m^2}$, proportionalem Regler und Halteglied gilt f\"ur das im Kapitel gew\"ahlte Reglerverh\"altnis $T_{\mathrm{ab}} < \ln(3)/0{,}05 \approx 21{,}97\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Taktverz\"ogerung, Fehlervorzeichen und Einheitenwechsel ($\unit{cm}$ vs.\ $\unit{m}$) verzerren das Langzeitplateau ($53{,}585\unit{cm}$ vs.\ $41{,}916\unit{cm}$ im Fenster $54\,000$--$56\,000\unit{s}$). Kontrolle durch \texttt{DOP853} mit identisch \mbox{abgetastetem Regler.}
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{run}, \texttt{validate} (\texttt{python3}~\texttt{-m} \mbox{\texttt{argesim\_benchmarks.cli}} \texttt{run C09 validate}). Im 16-Takt-Fenster bestehen \textbf{46 von 57} Einstellungen.
 \end{itemize}
@@ -235,6 +241,20 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C13 A}). Im Matrixraster ($-800\unit{N}$ von $4$ bis $7\unit{s}$, Horizont $15\unit{s}$) bestehen \textbf{2 von 57} Einstellungen (\texttt{RK4}, \texttt{RK45}).
 \end{itemize}
 
+\noindent\textbf{Lehrpilot C13R (SNE~17(1), 2007, S.~49--52).} Der lokale CLI-Name bleibt \texttt{C13}; die revidierte Definition unterscheidet
+A, B und C. Wagenposition und Grenzen werden in Metern angegeben.
+Bereichsschalter und der gespeicherte Notzustand sind boolesch;
+die lokale Ausgabe f\"uhrt das gespeicherte Notflag. F\"ur einen
+einfachen Einheitencheck gilt bei einem Kraftimpuls
+$F\Delta t$ die Einheit $\mathrm{N\,s}$, und Division durch die
+Masse liefert $\mathrm{m/s}$. Der lineare Task-A-Endpunktvergleich
+deckt drei Lastf\"alle ab. Die aus den gedruckten
+Beobachterkoeffizienten abgeleitete Euler-Schrittweite und der
+gedruckte $0{,}1$-s-Takt sind als offener Quellbefund zu behandeln.
+Die drei linearen Endpunkte belegen weder das nichtlineare A noch
+die B/C-Spuren. Die 2006er Ausgabe mit anderer Lastreibung ist
+keine Referenz f\"ur den 2007er Parametersatz.
+
 \subsection{B.10 \textperiodcentered\ C15 \textperiodcentered\ Clearance-Identifikation}
 \label{bm:C15}\label{sec:appB_A10}
 
@@ -259,18 +279,24 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
 \label{bm:C19R}\label{sec:appB_A12}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Eine Schadstoffquelle am Ursprung str\"omt durch ein zweidimensionales Grundwasserfeld auf einen Brunnen bei $(5, 0)\unit{m}$ zu; wann wird die Konzentrationsschwelle am Brunnen \"uberschritten?
+  \item \textbf{Ph\"anomen und Leitfrage:} Eine Quelle am Ursprung speist einen Stoff in ein zweidimensionales Grundwasserfeld ein. Wann \"uberschreitet die Konzentration am lokalen Nahfeldsensor bei $(5,0)\unit{m}$ den Schwellwert? Die offizielle Aufgabe~C vergleicht dagegen die Konzentrationsspuren bei $(50,0)\unit{m}$.
   \item \textbf{Gleichungen und Parameter:} 2D-Advektions-Dispersions-PDE \glref{eq:III_4_c19r_pde} mit Porosit\"at $\eta = 0{,}25$, Aquiferm\"achtigkeit $b = 10\unit{m}$ ($\eta b = 2{,}5\unit{m^3/m^2}$), Abstandsgeschwindigkeit $v_x = 10^{-5}\unit{m/s} = 0{,}864\unit{m/d}$, isotroper Dispersivit\"at $\alpha_L = \alpha_T = 0{,}05\unit{m}$ ($D_x = D_y = 5\cdot 10^{-7}\unit{m^2/s} = 0{,}0432\unit{m^2/d}$ im C19R-Standard; \bspref{bsp:III_4_step_bound} pr\"uft zudem eine anisotrope $20{:}1$-Testvariante mit $D_x = 0{,}864\unit{m^2/d}$), Zerfall $\lambda = 10^{-6}\ln(10)\unit{s}^{-1}$ (Task~B/C bzw.\ $\lambda = 0$ in Task~A) und Quellrate $\dot{m} = 2{,}0\unit{mg/s}$ (\volref[Kap.~III.4]{III}{ch:III_4}). Gittervarianten: $65\times 33$-Fixed-Center-Nahfeldgitter ($\dx = 0{,}25\unit{m}$ am Sensor $(5,0)\unit{m}$), Standardgitter $71\times 41$ ($\dx = \dy = 1{,}0\unit{m}$ in \texttt{c19\_\allowbreak problem}) sowie Task-A-Querschnitte bei $x = 50\unit{m}$ mit $\dx \in \{8,\, 4,\, 2\}\unit{m}$ ($10\times 6$, $19\times 11$, $36\times 21$).
   \item \textbf{Messgr\"o{\ss}e.} Der Sensor kann den Punktwert der Konzentration oder einen Mittelwert \"uber eine festgelegte Fl\"ache darstellen. W\"ahle dasselbe Messfunktional f\"ur Simulation und Green-Referenz und skaliere die Quellmasse bei Gitterverfeinerung konsistent. Der Peaceman-Radius geh\"ort zu einer Druck-Durchfluss-Beziehung an einem Brunnen. Eine Anwendung auf zeitabh\"angige Konzentrationen erfordert ein eigenes Transportmodell.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B}, \texttt{C} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C19R A}). Status: \texttt{implemented}.
 \end{itemize}
 
+\noindent\textbf{Lehrpilot C19R (SNE~16(3--4), 2006, S.~63--66).} Die Ausgabe von 2005 und die
+Revision von 2006 getrennt erfassen. Der in der revidierten
+Tabelle angegebene Geschwindigkeitswert ergibt sich aus
+$10^{-5}\,\mathrm{m/s}\cdot 86400\,\mathrm{s/d} =
+0{,}864\,\mathrm{m/d}$ und weicht von den etwa $1{,}7\,\mathrm{m/d}$ im Flie\ss{}text ab. Vor einem Vergleich Ausgabe, Senken- und Schaltzeitkonvention sowie Messfunktional festlegen. CLI-Zeitspur und r\"aumliches Helferprofil sind getrennte Ausgaben. Die lokale Nahfeldrechnung belegt keine Parit\"at der offiziellen A/B-Profile oder der C-Spur bei $(50,0)\unit{m}$.
+
 \subsection{B.13 \textperiodcentered\ C21 \textperiodcentered\ Zustandsereignisse und strukturvariable Systeme}
 \label{bm:C21}\label{sec:appB_A13}
 
 \begin{itemize}
-  \item \textbf{Ph\"anomen und Leitfrage:} Ein springender Ball akkumuliert Sto{\ss}ereignisse bis zum Zeno-Punkt, w\"ahrend ein RLC-Kreis mit Shockley-Diode an einer algebraischen Faltstelle umschaltet.
-  \item \textbf{Gleichungen und Parameter:} \emph{H\"upfball:} $\ddot{y} = -g$ ($g = 9{,}81\unit{m/s^2}$, $y_0 = 10\unit{m}$, $e = 0{,}9$, $\beta = 0$), $t_1 = 1{,}427843\unit{s}$, $t_2 = 3{,}997961\unit{s}$, Zeno-Grenze $T_\ast = 19 t_1 = 27{,}129019\unit{s}$. \emph{RLC-Kreis mit Shockley-Diode (\texttt{c21\_\allowbreak state\_\allowbreak events.py}):} $L\tdot{i}_L = u_0(t) - R_1 i_L - R_2(i_L + i_D(z)) - u_C$, $C\tdot{u}_C = i_L + i_D(z)$ mit $(i_L(0), u_C(0)) = (0, 0)$, Quellspannung $u_0(t) = -\sin(2\pi f t)$, Diodenstrom $i_D(z) = I_S(\mathrm{e}^{z/U_T} - 1)$ und algebraischer Bindung $F(b, z) = b - z + R_2 I_S(\mathrm{e}^{z/U_T} - 1) = 0$ (\volref[Gl.~(I.8)]{I}{eq:I_8_c21_diode_dae}, \glref{eq:III_2_c21_fold}), wobei $b = R_2 i_L + u_C$, $R_1 = 1{,}0\,\mathrm{k}\Omega$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\unit{nF}$, $I_S = 10^{-8}\unit{A}$, $U_T = 0{,}026\unit{V}$ und $f = 150\unit{kHz}$; Faltpunkt $z_\ast \approx 0{,}306158\unit{V}$, $b_{\mathrm{turn}} \approx 0{,}280158\unit{V}$ (zwei \"Aste f\"ur $0 < b < b_{\mathrm{turn}}$) und $149$ geschaltete \"Uberg\"ange in $500\,\mu\unit{s}$.
+  \item \textbf{Ph\"anomen und Leitfrage:} Ein springender Ball akkumuliert Sto{\ss}ereignisse bis zum Zeno-Punkt. Im RLC-Kreis mit Standard-Shockley-DAE wechselt die Diode beim steigenden Nulldurchgang von $b = R_2 i_L + u_C$ vom Sperren zum Leiten. Beim fallenden Nulldurchgang der rekonstruierten Diodenspannung $z$ sperrt sie wieder.
+  \item \textbf{Gleichungen und Parameter:} \emph{H\"upfball:} $\ddot{y} = -g$ ($g = 9{,}81\unit{m/s^2}$, $y_0 = 10\unit{m}$, $e = 0{,}9$, $\beta = 0$), $t_1 = 1{,}427843\unit{s}$, $t_2 = 3{,}997961\unit{s}$, Zeno-Grenze $T_\ast = 19 t_1 = 27{,}129019\unit{s}$. \emph{RLC-Kreis mit Shockley-Diode (\texttt{c21\_\allowbreak state\_\allowbreak events.py}):} $L\tdot{i}_L = u_0(t) - R_1 i_L - R_2(i_L + i_D(z)) - u_C$, $C\tdot{u}_C = i_L + i_D(z)$ mit $(i_L(0), u_C(0)) = (0, 0)$, Quellspannung $u_0(t) = -\sin(2\pi f t)$, Diodenstrom $i_D(z) = I_S(\mathrm{e}^{z/U_T} - 1)$ und algebraischer Bindung $F(b, z) = b - z + R_2 I_S(\mathrm{e}^{z/U_T} - 1) = 0$ (\volref[Gl.~(8.4)]{I}{eq:I_8_c21_diode_dae}, \glref{eq:III_2_c21_fold}), wobei $b = R_2 i_L + u_C$, $R_1 = 1{,}0\,\mathrm{k}\Omega$, $R_2 = 20\,\Omega$, $L = 25{,}3\,\mu\unit{H}$, $C = 100\unit{nF}$, $I_S = 10^{-8}\unit{A}$, $U_T = 0{,}026\unit{V}$ und $f = 150\unit{kHz}$. Die beiden algebraischen \"Aste f\"ur $0 < b < b_{\mathrm{turn}}$ treffen sich am Faltpunkt $z_\ast \approx 0{,}306158\unit{V}$. Oberhalb von $b_{\mathrm{turn}} \approx 0{,}280158\unit{V}$ gibt es keine L\"osung mehr auf dem unteren Ast. Der Referenzlauf der Standard-Shockley-DAE erfasst $149$ Schalt\"uberg\"ange in $500\,\mu\unit{s}$.
   \item \textbf{H\"artefall und Methodenvergleich:} Tangentiale Nulldurchg\"ange werden bei zu groben Schritten \"ubersehen; nahe der Diodenfalte konvergieren ungesch\"utzte Newton-Verfahren auf den falschen Ast. Kontrolle durch analytische Ballzeiten und \texttt{IDAS}-Residualform.
   \item \textbf{CLI und verifizierte Bilanz:} Aufgaben \texttt{dynamic-\allowbreak contact}, \texttt{event-\allowbreak contact}, \texttt{pendulum-\allowbreak basic}, \texttt{pendulum-\allowbreak kick}, \texttt{rlc-\allowbreak diode} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C21 event-\allowbreak contact}). Im Ballfenster der 456-Matrix bestehen \textbf{46 von 57} Einstellungen (Korrektur des veralteten Vorauflagenwerts $36/57$).
 \end{itemize}
@@ -281,16 +307,43 @@ Die Kennungen B.1 bis B.24 entsprechen in gleicher Reihenfolge den historischen 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Drei rechenintensive Probleme --- Monte-Carlo-Oszillatoren, die deckelgetriebene Kavit\"at (\emph{Lid-Driven Cavity}) und eine gezupfte Saite --- pr\"ufen Genauigkeit, Massenerhaltung und Parallelskalierung.
   \item \textbf{Gleichungen und Parameter:} \emph{Fall~1 (Monte Carlo):} Feder-Masse-D\"ampfer mit $m=450\unit{kg}$, $k=9000\unit{N/m}$. F\"ur jede Bahn wird einmal $d\sim U(800,1200)\unit{kg/s}$ gezogen (Mittelwert $1000\unit{kg/s}$). Innerhalb der Bahn ist die Bewegung bei gegebenem Anfangszustand deterministisch. \emph{Fall~2 (Kavit\"at):} Inkompressible Navier--Stokes-Str\"omung auf $[0, 1]^2$ bei $\Rey = 100$ bzw.\ $\Rey = 1000$ mit \texttt{D2Q9}-BGK-LBM ($\csound^2 = 1/3$, massenerhaltendem Bounce-Back mit $L=N$ vs.\ inkonsistenter Equilibrium-Deckelbedingung mit $L=N-1$) sowie Wirbel-Stromfunktion (\texttt{DOP853}, \texttt{Gruppen-QSS}). \emph{Fall~3 (Saite):} 1D-Wellengleichung $\partial_{tt}u = c^2\partial_{xx}u$ mit St\"ormer--Verlet, Newmark und d'Alembert-Referenz (\volref[Kap.~II.11]{II}{ch:II_11}, \volref[Kap.~III.5]{III}{ch:III_5}).
-  \item \textbf{CLI und Validierung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Status: \texttt{validated}.
+  \item \textbf{CLI und lokale Katalogkennung:} Aufgaben \texttt{1}, \texttt{2}, \texttt{3} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run CP2 2}). Lokal \texttt{validated}; keine offizielle Abnahme aller drei F\"alle.
 \end{itemize}
+
+\noindent\textbf{Lehrpilot CP2 (SNE~17(1), 2007, S.~53--56).} Die Aufrufe \texttt{1} und \texttt{2} betreffen C1 und C2.
+C1 zieht $d$ pro Bahn.
+Aus $m$ und $k$ folgt $\omega_0=\sqrt{k/m}=\sqrt{20}\,\mathrm{s}^{-1}$.
+C2 ist die deckelgetriebene Kavit\"at. Die Definition verlangt
+ein Raster mit $257\times257$ Gitterpl\"atzen, 350\,000 Takte,
+$\Rey=1000$, Deckelgeschwindigkeit $0{,}1$ in Gittereinheiten
+sowie anf\"anglich ruhendes Fluid bei Dichte eins
+\cite{breitenecker2007cp2}. Die oben genannten
+Randdiskretisierungen und weiteren Reynolds-Reihen sind
+Varianten der Implementierung und der Lehrstudien. CEA-Zeitmessungen
+und der lokale Timer sind getrennt zu lesen. Der lokale Timer
+umfasst die Schritte und gegebenenfalls den Executor-Lebenszyklus,
+w\"ahrend Initialisierung, Endextraktion und CLI-Ausgabe au\ss{}erhalb
+liegen. Ein gemeinsamer C2-Feld- und Zeitnachweis zum Originalaufbau ist damit nicht belegt.
+
+F\"ur C3 ruft \texttt{CP2 3} die Funktion \path{cp2_task3_compare} auf.
+Sie vergleicht standardm\"a{\ss}ig numerische und analytische Werte bei
+$3L/4$ und $L/2$ zu den Zeiten $0$, $5$, $8$ und $10\unit{s}$ und gibt
+auch den maximalen Absolutfehler aus. Die separate Python-Funktion
+\path{cp2_task3_swinging_rope} liefert Zeitreihen, Ortsprofile bei $5$
+und $8\unit{s}$ sowie eine Raum-Zeit-Fl\"ache bis $10\unit{s}$.
+Sie hat keinen eigenen CLI-Aufruf. Beide verwenden als Vorgabe die
+korrigierte Variante mit $\nu=0{,}06$. Die Druckfassung nennt
+$\nu=0{,}6$ und verlangt Profile bei $15$ und $30\unit{s}$.
+Keiner der beiden Aufrufe misst den Speedup. Die Wahl der Ausgabezeiten
+belegt keine Punktparit\"at. Der Dortmunder DFG-Zylinder ist ein externes Transferbeispiel, keine CP2-Referenz.
 
 \subsection{B.15 \textperiodcentered\ C02 \textperiodcentered\ Flexible Montageanlage}
 \label{bm:C02}\label{sec:appB_A15}
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Werkst\"ucke auf Paletten durchlaufen acht ringf\"ormig gekoppelte Stationen \"uber endliche F\"orderer ($v = 18\unit{m/min}$, Palettenl\"ange $0{,}36\unit{m}$, Umsetzerzeit $2{,}0\unit{s}$, Warmlauf $120\unit{min}$, Ende $600\unit{min}$).
-  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Bei Palettensweeps von $10$ bis $36$ f\"uhren gleichzeitige Freigaben bei $13, 14, 25$ Paletten zu 11 dokumentierten Abweichungen zwischen \texttt{CSIM}- und \texttt{SimEvents}-Konventionen.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{Modell und H\"artefall:} Ereignisdiskretes Transportnetz in \mbox{\texttt{c02\_transport.py}}. Im Vergleich mit zw\"olf SimEvents-F\"allen \"uberschreitet die Standardvariante bei $13$, $14$ und $25$ Paletten die $6\,\%$-Toleranz f\"ur mindestens eine Gr\"o{\ss}e. Alle zw\"olf L\"aufe bleiben produktiv. Die elf Lastf\"alle der CSIM-Tabelle verwenden im lokalen Vergleich eine andere Zeitkonvention.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{main}, \texttt{study}. Der folgende Befehl startet \texttt{main} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C02 main \
   --kwargs-json '{"num_pallets":10}'
@@ -321,7 +374,7 @@ python3 -m argesim_benchmarks.cli run C02 main \
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Schiffe laufen ost- und westw\"arts auf eine gemeinsame Schleuse zu; wie steuern \texttt{eastmax}- und \texttt{westmax}-Politiken Fahrtrichtungswechsel und Leerfahrten?
   \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-DES (\texttt{c08\_\allowbreak canal\_\allowbreak and\_\allowbreak lock.py}) mit f\"unf deterministischen Ankunftspl\"anen plus stochastischem Betrieb; Gleichzeitigkeiten verlangen strikte Tie-Break-Ordnung.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{replication}, \texttt{C}. Der folgende Befehl startet \texttt{replication} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C08 replication \
   --kwargs-json '{"eastmax":3,"westmax":3}'
@@ -333,9 +386,20 @@ python3 -m argesim_benchmarks.cli run C08 replication \
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Wie ver\"andert eine deterministische Priorit\"atsregel beim gleichzeitigen Zugriff (z.\,B.\ $t = 7$ zwischen $P_1$ und $P_2$ an St\"abchen $S_2$) Wartezeiten, Fairness und Deadlock-Zeit $t_{\mathrm{DL}}$?
-  \item \textbf{Modell und H\"artefall:} Atomares Ressourcensystem mit 50 Replikationen und 20 kontrollierten Konkurrenzkonstellationen (\texttt{c10\_\allowbreak dining\_\allowbreak philosophers.py}); Deadlocks werden kategorisch getrennt und d\"urfen nicht als Wartezeit null gez\"ahlt werden.
+  \item \textbf{Modell und H\"artefall:} Die Originalaufgabe verlangt eine Einzelspur bis zum Deadlock und getrennt davon mindestens 50 im Deadlock endende Replikationen. Die lokale Routine (\texttt{c10\_\allowbreak dining\_\allowbreak philosophers.py}) protokolliert Warteabschnitte und Konkurrenzereignisse.
   \item \textbf{CLI und Validierung:} Aufgaben \texttt{A}, \texttt{B} (\texttt{python3 -m argesim\_\allowbreak benchmarks.\allowbreak cli run C10 A}). Status: \texttt{implemented}.
 \end{itemize}
+
+\noindent\textbf{Lehrpilot C10 (SNE~6(18), 1996, S.~32--33).} Die Aufgaben~i(a), i(b) und ii
+der Originalaufgabe (C10, zweiter Philosophen-Benchmark) sind
+getrennt zu lesen. Die lokalen Aufrufe A und B verwenden
+das lokale Wartezeit- bzw.\ Blockierungsprotokoll. Lege f\"ur
+die Gleichzeitigkeit einen freien Stab und zwei zeitgleiche
+Anfragen zugrunde. Der rechte Nachbar des Stabs hat Vorrang,
+wenn er ihn als linken Stab anfordert. Im Ereignisgraphen folgt
+auf Anfrage und Zuteilung entweder der Versuch f\"ur den zweiten
+Stab oder, nach erfolgreichem Essen, die Freigabe mit Weckereignis.
+Bleiben alle beim zweiten Stab blockiert und steht keine Freigabe mehr aus, soll die Auswertung den Deadlock und die dabei abgebrochenen Warteabschnitte von abgeschlossenen Wartezeiten unterscheiden. Die lokale Routine beendet die Wartezust\"ande beim Deadlock und nimmt die abgebrochenen Abschnitte in dieselbe Wartezeitstatistik auf. Diese lokale Konvention ist kein Nachweis f\"ur eine getrennte Auswertung; vergleichbare Einzelspuren und Endzust\"ande je Seed bleiben offen.
 
 \subsection{B.20 \textperiodcentered\ C14 \textperiodcentered\ Lieferkette}
 \label{bm:C14}\label{sec:appB_A20}
@@ -360,11 +424,11 @@ python3 -m argesim_benchmarks.cli run C08 replication \
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} Aus der normierten Muskelverdickung $u_n$ soll die Kraft $y_n$ auf einem $100$-Hz-Raster ($2\,000$ Werte, $t \in [0;\, 19{,}99]\unit{s}$) frei vorhergesagt werden.
-  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Da die originalen 100-Hz-Messdateien im externen ARGESIM-Archiv ausstehen, st\"utzen sich alle Kennzahlen transparent auf die aus Abb.~1 der Originaldefinition digitalisierten Vektorkurven (PDF-SHA-256 \texttt{af31e3a2...}).
-  \item \textbf{H\"artefall und CLI:} Strikte Trennung zwischen Ein-Schritt-Prognose (\emph{Teacher Forcing}) und freiem geschlossenem Rollout auf Muskel~2. Aufgabe \texttt{all}:\\
+  \item \textbf{Modell und Provenienz:} Vergleich von ARX zweiter Ordnung ($\hat{y}_n = a_1 \hat{y}_{n-1} + a_2 \hat{y}_{n-2} + b_0 u_n + b_1 u_{n-1}$), statischen/rekurrenten Netzen und kausalem FNO.\\ {\interlinepenalty=10000 Die~\mbox{Referenz} liegt in \mbox{\texttt{c18\_nonlinear\_identification.py}}.\par} \emph{Datenprovenienz:} Das Lehrlabor verwendet zwei dimensionslose Reihen aus \texttt{C18-SYNTHETIC-v1}, keine Messdaten. Die fr\"uhere Rekonstruktion aus den Abbildungen von Beli\v{c}~\cite{belic2002c18} wird nicht mitgeliefert.
+  \item \textbf{H\"artefall und CLI:} Vergleichen Sie Ein-Schritt-Prognose und freien Lauf auf der zweiten synthetischen Reihe. Aufgabe \texttt{all}:\\
   {\raggedright\texttt{python3 -m argesim\_benchmarks.cli run C18 all --kwargs-json \textbackslash}\\
-  \hspace*{1.5em}\texttt{\textquotesingle\{\textquotedbl{}use\_digitized\textquotedbl{}:true\}\textquotesingle}\\
-  Status: \texttt{specified}.\par}
+  \hspace*{1.5em}\texttt{\textquotesingle\{\textquotedbl{}use\_synthetic\textquotedbl{}:true\}\textquotesingle}\\
+  Der getrennte lokale Modus \texttt{use\_digitized} verlangt eine eigene Rekonstruktionsdatei mit explizitem \texttt{digitized\_path}. Er ist kein Ersatz f\"ur Originalmessungen. Status: \texttt{specified}.\par}
 \end{itemize}
 
 \subsection{B.23 \textperiodcentered\ C20 \textperiodcentered\ Komplexe Produktionsanlage}
@@ -372,8 +436,8 @@ python3 -m argesim_benchmarks.cli run C08 replication \
 
 \begin{itemize}
   \item \textbf{Ph\"anomen und Leitfrage:} F\"unf Stationen mit begrenzten Puffern, Transportstrecken und Nacharbeitsschleifen fertigen sechs Operationen; wie verteilen sich Durchlaufzeit und Auslastung?
-  \item \textbf{Modell und H\"artefall:} Superdense-\texttt{HyperTime}-Anlage (\texttt{c20\_\allowbreak complex\_\allowbreak production.py}), 360~L\"aufe \"uber drei Auftragsb\"ucher mit 36~Replay-Gegenproben. Werkst\"ucke in Nacharbeit bleiben im Systembestand und d\"urfen nicht doppelt gez\"ahlt werden.
-  \item \textbf{Einzelversuch.} Der folgende Befehl startet die registrierte Variante mit expliziten Parametern.
+  \item \textbf{Modell und H\"artefall:} Im physischen Modell ordnet \texttt{C20Flow} gleichzeitige Ereignisse nach Einf\"ugefolge. Das Archiv vom 20.~November 2026 umfasst drei erzeugte Auftragsb\"ucher je Auftragsszenario. Bei drei Auftrags- und vier Anlagenszenarien mit je zehn Wiederholungen ergibt das $3\cdot3\cdot4\cdot10=360$ L\"aufe und $36$ interne Transportpr\"ufungen.
+  \item \textbf{CLI und Einzelversuch.} Aufgaben \texttt{replication}, \texttt{experiment}. Der folgende Befehl startet \texttt{replication} mit expliziten Parametern.
 \begin{lstlisting}[language=bash]
 python3 -m argesim_benchmarks.cli run C20 replication \
   --kwargs-json '{"order_scenario":"OSc1","plant_scenario":"PSc1"}'

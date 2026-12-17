@@ -122,9 +122,9 @@ Die unabhängige Beobachtungseinheit ist hier eine vollständige publizierte Mus
 | Kausales FNO | 0,02465 | 0,04491 | 0,99178 |
 | ARX und Residual-FNO | 0,02128 | 0,04833 | 0,99043 |
 
-![Abbildung C.2. Oben stehen rekonstruierte Kraft, Verdickung und Prognosen für den zweiten Muskel. Unten vergleichen wir die absoluten Abweichungen der drei Ansätze. Das FNO kennt zu einer Ausgabestelle nur Verdickungswerte bis zu dieser Stelle.](../abbildungen/fno_c18_vergleich.svg)
+![Abbildung C.2. Eigenständiges synthetisches Beispiel (Startwert 941). Oben stehen Eingang und Ausgang, unten die absoluten Fehler zweier fester Regeln. Die Grafik zeigt keine Muskelmessung und keine FNO-Ergebnisse aus der Tabelle.](../abbildungen/fno_c18_vergleich.svg)
 
-Auf dem zweiten Muskel erreicht das direkte FNO 0,04491 RMSE, das neu identifizierte ARX 0,11732. Eine Übertragung auf die offizielle Rohdatenaufgabe erfordert die ursprünglichen Messdateien.
+In der historischen Auswertung des zweiten Muskels erreichte das direkte FNO 0,04491 RMSE, das neu identifizierte ARX 0,11732. Eine Übertragung auf die offizielle Rohdatenaufgabe erfordert die ursprünglichen Messdateien.
 
 <!-- Buchseite -->
 

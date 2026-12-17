@@ -19,15 +19,65 @@ class DAEResult:
     max_residual: float
 
 
+_CIRCLE_TOL = 256.0 * math.ulp(1.0)
+
+
+def _circle_tangent(q: Vector, v: Vector, trial: Vector = ()) -> bool:
+    """Compare |q.v| to tol * |q| * max(|v|, |trial|) without underflow."""
+    if not any(v):
+        return True
+    # Finite binary floats share a power-of-two denominator. It cancels
+    # from both sides, so the squared inequality can use exact integers.
+    ratios = [x.as_integer_ratio() for x in (*q, *v, *trial)]
+    scale = max(d for _, d in ratios)
+    values = [n * (scale // d) for n, d in ratios]
+    size = len(q)
+    pos = values[:size]
+    vel = values[size : 2 * size]
+    dot = sum(x * y for x, y in zip(pos, vel))
+    pos_sq = sum(x * x for x in pos)
+    vel_sq = sum(x * x for x in vel)
+    trial_sq = sum(x * x for x in values[2 * size :])
+    num, den = _CIRCLE_TOL.as_integer_ratio()
+    return (den * dot) ** 2 <= num**2 * pos_sq * max(vel_sq, trial_sq)
+
+
 def _check_circle_initial_state(q: Vector, v: Vector, radius: float) -> None:
     """Require position and tangency consistency up to scaled roundoff."""
     norm_q = math.hypot(*q)
-    tolerance = 256.0 * math.ulp(1.0)
-    if norm_q == 0.0 or abs(norm_q - radius) > tolerance * radius:
+    if norm_q == 0.0 or abs(norm_q - radius) > _CIRCLE_TOL * radius:
         raise ValueError("RATTLE position must satisfy the circle constraint")
-    normal_velocity = math.fsum((coord / norm_q) * vel for coord, vel in zip(q, v))
-    if abs(normal_velocity) > tolerance * math.hypot(*v):
+    speed = math.hypot(*v)
+    if not math.isfinite(speed) or not _circle_tangent(q, v):
         raise ValueError("RATTLE initial velocity must be tangent to the circle")
+
+
+def _finish_circle_velocity(q: Vector, v: Vector, trial: Vector, radius: float) -> Vector:
+    """Remove only a roundoff-size normal remainder of the velocity projection."""
+    norm_q = math.hypot(*q)
+    if norm_q == 0.0 or abs(norm_q - radius) > _CIRCLE_TOL * radius:
+        raise IntegrationError("RATTLE projection lost the circle constraint")
+    speed = math.hypot(*v)
+    incoming = math.hypot(*trial)
+    if not math.isfinite(speed) or not math.isfinite(incoming):
+        raise IntegrationError("RATTLE projected speed overflow")
+    if _circle_tangent(q, v):
+        return v
+    # Near a turning point, subtracting nearly equal velocities loses relative
+    # precision. The incoming state's tangency check must remain strict.
+    if not _circle_tangent(q, v, trial):
+        raise IntegrationError("RATTLE projection lost tangency")
+    pivot = max(range(len(q)), key=lambda i: abs(q[i]))
+    # Solve q.v = 0 for the best-scaled component. All ratios are at most one.
+    fixed = list(v)
+    fixed[pivot] = -math.fsum(
+        (qi / q[pivot]) * vi for i, (qi, vi) in enumerate(zip(q, v)) if i != pivot
+    )
+    result = tuple(fixed)
+    corrected_speed = math.hypot(*result)
+    if not math.isfinite(corrected_speed) or not _circle_tangent(q, result):
+        raise IntegrationError("RATTLE velocity correction lost tangency")
+    return result
 
 
 def rattle_circle_step(
@@ -40,9 +90,9 @@ def rattle_circle_step(
 ) -> tuple[Vector, Vector]:
     """Advance a constrained point mass on a circle of radius ``length`` via RATTLE.
 
-    Preserves both the holonomic position constraint ``|q| = length`` and the
-    hidden velocity constraint ``q . v = 0`` to machine precision and remains
-    time-reversible under negated ``step`` for a consistent initial state.
+    Checks the holonomic constraint ``|q| = length`` and the hidden constraint
+    ``q . v = 0`` to scaled roundoff. In exact arithmetic, negating ``step``
+    reverses the update on the same regular branch.
     Inconsistent positions or radial initial velocities are rejected; this
     step does not silently initialize or project arbitrary input data.
     """
@@ -82,7 +132,7 @@ def rattle_circle_step(
     v_next = tuple(vel - multiplier * pos for vel, pos in zip(unconstrained_v, q_next))
     if not all(math.isfinite(val) for val in (*q_next, *v_next)):
         raise IntegrationError("RATTLE step produced non-finite values")
-    return q_next, v_next
+    return q_next, _finish_circle_velocity(q_next, v_next, unconstrained_v, radius)
 
 
 def solve_rattle_pendulum(
@@ -124,6 +174,12 @@ def solve_rattle_pendulum(
             math.fsum(c * w for c, w in zip(pos, vel)),
         )
 
+    def damp_velocity(pos: Vector, vel: Vector, factor: float) -> Vector:
+        scaled = (factor * vel[0], factor * vel[1])
+        if not _circle_tangent(pos, scaled):
+            raise IntegrationError("RATTLE damping lost tangency")
+        return scaled
+
     def acc_from(pos: Vector, vel: Vector) -> Vector:
         raw_x = -drag * vel[0] if drag > 0.0 else 0.0
         raw_y = -g - drag * vel[1]
@@ -155,9 +211,9 @@ def solve_rattle_pendulum(
             raise IntegrationError("RATTLE step no longer advances time")
         if drag > 0.0:
             half_damp = math.exp(-0.5 * drag * h)
-            v_damped = (half_damp * v[0], half_damp * v[1])
+            v_damped = damp_velocity(q, v, half_damp)
             q, v_mid = rattle_circle_step(q, v_damped, h, acceleration=(0.0, -g), length=radius)
-            v = (half_damp * v_mid[0], half_damp * v_mid[1])
+            v = damp_velocity(q, v_mid, half_damp)
         else:
             q, v = rattle_circle_step(q, v, h, acceleration=(0.0, -g), length=radius)
         t = next_t

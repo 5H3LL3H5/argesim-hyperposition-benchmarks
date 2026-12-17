@@ -12,13 +12,18 @@ The ARGESIM C10 "Dining Philosophers II" benchmark involves 5 philosophers sitti
 ## Outcome and evidence boundary
 The model was implemented natively as a custom Discrete Event Simulator priority queue in `argesim_benchmarks/models/c10_dining_philosophers.py`.
 
-The following table compares our implementation against existing literature. The "Strict C10 Definition" (e.g., Löscher/Breitenecker 2005) follows the deadlock-prone ruleset, whereas the "EZStrobe Solution" (Ioannou et al. 2026) deliberately alters chopstick acquisition to avoid deadlock.
+The following table compares our implementation against existing literature. The "Strict C10 Definition" (e.g., Loescher/Breitenecker 2005) follows the deadlock-prone ruleset, whereas the "EZStrobe Solution" (Ioannou et al. 2026) deliberately alters chopstick acquisition to avoid deadlock.
 
 | Implementation | Average Waiting Time | Chopstick Utilization | Deadlock Capable |
 | :--- | :--- | :--- | :--- |
-| **Our Model Output** (`seed=42`) | ~12.7 time units | ~92% | Yes |
+| **Our Model Output** (`seed=42`) | 11.445776 time units | 91.995778% | Yes |
 | **Strict C10 Literature** ([3], [4]) | ~11.5 time units | 92% | Yes |
 | **EZStrobe Non-Deadlocking** (2026) | 4.19 time units | 72% | No |
+
+The seed-42 row reports `c10_task_a()` at deadlock time 1231650. The mean pools
+completed waiting intervals and the five final intervals cut short by deadlock.
+The utilization column is 100 times `overall_chopstick_utilisation`.
+Both entries are rounded to six decimal places.
 
 - **Evidence level:** implemented. The model executes both required tasks and
   archives production-generated simultaneous-access traces.  The cited summary

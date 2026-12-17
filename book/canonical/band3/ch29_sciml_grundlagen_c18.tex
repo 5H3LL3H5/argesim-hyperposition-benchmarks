@@ -10,13 +10,13 @@
 \noindent\textbf{Erst verstehen.} Ein Muskel kann bei gleicher gemessener Verdickung unterschiedliche Kr\"afte entwickeln, je nachdem, ob er sich gerade anspannt oder entspannt. Ein Modell, das nur den momentanen Messwert kennt, sieht diesen Unterschied nicht. Wir pr\"ufen, welche Information aus der Vergangenheit ben\"otigt wird und ob ein trainiertes Modell sie auch bei neuen Verl\"aufen sinnvoll nutzt.
 
 \begin{leitfrage}[Leitfrage des Kapitels]
-Ein Muskel verdickt sich unter elektrischer Reizung um wenige Millimeter und entwickelt dabei eine messbare Kraft. Bei genau demselben Verdickungswert $u(t)$ wirkt w\"ahrend des Kraftanstiegs eine andere Kraft $y(t)$ als w\"ahrend des Abklingens --- die Vorgeschichte entscheidet mit. Im ARGESIM-Benchmark~C18 \cite{belic2002c18} treten lineare Systemidentifikation (ARX), statische neuronale Netze, rekurrente Netze und kausale Fourier-Schichten gegeneinander an. \textbf{Wann schlagen datengetriebene neuronale Modelle klassische Identifikationsverfahren, warum t\"auscht ein niedriger Ein-Schritt-Trainingsfehler im freien geschlossenen Rollout, und welche Beweiskraft besitzen rekonstruierte 100-Hz-Kurven gegen\"uber verschollenen Originalmessungen?}
+Ein Muskel verdickt sich unter elektrischer Reizung um wenige Millimeter und entwickelt dabei eine messbare Kraft. Bei gleichem Verdickungswert $u(t)$ kann w\"ahrend des Kraftanstiegs eine andere Kraft $y(t)$ wirken als w\"ahrend des Abklingens. Das ist die Leitidee des ARGESIM-Benchmarks~C18 \cite{belic2002c18}. \textbf{Welche Information fehlt einem Modell ohne Ged\"achtnis? Warum kann ein kleiner Ein-Schritt-Fehler im freien Lauf t\"auschen? Und was l\"asst sich mit synthetischen Daten \"uber einen realen Muskel aussagen?}
 \end{leitfrage}
 
 \noindent
 In \kapref{ch:III_1} bis \kapref{ch:III_6} haben wir dynamische Systeme aus physikalischen Erhaltungs- und Bilanzgesetzen (\volref[Kapitel~I.2]{I}{ch:I_2}) abgeleitet und mit gepr\"uften ODE-, DAE-, QSS-, PDES- und LBM-Verfahren gel\"ost. In vielen ingenieurwissenschaftlichen Anwendungen --- etwa bei biologischen Aktuatoren (C18), komplexer Reibung oder stark reduzierten Ersatzmodellen --- stehen jedoch weder vollst\"andige analytische Materialgesetze noch alle inneren Zust\"ande f\"ur eine direkte Parametrisierung bereit. Gleichzeitig w\"achst im \emph{Scientific Machine Learning} (SciML) die Versuchung, physikalische Modelle durch neuronale Netze zu ersetzen, ohne zuvor klassische Systemidentifikation, Datenleckagen und Laufzeitbudgets sauber zu pr\"ufen.
 
-Dieses Kapitel legt das mathematische, methodische und experimentelle Fundament f\"ur alle weiteren SciML-Kapitel (\kapref{ch:III_8}--\kapref{ch:III_11}). Wir stellen klassische lineare ARX-Modelle (\emph{AutoRegressive with eXogenous input}) statischen und rekurrenten neuronalen Netzen sowie ersten physikinformierten Ans\"atzen (PINNs, DeepONet) gegen\"uber, analysieren den fundamentalen Unterschied zwischen Ein-Schritt-Fehler (\emph{Teacher Forcing}) und freiem Rollout, pr\"ufen reproduzierbare Experimente am ARGESIM-Benchmark~C18 und legen die Datenl\"ucke der 100-Hz-Originalmessungen transparent offen.
+Dieses Kapitel legt das mathematische, methodische und experimentelle Fundament f\"ur alle weiteren SciML-Kapitel (\kapref{ch:III_8}--\kapref{ch:III_11}). Wir stellen klassische lineare ARX-Modelle (\emph{AutoRegressive with eXogenous input}) statischen und rekurrenten neuronalen Netzen sowie ersten physikinformierten Ans\"atzen (PINNs, DeepONet) gegen\"uber, analysieren den fundamentalen Unterschied zwischen Ein-Schritt-Fehler (\emph{Teacher Forcing}) und freiem Rollout und pr\"ufen den Einfluss der Vorgeschichte an einem synthetischen Beispiel. Es bildet die Struktur der Identifikationsaufgabe nach, nicht das Verhalten eines vermessenen Muskels.
 
 % =============================================================================
 \section{Klassische Systemidentifikation vs.\ neuronale Netze}
@@ -214,20 +214,43 @@ sofern $C_{\mathrm{Inf}} < C_{\mathrm{Ref}}$ bei identischem Genauigkeitsbudget 
 Wie stark ein struktureller induktiver Bias die Daten- und Extrapolationsg\"ute bestimmt, l\"asst sich unmittelbar am linearen \emph{Feder-Masse-D\"ampfer} (harmonischer Oszillator, Leitbeispiel~LB-01 mit $m = 2{,}0\,\unit{kg}$, $c = 1{,}5\,\unit{N\,s/m}$, $k = 8{,}0\,\unit{N/m}$, vgl.~\volref[Kap.~I.2]{I}{ch:I_2}) pr\"ufen. Ein rein datengetriebenes MLP ohne mechanische Struktur muss Eigenfrequenz $\angfreq_0 = 2{,}0\,\unit{rad/s}$, Phasenbeziehung $(q, \dot{q})$ und viskose Energiedissipation $\dot{E} = -c v^2$ allein aus Trajektorien lernen und versagt bei Startamplituden au{\ss}erhalb des Trainingsbereichs. Ein Hybridmodell nach dem APHYNITY-Prinzip \cite{yin2021aphinity} setzt dagegen den bekannten Federterm fest in die Bewegungsgleichung ein: $\ddot{q} = -(k/m)q + \mathcal{R}_\theta(q, \dot{q})$. Das Netz $\mathcal{R}_\theta$ modelliert nur den fehlenden Beitrag zur Beschleunigung, etwa die D\"ampfung oder nichtlineare Reibung. Es ist kein Strafterm im Trainingsverlust. Zugleich warnt das Amortisationsgesetz~\eqref{eq:III_7_breakeven} vor blindem Surrogat-Einsatz: Da ein klassischer RK-Schritt am zweidimensionalen Federwagen bei identischem Genauigkeitsbudget typischerweise im Mikrosekundenbereich liegt (f\"ur typische Netzgr\"o{\ss}en gilt oft $C_{\mathrm{Inf}} \ge C_{\mathrm{Ref}}$), dient LB-01 als klares Nullmodell, an dem Physik-Schichten konzeptionell kalibriert werden, w\"ahrend sich neuronale Operatoren erst bei hochdimensionalen PDE-Familien (\kapref{ch:III_8}) wirtschaftlich amortisieren.
 
 % =============================================================================
-\section{Geometrische Intuition und C18-Identifikationsl\"ucke}
+\section{Gleicher Eingang, anderer Ausgang}
 \label{sec:III_7_geometrie}
 % =============================================================================
 
-\abbref{fig:III_07} illustriert den Kernbefund von C18 unmittelbar: In Teilbild~A folgt die Muskelkraft $y(t)$ der Verdickung $u(t)$ mit deutlicher Phasenverz\"ogerung und asymmetrischer Abklingflanke. Ein rein statisches Netz $f_\theta(u_n)$ ohne Ged\"achtnis kann zwei Zeitpunkte mit identischem $u_n$, aber unterschiedlicher Vorgeschichte nicht trennen; genau deshalb ben\"otigt schon das einfache ARX-Modell verz\"ogerte Terme $(y_{n-1}, y_{n-2}, u_{n-1})$.
-
-Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen das klassische lineare ARX ($r = 0{,}949$) und das parallele hybride Residual-ANN (\enquote{Par.\,ANN}: $\hat{y}^{\mathrm{ARX}} + f_\theta(u_n)$, $r = 0{,}951$) in der \enquote{5-Hz-Unterabtastung (Rekonstr.)}-Reihe hohe Korrelationen nahe der historischen 100-Hz-ARX-Marke (\enquote{Histor.\ 100-Hz-Lit.\ (Beli\v{c})}, $r = 0{,}94$). Zweitens bricht das dynamische ANN beim 5-Hz-Subsampling-Experiment aus \texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json} sowohl im Ein-Schritt-Modus ($r = 0{,}507$) als auch im freien Lauf ($r = 0{,}570$) massiv gegen\"uber dem historischen 100-Hz-Literaturwert ($0{,}98$) ein (getrennt von den $100$-Hz-Rekonstruktionsl\"aufen in \tabref{tab:appD_c18}) --- und selbst auf dem vollen 100-Hz-Gitter bleibt ein blo{\ss}er Vektor-Trace-Reimport ein Ersatz f\"ur die verschollenen Originalmessdateien.
+\abbref{fig:III_07} zeigt zwei Zeitpunkte derselben synthetischen
+Trainingsreihe. Der Eingang ist in beiden F\"allen exakt gleich, der
+Ausgang nicht. Schon einen Abtastschritt vorher waren die Eing\"ange
+verschieden. Ein Modell $f(u_n)$ ohne Ged\"achtnis muss trotzdem in
+beiden F\"allen denselben Wert $z$ liefern.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.96\linewidth]{../../figures/band3/fig_III_07_sciml_c18_ident.pdf}
-  \caption{SciML-Systemidentifikation an ARGESIM~C18. \textbf{A:} Aus dem offiziellen PDF-Vektorplot rekonstruierte 100-Hz-Signale von Kraft $F(t)$ (Training und Validierung) sowie skalierter Muskelverdickung $5\,u(t)$ \"uber $8\,\unit{s}$. \textbf{B:} Validierungskorrelationen (Pearson-$r$ auf Muskel~2) der auf $5\,\unit{Hz}$ unterabgetasteten Vergleichsstudie (\enquote{5-Hz-Unterabtastung (Rekonstr.)}, \texttt{m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}; getrennt von den $100$-Hz-Rekonstruktionsl\"aufen in \tabref{tab:appD_c18}) gegen Literaturmarken (\enquote{Histor.\ 100-Hz-Lit.\ (Beli\v{c})}; \enquote{Par.\,ANN} bezeichnet die hybride Residualform $\hat{y}_n^{\mathrm{ARX}} + f_\theta(u_n)$).}
+  \small
+  \begin{tabular}{@{}r@{\quad}r@{\quad}c@{\quad}l@{}}
+    & Vorgeschichte & gleicher Eingang & Ausgang \\
+    \addlinespace[2pt]
+    $n=1056$ & $u_{1055}=0{,}414491$ & $\boxed{u_{1056}=0{,}350267}$ & $y_{1056}=0{,}294087$ \\[4pt]
+    $n=1234$ & $u_{1233}=0{,}360878$ & $\boxed{u_{1234}=0{,}350267}$ & $y_{1234}=0{,}253995$
+  \end{tabular}
+  \caption{Zwei Signalzust\"ande aus \texttt{C18-SYNTHETIC-v1} (Training,
+    Generatorstartwert 173, 100\,Hz, Z\"ahlung ab null). Die Werte sind dimensionslos;
+    es handelt sich nicht um Muskelmessungen.}
   \label{fig:III_07}
 \end{figure}
+
+Der Mittelwert $z=0{,}274041$ minimiert den gr\"o{\ss}eren der beiden
+absoluten Fehler. Denn die Dreiecksungleichung liefert
+\[
+  \max\bigl\{\lvert y_{1056}-z\rvert,\lvert y_{1234}-z\rvert\bigr\}
+  \ge \tfrac12\lvert y_{1056}-y_{1234}\rvert = 0{,}020046.
+\]
+Beim Mittelwert erreichen beide absoluten Fehler die Schranke.
+
+Der Schluss gilt f\"ur dieses Wertepaar, nicht f\"ur den mittleren
+Fehler einer ganzen Reihe. Ein verz\"ogerter Eingang
+wie in \glref{eq:III_7_c18_arx} macht die beiden F\"alle unterscheidbar.
+Das allein garantiert noch keine genaue Vorhersage.
 \FloatBarrier
 
 % =============================================================================
@@ -237,7 +260,7 @@ Teilbild~B deckt zwei methodisch entscheidende Tatsachen auf: Erstens erreichen 
 
 \begin{rechenbeispiel}[ARX-Normalgleichung und Backpropagation durch ein $\tanh$-Neuron]
 \label{bsp:III_7_arx_mlp}
-\textbf{Teil 1 (ARX(1,1)-Anpassung auf vier Messpunkten):} Gegeben seien f\"ur $n = 0, 1, 2, 3$ die normierten Eing\"ange $u = (1,\, 2,\, 1,\, 0)$ und Ausg\"ange $y = (0,\, 1,\, 1{,}5,\, 0{,}75)$. Gesucht sind die Koeffizienten $\paramvec = (a_1, b_0)\transpose$ des Modells $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ f\"ur $n = 1, 2, 3$ ohne Regularisierung ($\lambda = 0$).
+\textbf{Teil 1 (ARX(1,1)-Anpassung auf vier frei gew\"ahlten Wertepaaren):} Gegeben seien f\"ur $n = 0, 1, 2, 3$ die normierten Eing\"ange $u = (1,\, 2,\, 1,\, 0)$ und Ausg\"ange $y = (0,\, 1,\, 1{,}5,\, 0{,}75)$. Gesucht sind die Koeffizienten $\paramvec = (a_1, b_0)\transpose$ des Modells $\hat{y}_n = a_1 y_{n-1} + b_0 u_n$ f\"ur $n = 1, 2, 3$ ohne Regularisierung ($\lambda = 0$).
 \begin{enumerate}
   \item \emph{Designmatrix und Zielvektor aufstellen:}
   \[
@@ -290,27 +313,51 @@ Eine saubere SciML-Identifikationspipeline verhindert jede zeitliche Datenleckag
 
 \begin{algorithmus}[Leckagefreie Systemidentifikation und Rollout-Pr\"ufung]
 \label{alg:III_7_ident}
-\textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Sicherheitsabstand $E$ mindestens in der vollen Spannweite aller verwendeten Vergangenheits- und Zielfenster (bei ARX $E \ge \max(n_a, n_b)$, bei Fensteroperatoren entsprechend der Fensterl\"ange); Modellfamilie.\\
+\textbf{Eingabe:} Zeitreihen $\{(u_n, y_n)\}_{n=0}^{N-1}$ oder getrennte Versuchsreihen; Sicherheitsabstand $E$ mindestens in der vollen Spannweite aller verwendeten Vergangenheits- und Zielfenster (bei ARX $E \ge \max(n_a, n_b)$, bei Fensteroperatoren entsprechend der Fensterl\"ange); Modellfamilie. Im C18-Lehrlabor synthetische Reihen mit positiver endlicher Abtastrate und mindestens f\"unf endlichen Wertepaaren je Reihe (\texttt{C18DataSet}), vorgegebenen Startgewichten je Seed und positivem Epochenbudget.\\
 \textbf{Ausgabe:} Identifizierte Parameter $\paramvec$, getrennte Ein-Schritt- und Freilauf-Metriken, Kostenbilanz.
 \begin{enumerate}
-  \item \textbf{Strikte Aufteilung vor der Fensterbildung:} Teile die Zeitreihen zun\"achst chronologisch mit Sicherheitsabstand $E$ (\texttt{ChronologicalGroupSplit}) oder trenne nach unabh\"angigen Messl\"aufen (Muskel~1 vs.\ Muskel~2 bei C18), sodass jedes vollst\"andige \mbox{Lag-,} Eingangs- und Zielfenster ganz innerhalb seines Splits bleibt. Bestimme Normierungsgr\"o{\ss}en $(\mu, \sigma)$ \emph{ausschlie{\ss}lich} auf den Trainingsdaten.
-  \item \textbf{Klassische Referenz zuerst:} Passe ein lineares ARX-Modell mittels spaltenskalierter Householder-QR-Zerlegung an und werte den freien geschlossenen Rollout~\eqref{eq:III_7_c18_arx} auf dem Testdatensatz aus.
-  \item \textbf{Was wird beim C18-Beispiel angepasst?} Der rekurrente Pr\"adiktor speist die eben vorhergesagte Ausgabe in den n\"achsten Zeitschritt ein. Ein kleiner Fehler kann dadurch auf sp\"atere Vorhersagen wirken. Der C18-Treiber verfolgt die Ableitungen der vollst\"andigen Vorhersagefolge nach den Parametern vorw\"arts und verwendet einen ged\"ampften Gauss--Newton-Schritt. R\"uckw\"artsdifferentiation durch die Zeit (BPTT) berechnet dieselbe Kettenregel in umgekehrter Richtung und ist eine andere Implementierungsoption.
-  \item \textbf{Ehrliche Rollout-Bewertung:} Protokolliere Ein-Schritt-Metriken (\emph{Teacher Forcing}) und geschlossenen Freilauf (\emph{Free Run}) getrennt; dokumentiere Datenherkunft und Pr\"ufsummen.
+  \item \textbf{Strikte Aufteilung vor der Fensterbildung:} Teile die Zeitreihen zun\"achst chronologisch mit Sicherheitsabstand $E$ (\texttt{ChronologicalGroupSplit}) oder trenne nach Anregung (im Lehrlabor je eine Reihe f\"ur Training und Validierung), sodass jedes vollst\"andige \mbox{Lag-,} Eingangs- und Zielfenster ganz innerhalb seines Splits bleibt. Bei der chronologischen Variante sortiere $N\ge6$ Wertepaare stabil nach der Zeit. W\"ahle die Anteile $a,b>0$ mit $a+b<1$ (Vorgabe $0{,}6$ und $0{,}2$). Nimm $\max(1,\lfloor aN\rfloor)$ Paare f\"ur das Training, lasse $E$ aus, nimm $\max(1,\lfloor bN\rfloor)$ zur Validierung, lasse wieder $E$ aus und verwende den Rest zum Testen. Verlange zeitlich strikt getrennte, nichtleere Teile mit vollst\"andigen Fenstern und ohne gemeinsame Gruppen. Pr\"ufe die L\"ange jedes Teils nach beiden Aussparungen.
+    F\"ur eine ARX-Zeile mit Ziel $y_n$ sind mindestens $1+\max(n_a,n_b-1)$ Paare n\"otig, da der j\"ungste Eingang $u_n$ ist.
+    Beide dynamischen C18-Ans\"atze mit zwei Verz\"ogerungen brauchen daf\"ur drei Paare.
+    Die strengere Untergrenze von f\"unf Paaren f\"ur jede eigenst\"andige C18-Laborreihe gilt weiterhin.
+    Bei den Vorgabeanteilen bleiben f\"ur $N=6$ nur $6-3-1-2E$ Testpaare, also keines f\"ur $E\ge1$.
+    Bei $E=2$ und $N=28$ reicht die Aufteilung $16/5/3$ f\"ur mindestens ein solches Fenster je Teil, bei $N=30$ mit $18/6/2$ fehlt wieder das Testfenster.
+    Bestimme Normierungsgr\"o{\ss}en $(\mu, \sigma)$ \emph{ausschlie{\ss}lich} auf den Trainingsdaten.
+  \item \textbf{Klassische Referenz zuerst.} Passe \eqref{eq:III_7_c18_arx} ohne Konstante an die unskalierten Signale an. Verwende ab $n=2$ gemessene Vergangenheitswerte. Erg\"anze die Matrix um $10^{-5}I_4$, die rechte Seite um Nullen und l\"ose per spaltenskalierter Householder-QR-Zerlegung. Teile jede Spalte der erweiterten Matrix durch ihre euklidische Norm und nach dem R\"uckw\"artseinsetzen jede L\"osungskomponente durch die zugeh\"orige Spaltennorm. Starte jeden Freilauf mit den ersten beiden Ausg\"angen der jeweiligen Reihe, verwende danach nur vorhergesagte Ausg\"ange.
+  \item \textbf{Rekurrentes C18-Modell.} Bestimme Mittelwerte und Populationsstreuungen nur an der Trainingsreihe der L\"ange $N$. Zentriere und skaliere damit Ein- und Ausgang getrennt (bei Konstanz Divisor eins). Der ARX-Ansatz nutzt $u_n,u_{n-1}$, das rekurrente Netz erst die verz\"ogerten Werte $u_{n-1},u_{n-2}$. F\"ur die vier Argumente $z_n$ aus \eqref{eq:III_7_dynamic_ann} sei $f_\theta(z)=c+\sum_{j=1}^{10}v_j\tanh(w_j\transpose z+b_j)$. So erzeugt das Labor die Startgewichte f\"ur den freien Lauf.
+    Erzeuge je Seed einen frischen Python-Generator \texttt{random.Random(seed)}.
+    Ziehe f\"ur $j=1,\ldots,10$ der Reihe nach die vier Komponenten von $w_j$ mit \texttt{uniform(-0.5, 0.5)} und danach $v_j$ mit \texttt{uniform(-0.2, 0.2)}. Setze $b_j=c=0$. Speichere je Einheit die vier Gewichte, $b_j$ und $v_j$, ganz am Ende $c$.
+    Mit $J_0=J_1=0$ berechne im freien Trainingslauf die Zeilen der Ausgangsableitung vorw\"arts,
+    \[
+      J_n=\partial_\theta f_\theta(z_n)
+            +\partial_1 f_\theta(z_n)J_{n-1}
+            +\partial_2 f_\theta(z_n)J_{n-2}.
+    \]
+    Staple ab $n=2$ die Zeilen $J_n$ und Fehler $r_n=y_n-\hat y_n$. Bilde die Diagonalmatrix $D$ mit $D_{jj}=\max(\|J_{:,j}\|_2,\sqrt{N-2})$, $L=JD^{-1}$. Starte mit $\lambda=10^{-3}$ und l\"ose je Versuch
+    \[
+      (L\transpose L+\lambda I)p=L\transpose r,\qquad
+      \theta'=\theta+D^{-1}p .
+    \]
+    Im Labor l\"ost Gau{\ss}-Jordan-Elimination mit partieller Zeilenpivotisierung dieses System.
+    W\"ahle in der aktuellen Spalte unter den verbliebenen Zeilen den ersten betragsgr\"o{\ss}ten Eintrag als Pivot.
+    F\"ur $A=L\transpose L+\lambda I$ verwerfe den Versuch bei einem Pivotbetrag
+    $\le 256\cdot 2^{-52}\max(1,\max_{ij}|A_{ij}|)$, ebenso bei nicht endlichem System oder nicht endlicher L\"osung.
+    Brich bei nicht endlicher Anfangsnorm eines Seeds die gesamte Suche mit Fehler ab. Bei nicht endlicher Spaltenskalierung endet nur die Anpassung dieses Seeds mit dem letzten g\"ultigen Parameterstand. Akzeptiere nur bei kleinerer Fehlernorm $a=\|r\|_2$ und endlichen neuen Ableitungen. Setze dann $\lambda\gets\max(10^{-12},\lambda/3)$, sonst verzehnfache $\lambda$ und wiederhole. Beende bei null Fehler, zw\"olf Fehlschl\"agen in einer Epoche, erreichtem Budget oder $a_{\rm alt}-a\le10^{-10}\max(a,10^{-12})$ nach Annahme. W\"ahle den kleinsten Trainings-RMSE im Freilauf (bei Gleichheit den ersten Seed).
+  \item \textbf{Auf der Originalskala auswerten.} Trenne Ein-Schritt-Prognose mit bekannten vergangenen Ausg\"angen und Freilauf. Berichte je Reihe ab $n=2$ Pearson-Korrelation (bei Konstanz hier null) und lineare Ausgleichssteigung von $y_n-\hat y_n$ gegen die Zeit $t_n=n/f_s$ in Sekunden bei Abtastrate $f_s>0$ in Hertz. Passe mit freiem Achsenabschnitt an und berichte die Steigung in Krafteinheiten pro Sekunde. Eine Verschiebung des Zeitursprungs \"andert sie nicht. Trenne Training und unabh\"angige Validierung. Protokolliere Herkunft und SHA-256 \"uber Abtastrate, Verdickung und Kraft (kompaktes UTF-8-JSON mit sortierten Schl\"usseln). Bilde dazu je Reihe ein Objekt mit den Schl\"usseln \texttt{force} f\"ur die Liste $y$, \texttt{sampling\_hz} f\"ur die Rate und \texttt{thickening} f\"ur die Liste $u$. Wandle alle Zahlen in endliche Python-\texttt{float} um. Verwende ohne Vorrundung \texttt{json.dumps} mit \texttt{sort\_keys=True}, \texttt{separators=(',',':')} und \texttt{allow\_nan=False}. Die Dateipr\"ufsumme der Quelle bleibt getrennt. Erg\"anze f\"ur $m$ Anfragen Daten-, Trainings- und $m$-fache Inferenzkosten gegen $m$ Referenzkosten bei gleichem Fehlerbudget.
 \end{enumerate}
 \end{algorithmus}
 
 \Needspace{8\baselineskip}
-Das folgende Python-Listing nutzt unmittelbar die verifizierten Module aus \texttt{argesim\_\allowbreak benchmarks} und belegt, wie ARX, paralleles ANN und dynamisches ANN mit getrennter Ein-Schritt- und Freilaufbewertung ausgef\"uhrt werden. Die Ausf\"uhrung ben\"otigt \texttt{numpy} und \texttt{torch} (via \texttt{pip install -e \textquotedbl{}.[operators]\textquotedbl{}} bzw.\ Umgebung \texttt{ops-\allowbreak venv312}); w\"ahrend \texttt{run\_c18\_tasks} Muskel~1 und Muskel~2 trennt, illustriert der zweite Teil \texttt{ChronologicalGroupSplit} f\"ur einzelne Zeitreihen.\nopagebreak
+Das Listing verwendet zwei synthetische Reihen: eine zum Anpassen der Modelle und eine zur Validierung. Die anschlie{\ss}ende Aufteilung mit \texttt{ChronologicalGroupSplit} zeigt als getrenntes Beispiel, wie eine einzelne Reihe aufgeteilt werden kann. Sie liefert hier keinen zus\"atzlichen unabh\"angigen Testlauf. Die Split-Diagnose ben\"otigt NumPy.\nopagebreak
 
-\begin{lstlisting}[language=Python,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,caption={Leckagefreie C18-Identifikation (Muskel~1 vs.\ Muskel~2) und eigenst\"andige Split-Diagnose (\texttt{argesim\_benchmarks}).}]
+\begin{lstlisting}[language=Python,lineskip=-0.6pt,aboveskip=4pt,belowskip=4pt,caption={Synthetische C18-Identifikation (getrennte Anregungen) und eigenst\"andige Split-Diagnose (\texttt{argesim\_benchmarks}).}]
 from argesim_benchmarks.models.c18_nonlinear_identification import (
-    c18_digitized_data,
+    c18_synthetic_data,
     run_c18_tasks,
 )
 from argesim_benchmarks.solvers.sciml.diagnostics import ChronologicalGroupSplit
 
-train_ds, val_ds = c18_digitized_data(sampling_hz=100)
+train_ds, val_ds = c18_synthetic_data(sampling_hz=100)
 res = run_c18_tasks(train_ds, val_ds, dynamic_fit="output-feedback", epochs=50)
 
 print("Provenienz:", res.training_data.provenance)
@@ -320,7 +367,7 @@ print(f"Par.-ANN Val-K.: {res.parallel_ann.validation_correlation:.5f}")
 print(f"Dyn.-ANN Free  : {res.dynamic_ann.validation_correlation:.5f}")
 print(f"Dyn.-ANN 1-Step: {res.dynamic_ann_one_step.validation_correlation:.5f}")
 
-# Eigenstaendige Split-Diagnose (run_c18_tasks trennt Muskel 1 vs. Muskel 2)
+# Eigenstaendige Split-Diagnose (getrennte synthetische Reihen)
 splitter = ChronologicalGroupSplit(train_frac=0.6, val_frac=0.2, embargo=8)
 tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 \end{lstlisting}
@@ -330,45 +377,42 @@ tr_idx, va_idx, te_idx = splitter.split(len(train_ds.force))
 \label{sec:III_7_labor}
 % =============================================================================
 
-\begin{laborbox}[Rechenlabor C18: 100-Hz-Rekonstruktion und FNO-Studie]
-Zur Pr\"ufung von \texttt{c18\_\allowbreak nonlinear\_\allowbreak identification.py}, \texttt{labs/\allowbreak fno\_\allowbreak benchmarks/} und der SciML-Vergleichsstudie (\texttt{docs/\allowbreak quality/\allowbreak grand\_\allowbreak revision/\allowbreak traceability/\allowbreak data/\allowbreak m4\_\allowbreak sciml\_\allowbreak operator\_\allowbreak study.json}) liegen zwei komplement\"are Messreihen vor:
-
-\begin{center}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
-  \toprule
-  \textbf{Methode (C18 Muskel 1 $\to$ 2)} & \textbf{RMSE Tr.} & \textbf{RMSE Val.} & \textbf{Korr.\ Val.} & \textbf{Quelle / Studie} \\
-  \midrule
-  Publizierte ARX-Koeffizienten (100\,Hz) & $0{,}11739$ & $0{,}11340$ & $0{,}94221$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  ARX neu identifiziert (QR, 100\,Hz) & $0{,}12558$ & $0{,}11732$ & $0{,}93299$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  ARX + statisches Residual-ANN ($H=7$, 100\,Hz) & $0{,}09034$ & $0{,}10514$ & $0{,}94371$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  Rekurrentes ANN ($H=10$, 100\,Hz) & $0{,}03492$ & $0{,}11937$ & $0{,}92642$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  Kausales FNO (64-Punkt-Fenster, 12 Moden) & $0{,}02465$ & $0{,}04491$ & $0{,}99178$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  ARX + kausales Residual-FNO & $0{,}02128$ & $0{,}04833$ & $0{,}99043$ & Anhang~D (\tabref{tab:appD_c18}) \\
-  \midrule
-  ARX (5-Hz-Subsampling, Diagnose) & --- & --- & $0{,}94916$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
-  Paralleles ANN (5-Hz-Subsampling) & --- & --- & $0{,}95068$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
-  Dyn.\ ANN 1-Schritt / Freilauf (5\,Hz) & --- & --- & $0{,}50680$ / $0{,}57014$ & \texttt{c18\_\allowbreak identification\_\allowbreak gap} \\
-  \bottomrule
-\end{tabularx}
-\end{center}
-
-\textbf{Teil 1: Auswertung der C18-Befunde:}
+\begin{laborbox}[C18: synthetisches Lehrlabor und historische Befunde]
+\textbf{Teil 1: Was pr\"uft das Lehrlabor?}
 \begin{enumerate}
-  \item Auf dem 100-Hz-Gitter \"ubertreffen die kausalen Fourier-Fenster-Operatoren (\mbox{RMSE}~$0{,}04491$ in \tabref{tab:appD_c18} bzw.\ $0{,}04266$ f\"ur die Variante \texttt{C18 mit ARX} in der Operatormatrix \tabref{tab:appD_70er_matrix}) sowohl das neu identifizierte ARX ($0{,}11732$) als auch das rekurrente ANN ($0{,}11937$) deutlich, weil die explizite 64-Schritt-Vergangenheit ($0{,}64\,\unit{s}$) die Muskelhysterese direkt ohne Fehlerakkumulation abliest.
-  \item Das rekurrente ANN f\"allt von einem niedrigen Trainings-RMSE ($0{,}03492$) auf $0{,}11937$ in der Validierung ab --- ein klares Zeichen f\"ur \"Uberanpassung auf einer einzigen Trainingskurve.
-  \needspace{4\baselineskip}
-  \item \textbf{Ehrliche Datenl\"ucke (C18 100\,Hz vs.\ 5-Hz-Subsampling):} Die urspr\"unglichen bin\"aren C18-Messdateien von Ale\v{s} Beli\v{c}~\cite{belic2002c18} bleiben als externes \mbox{Archivierungsproblem} unzug\"anglich; s\"amtliche Rechnungen im oberen Tabellenblock st\"utzen sich auf die aus den PDF-Vektorgrafiken digitalisierten 100-Hz-Spuren (\texttt{c18\_digitized\_data(\allowbreak sampling\_hz=100)}, SHA-256 \texttt{af31e3a2...}), w\"ahrend \texttt{negative\_results.\allowbreak c18\_identification\_gap} in der SciML-Vergleichsstudie dieselben digitalisierten 100-Hz-PDF-Spuren zus\"atzlich auf \texttt{sampling\_hz=5} unterabtastet (deshalb dort $r = 0{,}507 / 0{,}570$). Die Funktion \texttt{load\_c18\_csv} verifiziert echte Messdateien, lehnt aber jede Vermischung mit digitalisierten Kurven ab.
+  \item \textbf{Daten erzeugen.} Der Generator \texttt{C18-SYNTHETIC-v1}
+  erzeugt mit den Startwerten 173 und 941 zwei unterschiedliche
+  Anregungen. Beide Reihen umfassen je $2\,000$ Werte bei $100\,\unit{Hz}$.
+  Der Ausgang startet mit $y_0=y_1=0$. Ab $n=2$ gilt bis auf die
+  Abrundung der Festkommarechnung in Millionsteln
+  \[
+    y_n \approx 0{,}60\,y_{n-1}-0{,}15\,y_{n-2}
+          +0{,}20\,u_n+0{,}10\,u_{n-1}+0{,}25\,u_n^2.
+  \]
+  Der quadratische Term fehlt im linearen Modell~\eqref{eq:III_7_c18_arx}.
+  Die vier Wertepaare der Handrechnung sind ein eigenes Beispiel.
+  \item \textbf{Vergleich auf gleicher Grundlage.} Vergleichen Sie auf der
+  zweiten Reihe zuerst das lineare Modell und das statische Residualnetz.
+  Notieren Sie f\"ur das rekurrente Netz die Korrelation im Ein-Schritt-Modus
+  und im freien Lauf getrennt. Bei $5\,\unit{Hz}$ bleibt ab Index null
+  nur jeder zwanzigste Wert, also $100$ Werte je Reihe. Ein R\"uckgriff um
+  einen Schritt umfasst dann $0{,}2\,\unit{s}$ statt $0{,}01\,\unit{s}$.
+  Das ist eine andere Identifikationsaufgabe.
+  \item \textbf{Grenze der Aussage.} In der historischen Studie wurden
+  Kurven aus den Abbildungen von Ale\v{s} Beli\v{c}~\cite{belic2002c18}
+  rekonstruiert. Die damaligen Kennzahlen (\tabref{tab:appD_c18} und
+  \tabref{tab:appD_70er_matrix}) sind keine Sollwerte f\"ur die
+  synthetischen Reihen. Weder die Originalmessungen noch die
+  rekonstruierten Kurven sind Bestandteil dieses Lehrlabors.
 \end{enumerate}
 
 \medskip\noindent
-\textbf{Teil 2: Physik-Terme und Physik-Layer an der Saite (\texttt{labs/fno\_benchmarks/}):}
-Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektur untersucht die Saitenstudie ($u_{tt} = s\,u_{xx}$, $L = 1\,\unit{m}$, Sollwert $c = 1{,}25\,\unit{m/s}$, $h = 0{,}025\,\unit{s}$, 129 Gitterpunkte) drei aufeinander aufbauende Evidenzschritte \cite{li2024pino,yin2021aphinity}:
+\textbf{Teil 2: Physik-Terme und Physik-Layer an der Saite.} Die Programme \path{fno_physik.py} und \path{fno_physiklayer.py} liegen in \path{labs/core_bachelor/experiments/beispiele/}.
+Zur pr\"azisen Trennung zwischen physikalischem Vorwissen und gelernter Korrektur untersucht die Saitenstudie ($u_{tt} = s\,u_{xx}$, $L = 1\,\unit{m}$, Sollwert $c = 1{,}25\,\unit{m/s}$, $h = 0{,}025\,\unit{s}$, $129$ Gitterpunkte im Layervergleich) drei aufeinander aufbauende Evidenzschritte \cite{li2024pino,yin2021aphinity}:
 \begin{itemize}
-  \item \emph{Wellengesetz-Auswahl ($\gamma_p(\kappa_k L)^p a$, $p \in \{0, 2, 4\}$) und Parameteridentifikation:} Auf ungeraden Moden angepasst und auf geraden Moden gegen gleichverteiltes Rauschen ($\pm 0{,}20\,\unit{m/s^2}$, RMS $\approx 0{,}1155\,\unit{m/s^2}$) gepr\"uft, erzielt $p = 2$ im Median $0{,}11403\,\unit{m/s^2}$ gegen\"uber $1{,}62874$ ($p=0$) und $1{,}72070\,\unit{m/s^2}$ ($p=4$). Die gemeinsame Ausgleichssteigung liefert $c_{\mathrm{fit}} \in [1{,}24443;\, 1{,}25067]\,\unit{m/s}$ und senkt am Dreiecksknick bei $t = 0{,}83\,\unit{s}$ den Fehler gegen\"uber 16 freien Modensteigungen von $1{,}2507\,\%$ auf $0{,}4763\,\%$ ($0{,}19\,\unit{s}$: $0{,}8448\,\% \to 0{,}7053\,\%$).
+  \item \emph{Wellengesetz-Auswahl ($\gamma_p(\kappa_k L)^p a$, $p \in \{0, 2, 4\}$) und Parameteridentifikation:} Auf ungeraden Moden angepasst und auf geraden Moden gegen gleichverteiltes Rauschen ($\pm 0{,}20\,\unit{m/s^2}$, RMS $\approx 0{,}1155\,\unit{m/s^2}$) gepr\"uft, erzielt $p = 2$ im Median $0{,}11403\,\unit{m/s^2}$ gegen\"uber $1{,}62874$ ($p=0$) und $1{,}72070\,\unit{m/s^2}$ ($p=4$). Die gemeinsame Ausgleichssteigung liefert f\"ur $c_{\mathrm{fit}}$ \"uber f\"unf Startwerte ein gerundetes Minimum von $1{,}24443$ und Maximum von $1{,}25067\,\unit{m/s}$. Am Dreiecksknick auf dem Gitter mit $257$ Knoten senkt sie bei $t = 0{,}83\,\unit{s}$ den Fehler gegen\"uber 16 freien Modensteigungen von $1{,}2507\,\%$ auf $0{,}4763\,\%$ ($0{,}19\,\unit{s}$: $0{,}8448\,\% \to 0{,}7053\,\%$).
   \item \emph{PINN-Kr\"ummungsterm vs.\ eingebetteter Physik-Layer:} Ein reines FNO (6 Fourier-Moden + lokales Gewicht) verfehlt sechs glatte Testfelder um $3{,}3120\,\%$ (Dreieckszupf $1{,}1528\,\%$); ein Kr\"ummungsresiduum $b + \frac{1}{2}h^2 s_{\mathrm{fit}}\,b_{xx}$ auf acht ungemessenen Startprofilen dr\"uckt dies auf $0{,}2589\,\%$ ($0{,}9847\,\%$). Ein analytischer Physik-Layer $P_{c_{\mathrm{fit}}, h, N} a$ (alle aufgel\"osten Moden mit $\cos(\kappa_k c_{\mathrm{fit}} h)$) erreicht bereits $0{,}00397\,\%$ bzw.\ $0{,}00153\,\%$ auf dem 129-Punkte-Gitter (auf dem verschobenen 113-Punkte-Gitter mit $3{,}5$-Zellen-Weg $0{,}05947\,\%$, auf 241 Knoten $0{,}01220\,\%$); das nachfolgende Training einer FNO-Restschicht \cite{yin2021aphinity} verschlechtert dies auf verrauschten Zielen wieder leicht auf $0{,}2589\,\%$ bzw.\ $0{,}1100\,\%$ ($0{,}1205\,\%$ bei 113 Knoten).
-  \item \emph{Fehlende D\"ampfung ($\ddot{q} + 2\beta\dot{q} + \omega^2 q = 0$, $\beta = 0{,}60\,\unit{s}^{-1}$):} Nach $0{,}8\,\unit{s}$ verfehlt der verlustfreie Layer sechs glatte ged\"ampfte Profile im Median um $62{,}1529\,\%$, w\"ahrend die aus 20 Geschwindigkeits-Gegenpaaren ($a_- - a_+ = 4\beta v$) gesch\"atzte D\"ampfung ($\beta_{\mathrm{fit}} \in [0{,}59563;\, 0{,}60192]\,\unit{s}^{-1}$) den Fehler auf $0{,}1778\,\%$ dr\"uckt.
+  \item \emph{Fehlende D\"ampfung ($\ddot{q} + 2\beta\dot{q} + \omega^2 q = 0$, $\beta = 0{,}60\,\unit{s}^{-1}$):} Nach $0{,}8\,\unit{s}$ verfehlt der verlustfreie Layer sechs glatte ged\"ampfte Profile im Median um $62{,}1529\,\%$, w\"ahrend die aus 20 Geschwindigkeits-Gegenpaaren ($a_- - a_+ = 4\beta v$) gesch\"atzte D\"ampfung (gerundetes Minimum und Maximum von $\beta_{\mathrm{fit}}$ bei $0{,}59563$ und $0{,}60191\,\unit{s}^{-1}$) den Fehler auf $0{,}1778\,\%$ dr\"uckt.
 \end{itemize}
 \end{laborbox}
 
@@ -399,7 +443,7 @@ Jede datengetriebene Systemidentifikation beginnt mit einer leckagefreien Trennu
 \end{enumerate}
 
 \subsection*{Zusammenfassung}
-In diesem Kapitel haben wir klassische ARX-Identifikation mit Householder-QR, statische Residual-MLPs, rekurrente Netze sowie PINN- und Operator-Konzepte gegen\"ubergestellt. Die Fehlerfortpflanzungsungleichung~\eqref{eq:III_7_rollout_bound} erkl\"art den Absturz von Teacher-Forced-Modellen im freien Lauf, w\"ahrend der Benchmark~C18 zeigt, dass kausale Zeitfenster-Operatoren die Muskelhysterese deutlich besser erfassen als punktweise MLPs, jedoch stets vor dem Hintergrund der fehlenden Original-100-Hz-Messdaten bewertet werden m\"ussen. Im folgenden \kapref{ch:III_8} erweitern wir diese Sicht von skalaren Zeitreihen auf vollst\"andige r\"aumliche Feldoperatoren.
+In diesem Kapitel haben wir klassische ARX-Identifikation mit Householder-QR, statische Residual-MLPs, rekurrente Netze sowie PINN- und Operator-Konzepte gegen\"ubergestellt. Die Schranke~\eqref{eq:III_7_rollout_bound} beschreibt, wie sich Fehler im freien Lauf fortpflanzen k\"onnen. Das synthetische Gegenbeispiel in \abbref{fig:III_07} zeigt, warum die Vorgeschichte helfen kann. Welches Modell die Kraft eines realen Muskels am besten vorhersagt, l\"asst sich damit nicht entscheiden. Im folgenden \kapref{ch:III_8} erweitern wir diese Sicht von skalaren Zeitreihen auf r\"aumliche Feldoperatoren.
 
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~III.7]
 \setlength{\parskip}{0.5pt plus 0.5pt minus 0.5pt}

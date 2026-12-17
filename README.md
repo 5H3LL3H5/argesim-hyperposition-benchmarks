@@ -62,13 +62,86 @@ python3 scripts/build_studienbuch.py --check
 python3 scripts/build_studienbuch.py --full-lab /tmp/ARGESIM_Rechenlabor_v11_1.zip
 ```
 
-Build and verify a candidate in a separate output directory. A candidate
-build is separate from comparing the checked-in release bytes with `--check`.
+For the first v12.0 edition, use the publication command under
+[Six Automated Quality Gates](#six-automated-quality-gates) once from the clean
+accepted commit. Set `stage` to an empty directory outside the checkout and
+append `--expected-edition v12.0 --publication-stage "$stage"` to that command.
+Use `--output-dir "$GATES_DIR"` for its detached report. Gate 5 checks the
+finished four PDFs, both ZIPs and the publication manifest before handoff.
+
+Keep the original `publication_report.json` detached from the checkout. For a
+one-build handoff, commit the finished manifest, four PDFs and two ZIPs under
+`docs/` in a single artifact-only child of the source used by Gate 5. From a
+clean checkout of that child, supply the original report with the other gate
+reports to W10 via `--gates-dir`. W10 checks the digest authenticated by the
+existing signoffs, the producer receipt and the committed and checked-out
+artifact bytes. Gates 1-4 and the signoffs still name the child. W10 runs its
+final checks there, including W08 page evidence and the M14 and Full ZIP
+bindings. A bound publication handoff establishes provenance for Gate 5 only.
+Release still requires full W10 acceptance and the release owner's authorization.
+
+### When Studienbuch builds the full candidate
+
+| Event at the selected source | Gate 5 | Required inputs |
+|---|---|---|
+| Ordinary PR, main push, or manual branch dispatch with both flags off | `NOT_REQUESTED` | Existing source, published-artifact, operator and reference checks keep their own results. |
+| Direct dispatch with `produce_candidate=true` on `codex/v12-integration` | First candidate production, currently blocked | Requires independent #132 acceptance and a trusted STARTING reservation. The full `accepted_source_sha` must match the event and checkout. `expected_edition` and the source edition must both be `v12.0`. |
+| Manual `release_check=true` or a `book-v*` release tag | Strict verification of existing release bytes | Requires source, published-book and detached acceptance checks. The tag selects the edition. |
+| Reusable workflow call | Strict verification by default | `release_check=false` selects ordinary checks on a branch. Book tags always select strict verification. The reusable interface has no production input. |
+
+A production request with both flags set, on a tag, or outside the authorized
+branch fails. Once authorized, candidate production uses a single Gate 5
+invocation after the operator source checks pass, on the first run attempt.
+It stages the four PDFs, Core and Operator ZIPs, bound manifest and publication
+report. Ordinary checks exercise the unpacked labs under `labs/`. Strict
+verification uses the existing Full ZIP for the packaged offline checks.
+
+Before a live production request, independently review the routing change and
+verify the deployed dispatch interface against the selected workflow and ref.
+The operator needs current authenticated Astra #132 full source acceptance
+for the exact Draft #152 head, base and edition, including the required source
+gates and finding disposition. A live authority must implement the existing
+atomic STARTING contract, admit only the initial reservation and reconcile it
+against the exact observed run. Reuse an existing matching run. An unknown
+acknowledgement, ambiguous match or failed run stays on hold. The workflow
+blocks production until that authority can verify the dispatch binding.
+
+Strict verification stays blocked until a trusted transport can stage the
+exact candidate's detached evidence under `$RUNNER_TEMP/argesim-release-evidence`.
+W10 needs `gates/` with the five executed gate reports, `state/` with the
+findings state, W08 matrix and W10 signoffs, `renders/` with genuine W08 page
+renders, `m14_offline_acceptance.json`, and `ARGESIM_Full_Rechenlabor.zip`.
+Provision trusted public keys independently at
+`$RUNNER_TEMP/argesim-release-trust-roots.json`. W10 checks the selected checkout
+and verifies the signed bindings before the workflow extracts that same Full
+archive into a temporary directory outside the checkout. The strict route
+requires both W10 and the packaged offline checks to pass.
+
+**Preview an affected figure.** Set `base` and `head` to the two commits being
+reviewed. List surviving changed figure assets at the selected head.
 
 ```sh
-python3 scripts/build_studienbuch.py --volume all --output-dir /tmp/argesim-book-candidate
-python3 scripts/build_studienbuch.py --verify-pdf --output-dir /tmp/argesim-book-candidate
+git diff --no-renames --name-only --diff-filter=AM "$base" "$head" -- \
+  ':(glob)book/figures/**/*.svg' ':(glob)book/figures/**/*.pdf'
 ```
+
+View a listed SVG directly. For a listed one-page PDF set `figure` to its
+exact path and preview those committed bytes outside the checkout.
+
+```sh
+preview=$(mktemp -d)
+git show "$head:$figure" > "$preview/figure.pdf" &&
+  python3 scripts/render_pdf_pages.py "$preview/figure.pdf" --pages 1 --out-dir "$preview"
+```
+
+For generator or data changes, use the W09 impact report, the figure registry
+and the actual diff to identify the affected ID. For example, from the reviewed
+checkout, regenerate a changed Band III v11 figure with
+`python3 book/figures/band3/generate_band3_v11_figures.py --only "$id" --out-dir "$preview"`.
+Shared inputs and generators without a per-figure selector require inspection.
+For layout in context use the affected volume of the existing
+[manual cloud PDF preview and its approval procedure](.github/workflows/README_cloud_pdf.md).
+Prose or CI edits alone require no figure regeneration.
 
 For v11.1, Git-backed Core and Full package inputs come from
 `HEAD`. Both modes record that source commit in `M14_BUILD.json`.

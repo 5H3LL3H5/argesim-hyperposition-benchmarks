@@ -1,5 +1,9 @@
-"""C18: predict force from thickening with a causal Fourier operator and ARX."""
+"""Causal Fourier operator and ARX on dimensionless C18-SYNTHETIC-v1 by default.
 
+The legacy column names identify input u and output y. External recordings
+must be supplied as an independent pair and remain unverified."""
+
+from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import io
@@ -12,7 +16,11 @@ from scipy.optimize import minimize
 
 
 HERE = Path(__file__).resolve().parent
-CURVES_SHA = "36ca0ab924cb98d34cd285a2147b358cc941452c6c5c7fafbeb7ae6dd1c75a42"
+CURVES_SHA = "c6c65761b0261141d7dc439b14bd68df928229430b607c52dacc412494a65d17"
+SAMPLING_HZ = 100
+SAMPLES_PER_SEQUENCE = 2000
+FIRST_SCORED_INDEX = 2
+# Historical comparator only. The synthetic recurrence has different coefficients.
 PUBLISHED_ARX = np.array([1.586, -0.5985, 0.5289, -0.5206])
 WINDOW = 64
 MODES = 12
@@ -29,35 +37,72 @@ def csv_data(path, expected_columns):
     if (data.ndim != 1 or len(data) < WINDOW or set(data.dtype.names or ()) != expected_columns or
             not all(np.isfinite(data[key]).all() for key in expected_columns)):
         raise ValueError(f"{path}: expected finite numeric CSV columns {sorted(expected_columns)}")
-    if not np.allclose(np.diff(data["time_s"]), 0.01, rtol=0, atol=1e-9):
+    if not np.allclose(np.diff(data["time_s"]), 1 / SAMPLING_HZ, rtol=0, atol=1e-9):
         raise ValueError(f"{path}: expected increasing time_s at 100 Hz")
     return data, checksum
 
 
 def load_sequences(train_path, test_path):
+    if (train_path is None) != (test_path is None):
+        raise ValueError("C18 requires both external recordings")
     if train_path is None:
         candidates = (
-            HERE / "daten/c18_figure_traces.csv",
-            HERE.parent / "results/daten/c18_figure_traces.csv",
+            HERE / "daten/c18_synthetic_traces.csv",
+            HERE.parent / "results/daten/c18_synthetic_traces.csv",
         )
         path = next((p for p in candidates if p.is_file()), candidates[-1])
         columns = {f"{part}_{key}" for part in ("training", "validation")
                    for key in ("thickening", "force")}
         data, sha = csv_data(path, columns | {"time_s"})
-        if sha != CURVES_SHA or len(data) != 2000:
-            raise ValueError("C18 reconstructed curves differ from the pinned input")
+        if sha != CURVES_SHA or len(data) != SAMPLES_PER_SEQUENCE:
+            raise ValueError("C18 synthetic data differ from the pinned generator output")
         train = tuple(data[key] for key in ("time_s", "training_thickening", "training_force"))
         test = tuple(data[key] for key in ("time_s", "validation_thickening", "validation_force"))
-        return train, test, {"kind": "published_figure_reconstruction", "csv_sha256": sha}
+        return train, test, {"kind": "synthetic", "generator": "C18-SYNTHETIC-v1", "csv_sha256": sha}
 
     cols = {"time_s", "thickening", "force"}
     train, train_sha = csv_data(train_path, cols)
     test, test_sha = csv_data(test_path, cols)
-    if train_sha == test_sha:
+    if train_sha == test_sha or all(
+        np.array_equal(train[key], test[key]) for key in ("thickening", "force")
+    ):
         raise ValueError("C18 requires independent training and validation recordings")
     keys = ("time_s", "thickening", "force")
     return tuple(train[key] for key in keys), tuple(test[key] for key in keys), {
-        "kind": "supplied_recordings", "training_sha256": train_sha, "validation_sha256": test_sha}
+        "kind": "external_unverified", "training_sha256": train_sha, "validation_sha256": test_sha}
+
+
+def load_operator_comparison(previous_report):
+    """Pair synthetic traces with controls declaring the same data and scoring contract.
+
+    This checks report compatibility, not the authenticity of prior fit metrics.
+    """
+    train, validation, provenance = load_sequences(None, None)
+    source = previous_report.get("c18") if isinstance(previous_report, Mapping) else None
+    contract = {
+        "provenance": provenance,
+        "sampling_hz": SAMPLING_HZ,
+        "samples": [len(train[0]), len(validation[0])],
+        "first_scored_index": FIRST_SCORED_INDEX,
+    }
+    if not isinstance(source, Mapping):
+        raise ValueError("C18 comparison requires a prior synthetic C18 controls report")
+    for field, expected in contract.items():
+        if source.get(field) != expected:
+            raise ValueError(f"C18 comparison controls {field} does not match the synthetic contract")
+
+    methods = source.get("methods")
+    required_methods = {"published_arx", "refit_arx", "fno", "arx_fno"}
+    if not isinstance(methods, Mapping) or methods.keys() != required_methods:
+        raise ValueError("C18 comparison requires all four baseline controls")
+    controls = {}
+    for name, result in methods.items():
+        metrics = result.get("validation") if isinstance(result, Mapping) else None
+        rmse = metrics.get("rmse") if isinstance(metrics, Mapping) else None
+        if type(rmse) not in (int, float) or not np.isfinite(rmse) or rmse < 0:
+            raise ValueError(f"C18 comparison control {name} has no valid validation RMSE")
+        controls[name] = metrics
+    return train, validation, provenance, controls
 
 
 def fit_arx(thickening, force):
@@ -147,9 +192,9 @@ def fit_fno(u, y):
 
 
 def metrics(predicted, measured):
-    residual = predicted[2:] - measured[2:]
-    actual = measured[2:]
-    forecast = predicted[2:]
+    actual = measured[FIRST_SCORED_INDEX:]
+    forecast = predicted[FIRST_SCORED_INDEX:]
+    residual = forecast - actual
     correlation = None
     if np.ptp(actual) > 0 and np.ptp(forecast) > 0:
         correlation = float(np.corrcoef(forecast, actual)[0, 1])
@@ -220,21 +265,22 @@ def run(output, median_ms, train_path=None, test_path=None):
             "training": metrics(training, train_y), "validation": metrics(forecast, test_y),
             "validation_sequence_ms": median_ms(lambda: method(test_u, test_start)),
         }
-    if provenance["kind"] == "published_figure_reconstruction":
-        assert np.allclose(arx, [1.760091, -0.769501, 0.308333, -0.301893], atol=5e-6)
-        original_convention = float(np.corrcoef(predictions["validation_published_arx"], test_y)[0, 1])
-        assert abs(original_convention - 0.94231) < 1e-5
+    if provenance["kind"] == "synthetic":
+        # Known synthetic recurrence; independently evaluate the quantization error.
+        expected = 0.6 * test_y[1:-1] - 0.15 * test_y[:-2] + 0.2 * test_u[2:] + 0.1 * test_u[1:-1] + 0.25 * test_u[2:]**2
+        if np.max(np.abs(expected - test_y[2:])) > 1.02e-6:
+            raise ValueError("C18 synthetic recurrence mismatch")
 
     model_arrays = {"arx_coefficients": arx}
     for name, model in (("direct", direct), ("residual", residual)):
         model_arrays.update({f"{name}_{key}": val for key, val in vars(model).items()})
-    np.savez_compressed(output / "c18_modelle.npz", training_time=train_t, training_force=train_y,
+    np.savez_compressed(output / ("c18_synthetic_modelle.npz" if provenance["kind"] == "synthetic" else "c18_modelle.npz"), training_time=train_t, training_force=train_y,
                         training_thickening=train_u, validation_time=test_t, validation_force=test_y,
                         validation_thickening=test_u, **predictions, **model_arrays)
     test_arx = predictions["validation_refit_arx"]
     return {
-        "provenance": provenance, "sampling_hz": 100, "samples": [len(train_y), len(test_y)],
-        "first_scored_index": 2, "window_samples": WINDOW, "positive_modes": MODES,
+        "provenance": provenance, "sampling_hz": SAMPLING_HZ, "samples": [len(train_y), len(test_y)],
+        "first_scored_index": FIRST_SCORED_INDEX, "window_samples": WINDOW, "positive_modes": MODES,
         "hidden_units": HIDDEN, "penalty": RIDGE, "max_training_iterations": MAX_ITERATIONS,
         "inputs_seconds": input_seconds, "arx_fit_seconds": arx_seconds,
         "fno_fit_seconds": direct_seconds, "residual_fit_seconds": residual_seconds,

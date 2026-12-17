@@ -22,6 +22,18 @@ Full 65,025-node vorticity and 594,441-population D2Q9 comparison over 350,000 t
 10. `evaluate.py` -- Standalone verification harness (`python3 evaluate.py`)
 11. `exercises.md` -- Tiered Bachelor / Transfer / Research tasks
 
+## Optionale Vertiefung: 2D- und 3D-Kavitaet
+
+Siehe [CP2-inspirierten 3D-Pilot](experiments/vertiefung_3d/README.md) zu
+Band III.5. Er vergleicht D2Q9, periodisches D3Q19 und D3Q19 mit festen
+Stirnwaenden bei Re=24 auf einem groben Gitter. Er ersetzt weder
+die offizielle 2D-CP2-Aufgabe noch das Vollgitter-Experiment und wird
+nicht automatisch von evaluate.py gestartet. Der isolierte Pilot
+benoetigt NumPy; Konfiguration, gespeicherte Felder und Nachpruefung
+stehen im Unterordner. Kein automatischer Download.
+Der [Vergleichsfilm (MP4)](experiments/vertiefung_3d/film/CP2-LBM-2D-3D-Vergleich.mp4)
+liegt im Full-Rechenlabor und ist offline abspielbar.
+
 ## Quick Verification
 
 ```bash

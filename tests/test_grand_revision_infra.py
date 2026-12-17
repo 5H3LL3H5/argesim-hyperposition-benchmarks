@@ -719,14 +719,16 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
             if name == "canonical_book_build" and cmd:
                 out_idx = cmd.index("--output-dir") + 1
                 out_dir = Path(cmd[out_idx])
-                for pdf_name in (
-                    "ARGESIM_Band_I_Grundlagen.pdf",
-                    "ARGESIM_Band_II_Solvertechnik.pdf",
-                    "ARGESIM_Band_III_Anwendungen.pdf",
-                    "ARGESIM_SOLVER_STUDY.pdf",
-                ):
-                    (out_dir / pdf_name).write_bytes(b"%PDF-1.4\n")
+                hashes = {}
+                for output in build_studienbuch.DISTRIBUTION_OUTPUTS:
+                    (out_dir / output).write_bytes(b"finished " + output.encode())
+                    hashes[output] = build_studienbuch.sha256(out_dir / output)
+                (out_dir / build_studienbuch.RECORD).write_text(json.dumps({
+                    "edition": "v12.0", "outputs_sha256": hashes}))
             return {
+                "stdout_tail": json.dumps({"source_commit": fixture.head, "outputs_sha256": hashes,
+                                           "manifest_sha256": build_studienbuch.sha256(out_dir / build_studienbuch.RECORD)})
+                if name == "canonical_book_build" else "",
                 "name": name,
                 "command": cmd,
                 "exit_code": run_quality_gates.EXIT_PASS,
@@ -734,8 +736,15 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
                 "duration_s": 0.0,
             }
 
-        with patch.object(run_quality_gates, "_run_step", side_effect=fake_run_step):
+        from tests.release_fixture import Fixture
+        fixture = Fixture()
+        self.addCleanup(fixture.close)
+        with patch.object(run_quality_gates, "ROOT", fixture.root), patch.object(
+            run_quality_gates, "_run_step", side_effect=fake_run_step
+        ):
             res = run_quality_gates.run_publication_gate(toolchain)
+        self.assertEqual(set(res["pdf_sha256"]), set(build_studienbuch.ALL_PDFS))
+        self.assertEqual(sum("scripts/build_studienbuch.py" in cmd for cmd in recorded_cmds), 1)
         self.assertEqual(res["exit_code"], run_quality_gates.EXIT_PASS)
         docker_render_cmds = [
             c
@@ -964,13 +973,57 @@ class TestQualityGatesAndPdfHelpers(unittest.TestCase):
     def test_pr101_1_c18_loads_default_traces_from_results_daten(self) -> None:
         import runpy
 
+        from argesim_benchmarks.models.c18_nonlinear_identification import (
+            C18_SYNTHETIC_CSV_SHA256,
+        )
+
         mod = runpy.run_path(
             str(ROOT / "labs" / "fno_benchmarks" / "experiments" / "c18.py")
         )
-        train, test, prov = mod["load_sequences"](None, None)
-        self.assertEqual(len(train[0]), 2000)
-        self.assertEqual(len(test[0]), 2000)
-        self.assertEqual(prov["kind"], "published_figure_reconstruction")
+        load_sequences = mod["load_sequences"]
+        train, test, prov = load_sequences(None, None)
+        self.assertEqual(prov, {
+            "kind": "synthetic",
+            "generator": "C18-SYNTHETIC-v1",
+            "csv_sha256": C18_SYNTHETIC_CSV_SHA256,
+        })
+        for times, thickening, force in (train, test):
+            self.assertEqual((len(times), len(thickening), len(force)), (2000, 2000, 2000))
+            self.assertEqual(times[0], 0.0)
+            self.assertAlmostEqual(times[1] - times[0], 0.01)
+            self.assertAlmostEqual(times[-1], 19.99)
+        self.assertFalse((train[1] == test[1]).all())
+        self.assertFalse((train[2] == test[2]).all())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            train_path = Path(tmp) / "train.csv"
+            test_path = Path(tmp) / "test.csv"
+            indices = range(mod["WINDOW"])
+            for path, offset in ((train_path, 1), (test_path, 3)):
+                rows = (f"{i / 100:.2f},{i + offset},{2 * i + offset}\n" for i in indices)
+                path.write_bytes(("time_s,thickening,force\n" + "".join(rows)).encode("ascii"))
+
+            train, test, prov = load_sequences(train_path, test_path)
+            for (times, thickening, force), offset in ((train, 1), (test, 3)):
+                self.assertEqual(tuple(times), tuple(i / 100 for i in indices))
+                self.assertEqual(tuple(thickening), tuple(i + offset for i in indices))
+                self.assertEqual(tuple(force), tuple(2 * i + offset for i in indices))
+            self.assertEqual(prov, {
+                "kind": "external_unverified",
+                "training_sha256": hashlib.sha256(train_path.read_bytes()).hexdigest(),
+                "validation_sha256": hashlib.sha256(test_path.read_bytes()).hexdigest(),
+            })
+            self.assertNotEqual(prov["training_sha256"], prov["validation_sha256"])
+
+            for pair in ((train_path, None), (None, test_path)):
+                with self.assertRaisesRegex(ValueError, "requires both external recordings"):
+                    load_sequences(*pair)
+            with self.assertRaisesRegex(ValueError, "requires independent training and validation"):
+                load_sequences(train_path, train_path)
+            # Different file bytes must not conceal a repeated recording.
+            test_path.write_bytes(train_path.read_bytes().replace(b"\n", b"\r\n"))
+            with self.assertRaisesRegex(ValueError, "requires independent training and validation"):
+                load_sequences(train_path, test_path)
 
     def test_no_straight_double_quote_inside_texttt(self) -> None:
         """Prevent ngerman babel active-quote ligatures inside \\texttt{...}."""

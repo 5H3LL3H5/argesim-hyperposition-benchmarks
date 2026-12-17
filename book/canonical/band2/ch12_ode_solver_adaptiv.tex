@@ -25,10 +25,11 @@ Bereits eine vermeintlich triviale Festschrittschleife (\texttt{\_fixed\_step} i
 \begin{enumerate}
   \item \textbf{Endzeitklemmung:} Die letzte Schrittweite wird auf
     $\hstep = \min(\hstep_{\mathrm{nom}},\, \tend - t)$ geklemmt und
-    der neue Zeitwert als $t \leftarrow \min(\tend,\, t + \hstep)$
-    gesetzt. Das verhindert ein \"Uberschreiten der Endzeit. Ein
-    kleiner positiver Rest durch gerundete Zeitaddition kann
-    trotzdem einen zus\"atzlichen letzten Schritt erfordern.
+    bei $\hstep=\tend-t$ die Zielzeit direkt auf $t_+=\tend$ gesetzt.
+    Sonst gilt $t_+=\min(\tend,\,t+\hstep)$. Verwende die Zielzeit
+    auch f\"ur die vierte RK4-Stufe. Der Unterschied ist messbar.
+    In Binary64 ergibt $-1+(0{,}1-(-1))$ einen Wert knapp oberhalb
+    von $0{,}1$, w\"ahrend $-1+(0{,}2-(-1))$ knapp unter $0{,}2$ bleibt.
   \item \textbf{IEEE-754-Unterlaufschutz:} Reicht die verbleibende Aufl\"osung der Maschinenzahlen nicht mehr aus, sodass in Gleitkommaarithmetik $t + \hstep = t$ eintritt (z.\,B.\ wenn $\hstep < \tfrac{1}{2}\mathrm{ulp}(t)$), bricht \texttt{\_fixed\_step} sofort mit \texttt{IntegrationError(\textquotedbl{}step no longer advances time\textquotedbl{})} ab statt in einer Endlosschleife einzufrieren.
   \item \textbf{Schrittbudget (\texttt{max\_steps}):} Ein expliziter Z\"ahler verhindert Endlosl\"aufe bei falscher Parametrisierung.
   \item \textbf{Endlichkeitspr\"ufung in \texttt{\_combine}:} Jede Linearkombination $\statevec{y} + \hstep\sum_i c_i \statevec{k}_i$ pr\"uft unmittelbar auf \texttt{NaN} oder $\pm\infty$, bevor der n\"achste Stufenaufruf erfolgt.
@@ -75,7 +76,11 @@ F\"ur \texttt{DP5(4)} ($p = 5$, $\hat{p} = 4$) lauten die sieben Stufen samt bei
   \label{eq:II_2_tableau_dp54}
 \end{equation}
 
-Wenn kein \texttt{initial\_step} vorgegeben wird, setzt \texttt{\_adaptive\_controls} in \texttt{explicit.py} (genutzt von \texttt{rk45}, \texttt{rk23} und \texttt{esdirk32}) als deterministische Startheuristik $\hstep_0 = (\tend - \tzero)/100$, geklemmt auf $[\hmin,\, \min(\hmax,\, \tend - \tzero)]$.
+\texttt{\_adaptive\_controls} in \texttt{explicit.py} (genutzt von \texttt{rk45}, \texttt{rk23} und \texttt{esdirk32}) verwendet den Startvorschlag $h_{\mathrm{raw}}=\texttt{initial\_step}$ oder ersatzweise $(\tend-\tzero)/100$. Bei $0<\hmin\le\hmax$ setzt die Routine
+\[
+  \hstep_0=\min\bigl(\max(h_{\mathrm{raw}},\hmin),\,\hmax,\,\tend-\tzero\bigr).
+\]
+Ist die ganze Spanne kleiner als $\hmin$, hat der Endrest Vorrang. Es gibt dann kein Klemm-Intervall mit unterer Grenze $\hmin$; der kurze Endversuch muss trotzdem die Fehlerpr\"ufung bestehen.
 
 \subsection{FSAL-Stufenwiederverwendung und Datenpfad bei Ablehnung}
 \label{subsec:II_2_fsal}
@@ -89,7 +94,14 @@ F\"ur ein $s$-stufiges FSAL-Verfahren sinkt die Zahl der Funktionsauswertungen \
   \item \texttt{BS3(2)} ($s = 4$): $1 + 3N$ statt $4N$ Auswertungen (asymptotisch $25\,\%$ Ersparnis);
   \item \texttt{DP5(4)} ($s = 7$): $1 + 6N$ statt $7N$ Auswertungen (asymptotisch $1/7 \approx 14{,}3\,\%$ Ersparnis).
 \end{itemize}
-Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwischengespeicherte Wert $\statevec{k}_1$ unver\"andert g\"ultig (sofern $\statevec{f}$ den zustandslosen Vertrag aus \kapref{ch:II_1} erf\"ullt). Erst ein Modus- oder Parameterwechsel am Ereignis entwertet den FSAL-Puffer und erzwingt eine Neuauswertung von $\statevec{k}_1$ im neuen Vektorfeld.
+Bei einer \textbf{Schrittablehnung} bleiben $(t_n, \statevec{y}_n)$ und der zwischengespeicherte Wert $\statevec{k}_1$ unver\"andert g\"ultig (sofern $\statevec{f}$ den zustandslosen Vertrag aus \kapref{ch:II_1} erf\"ullt). Nach einem Zustandsreset ist der FSAL-Puffer ebenfalls zu verwerfen,
+sofern die bereits berechnete Stufe nicht exakt zum neuen Zustand
+und zum dort geltenden Vektorfeld geh\"ort. Das gilt auch ohne
+Modus- oder Parameterwechsel. Beispielsweise liefert $y'=-2y$
+bei $y^-=1$ die gespeicherte Steigung $-2$; nach dem reinen Reset
+$y^+=3$ muss die neue Anfangssteigung $-6$ sein.
+Ein Wechsel des Vektorfeldes oder seiner Parameter verlangt dieselbe
+G\"ultigkeitspr\"ufung beziehungsweise Neuauswertung.
 \end{satzbox}
 
 \subsection{Toleranzskalierung, Fehlerma{\ss} und Reglertypen (I vs.\ PI)}
@@ -116,7 +128,7 @@ Mit dem lokalen Fehlermodell der Sch\"atzdifferenz $\norm{\statevec{y}_{n+1}^{[p
     \hstep_{\mathrm{neu}} = \hstep \cdot \mathrm{clip}\!\left(0{,}2,\; 5{,}0,\; 0{,}9\,E_n^{-0{,}7/q}\,E_{\mathrm{alt}}^{0{,}4/q}\right).
     \label{eq:II_2_pi_regler}
   \end{equation}
-  Bei einer Ablehnung bleiben Uhr $t_n$, Zustand $\statevec{y}_n$, FSAL-Wert $\statevec{k}_1$ und PI-Ged\"achtnis $E_{\mathrm{alt}}$ unber\"uhrt; nur $\hstep$ wird mittels $\mathrm{clip}(0{,}2,\, 0{,}9,\, 0{,}9\,E_n^{-1/q})$ verkleinert. Wie Ranocha und Giesselmann (2024) zeigen, bildet die Kombination aus Fehlersch\"atzer und Schrittweitenregler einen eigenen R\"uckkopplungskreis, bei dem reine I-Regler zu schwingenden Schrittfolgen neigen k\"onnen, w\"ahrend ein PI-Regler das Schrittweitenprofil gl\"attet.
+  Bei einer Ablehnung bleiben Uhr und Zustand unver\"andert. Im FSAL-Kern bleibt die Startsteigung am unver\"anderten Anfang g\"ultig; im PI-Lehrlabor bleibt stattdessen das Ged\"achtnis $E_{\mathrm{alt}}$ erhalten. Der PI-Pfad verkleinert den Vorschlag mit $\mathrm{clip}(0{,}2,\,0{,}9,\,0{,}9\,E_n^{-1/q})$. Die R\"uckkopplung aus Sch\"atzer und Regler beeinflusst die Schrittfolge: Ein PI-Regler kann das Profil gl\"atten, ohne deshalb Teil des FSAL-Verfahrens zu sein.
 \end{itemize}
 
 \subsection{Blinde Flecken eingebetteter Sch\"atzer}
@@ -165,7 +177,7 @@ Bei exakten Randdaten und viermal stetig differenzierbarer L\"osung erf\"ullt \g
   \[
     \statevec{p}_{\mathrm{DP}}(t_n + \theta\hstep) = \statevec{y}_n + \hstep\sum_{i=1}^{7} \statevec{k}_i\,\sum_{m=1}^{4} P_{i,m}\,\theta^m,
   \]
-  wobei die Matrix $\mat{P} \in \R^{7\times 4}$ alle sieben ohnehin berechneten FSAL-Stufen $\statevec{k}_1,\dots,\statevec{k}_7$ (mit Nullzeile zur zweiten Stufe $\statevec{k}_2$) so gewichtet, dass $\statevec{p}_{\mathrm{DP}}$ an beiden R\"andern $\theta \in \{0,1\}$ Werte ($\statevec{b}^{[5]}$) und Ableitungen ($\statevec{k}_1, \statevec{k}_7$) exakt trifft und lokal einen Rest $\bigO(\hstep^5)$ (global $\bigO(\hstep^4)$) einh\"alt. \texttt{DOP853} nutzt analog eine stetige Erweiterung siebter Ordnung. Eine bekannte Schaltflanke oder ein Zustandsreset (\kapref{ch:II_5}) beendet die dichte Ausgabe zwingend exakt am Ereigniszeitpunkt $t_e$.
+  wobei die Matrix $\mat{P} \in \R^{7\times 4}$ alle sieben ohnehin berechneten FSAL-Stufen $\statevec{k}_1,\dots,\statevec{k}_7$ (mit Nullzeile zur zweiten Stufe $\statevec{k}_2$) so gewichtet, dass $\statevec{p}_{\mathrm{DP}}$ an beiden R\"andern $\theta \in \{0,1\}$ Werte ($\statevec{b}^{[5]}$) und Ableitungen ($\statevec{k}_1, \statevec{k}_7$) exakt trifft und bei exaktem Schrittanfang einen Rest $\bigO(\hstep^5)$ hat. Auf einem festen glatten Zeitintervall sei $h_{\max}$ die gr\"o{\ss}te Schrittweite. Zum globalen Knotenfehler $\bigO(h_{\max}^5)$ der fortgeschriebenen L\"osung f\"unfter Ordnung kommt bei einer Zwischenabfrage nur der Interpolationsfehler dieses einen Schritts hinzu. Solange die Zwischenwerte nicht in die Integration zur\"uckflie{\ss}en, bleibt der punktweise Fehler daher $\bigO(h_{\max}^5)$. \texttt{DOP853} nutzt analog eine stetige Erweiterung siebter Ordnung. Eine bekannte Schaltflanke oder ein Zustandsreset (\kapref{ch:II_5}) beendet die dichte Ausgabe zwingend exakt am Ereigniszeitpunkt $t_e$.
 \end{enumerate}
 \end{fehlerquelle}
 
@@ -185,7 +197,7 @@ Will man (etwa f\"ur garantierte Ereigniseinschl\"usse nach \volref[Anhang~C]{II
 \label{sec:II_2_geometrie}
 % =============================================================================
 
-\bookfigure[0.86]{../../figures/band2/fig_II_02_fsal_dense_lifecycle_v11.pdf}{Lebenszyklus des FSAL-Puffers und der dichten Hermite-Ausgabe (\glref{eq:II_2_pi_regler}, \glref{eq:II_2_bs32_diff}, \glref{eq:II_2_hermite}). \textbf{A:}~FSAL-Lebenszyklus bei Schrittakzeptanz gegen\"uber Verwerfung. \textbf{B:}~Sch\"atzer-Blindstelle von \texttt{BS3(2)} bei $z = -1$. \textbf{C:}~Kubische Hermite-Ausgabe und Extrema im Schrittinneren.}{fig:II_02_lifecycle_v11}
+\bookfigure[0.86]{../../figures/band2/fig_II_02_fsal_dense_lifecycle_v11.pdf}{Lehrschema (\glref{eq:II_2_pi_regler}, \glref{eq:II_2_bs32_diff}, \glref{eq:II_2_hermite}). \textbf{A:}~FSAL-Puffer, PI-Ged\"achtnis und Hermite-Ausgabe als getrennte, kombinierbare Bausteine. Das Kernpaket nutzt FSAL mit I-Regler, das PI-Lehrlabor keinen FSAL-Puffer. \textbf{B:}~Sch\"atzer-Blindstelle von \texttt{BS3(2)} bei $z=-1$. \textbf{C:}~Kubische Hermite-Ausgabe und ihre inneren Extrema.}{fig:II_02_lifecycle_v11}
 
 \abbref{fig:II_02} verdeutlicht beide Kernmechanismen in Aktion (Skript \texttt{book/\allowbreak figures/\allowbreak band2/\allowbreak generate\_\allowbreak band2\_\allowbreak figures.py}): In Teilbild~A startet der Integrator am ged\"ampften Schwinger $\tddot{y} + 0{,}5\tdot{y} + 4y = 18\,\mathrm{e}^{-((t-3)/0{,}16)^2}$ auf $t \in [0, 6\unit{s}]$ mit $\statevec{y}_0 = (0{,}2;\, 0)\transpose$ und grobem Vorschlag $\hstep_0 = 0{,}45\unit{s}$ (\texttt{rk23} mit $\rtol = 10^{-4}, \atol = 10^{-7}$; \texttt{rk45} mit $\rtol = 10^{-5}, \atol = 10^{-8}$). Beim scharfen Puls um $t = 3\unit{s}$ f\"angt die Fehlerkontrolle die pl\"otzliche Kr\"ummung durch gezielte Ablehnungen ab (\texttt{rk23}: $126$ akzeptiert, $27$ verworfen, $460$ RHS-Aufrufe, $\hstep_{\min} = 0{,}01328\unit{s}$; \texttt{rk45}: $43$ akzeptiert, $11$ verworfen, $325$ RHS-Aufrufe, $\hstep_{\min} = 0{,}00519\unit{s}$). In Teilbild~B zeigt sich, warum dichte Ausgabe f\"ur gro{\ss}e adaptive Schritte unverzichtbar ist: Selbst bei $\hstep = 1{,}2\unit{s}$ bleibt der Hermite-Interpolationsfehler auf $\cos(t)$ unter $0{,}0044$, w\"ahrend eine lineare Verbindungskante um $0{,}145$ abirrt.
 
@@ -238,31 +250,36 @@ Gegen\"uber dem exakten Wert $\cos(0{,}6) = 0{,}825336$ betr\"agt der Fehler nur
 \label{sec:II_2_algorithmik}
 % =============================================================================
 
-\begin{algorithmus}[Adaptive eingebettete FSAL-Schrittschleife mit Dichter Ausgabe]
+\begin{algorithmus}[Adaptive FSAL-Schrittschleife der I-regulierten RK-Kerne]
 \label{alg:II_2_adaptive_fsal}
-\textbf{Eingabe:} Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[\hat{p}]}, \statevec{c})$ der Fehlerordnung $q = \min(p, \hat{p}) + 1$ mit FSAL ($c_s = 1$ und die letzte Zeile von $\mat{A}$ stimmt mit den Gewichten der akzeptierten L\"osung $\statevec{b}^{[p]}$ \"uberein), Toleranzen $(\atol, \rtol)$, Grenzen $(\hmin, \hmax, N_{\max})$, optionales $\hstep_0$ (Vorgabe $(\tend - \tzero)/100$).\\
-\textbf{Ausgabe:} Akzeptierte St\"utzpunkte $(t_n, \statevec{y}_n)$, Hermite-Segmente $(t_n, \hstep_n, \statevec{y}_n, \statevec{y}_{n+1}, \statevec{f}_n, \statevec{f}_{n+1})$, Z\"ahler.
+\textbf{Eingabe:} Variante \texttt{rk23} oder \texttt{rk45}, Problem $(\statevec{f}, \tzero, \statevec{y}_0, \tend)$, Butcher-Paar $(\mat{A}, \statevec{b}^{[p]}, \statevec{b}^{[\hat{p}]}, \statevec{c})$ der Fehlerordnung $q = \min(p, \hat{p}) + 1$ mit FSAL ($c_s = 1$ und die letzte Zeile von $\mat{A}$ stimmt mit den Gewichten der akzeptierten L\"osung $\statevec{b}^{[p]}$ \"uberein), endliche Toleranzen $\atol_i>0$, $\rtol>0$, Grenzen $(\hmin, \hmax, N_{\max})$, optional eine Ereignisregel f\"ur einen Neustart sowie $\hstep_0$ (Vorgabe $(\tend - \tzero)/100$). Verwende endliche Zeiten $\tzero<\tend$ mit endlicher Differenz, einen endlichen nichtleeren Startvektor und $0<\hmin\le\hmax$. Nur $\hmax$ darf $+\infty$ sein. Fordere eine positive ganze Grenze $N_{\max}$ und bei expliziter Vorgabe ein endliches $\hstep_0>0$.
+Verwende f\"ur \texttt{rk23} nur \texttt{BS3(2)} aus \glref{eq:II_2_tableau_bs32} und f\"ur \texttt{rk45} nur \texttt{DP5(4)} aus \glref{eq:II_2_tableau_dp54}.
+Leere Koeffizienten sind null. Pr\"ufe vorab die Zuordnung, positive ganzzahlige Ordnungen $p>\hat{p}$, Stufenzahl $s\ge2$,
+Vektorl\"angen $s$, eine strikt untere Dreiecksmatrix $\mat{A}$ der Gr\"o{\ss}e $s\times s$, $c_1=0$ und die FSAL-Bedingung.
+Nimm als absolute Toleranz eine Folge der Zustandsdimension $d$ oder wiederhole einen Skalar $d$-mal. Im Python-Lehrablauf melde bei Eingaben und Ereignisdaten einen falschen Typ mit \texttt{TypeError}, einen unzul\"assigen Wert oder eine falsche Dimension mit \texttt{ValueError}. Die Projektklasse \texttt{IntegrationError} erbt direkt von \texttt{RuntimeError}. Sie bezeichnet den Abbruch bei ersch\"opftem Schrittbudget, fehlendem Zeitfortschritt oder unerf\"ullbarer Mindestschrittbedingung. Bei Fehlern w\"ahrend eines Versuchs gilt die Regel in Schritt~3(c).\\
+\textbf{Ausgabe:} Akzeptierte St\"utzpunkte und Z\"ahler; f\"ur dichte Ausgabe optional die Stufenendpunkte mit zugeh\"origen Steigungen. Das PI-Lehrlabor ist nicht Teil dieses Ablaufs.
 \begin{enumerate}
-  \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $\hstep_{\mathrm{raw}} \leftarrow \hstep_0$ falls angegeben, sonst $(\tend - \tzero)/100$; $\hstep \leftarrow \min(\max(\hstep_{\mathrm{raw}}, \hmin),\, \hmax,\, \tend - \tzero)$; $E_{\mathrm{alt}} \leftarrow 1$, $n_{\mathrm{acc}} \leftarrow 0$, $n_{\mathrm{rej}} \leftarrow 0$.
-  \item Berechne Startsteigung $\statevec{k}_1 \leftarrow \statevec{f}(t, \statevec{y})$; $\mathrm{evals} \leftarrow 1$.
+  \item Initialisiere $t \leftarrow \tzero$, $\statevec{y} \leftarrow \statevec{y}_0$, $\hstep_{\mathrm{raw}} \leftarrow \hstep_0$ falls angegeben, sonst $(\tend - \tzero)/100$; $\hstep \leftarrow \min(\max(\hstep_{\mathrm{raw}}, \hmin),\, \hmax,\, \tend - \tzero)$; $n_{\mathrm{acc}} \leftarrow 0$, $n_{\mathrm{rej}} \leftarrow 0$.
+  \item Speichere den Anfangspunkt. Setze $\mathrm{evals}=0$. Im Lehrablauf z\"ahlt $\mathrm{evals}$ jeden tats\"achlich begonnenen RHS-Aufruf ab seinem Eintritt, auch bei einer Ausnahme. Bei Abbruch liefern die Kerne keine Ergebnisstatistik. \texttt{rk45} wertet die Startsteigung erst nach der ersten Fortschrittspr\"ufung in Schritt~3 aus. Berechne die Startsteigung $\statevec{k}_1 \leftarrow \statevec{f}(t, \statevec{y})$; danach gilt $\mathrm{evals}=1$. Misslingt diese Auswertung, brich ab.
   \item Solange $t < \tend$:
   \begin{enumerate}
     \item Falls $n_{\mathrm{acc}} + n_{\mathrm{rej}} \ge N_{\max}$: Abbruch (\texttt{max\_steps}).
-    \item Setze $R \leftarrow \tend-t$ und $\hstep \leftarrow \min(\hstep,\, \hmax,\, R)$. Ist $\hstep < \hmin$ und $\hstep < R$, brich mit \texttt{min\_step} ab. Der Endschritt $\hstep=R$ darf k\"urzer als $\hmin$ sein, wenn er die Fehlerpr\"ufung besteht. Falls $t + \hstep = t$, brich wegen fehlenden Zeitfortschritts ab.
-    \item Berechne die Stufen $i = 2, \dots, s$ aus $\statevec{k}_1$: $\statevec{k}_i \leftarrow \statevec{f}(t + c_i \hstep,\, \statevec{y} + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j)$, $\mathrm{evals} \leftarrow \mathrm{evals} + (s-1)$.
+    \item Setze $R \leftarrow \tend-t$ und $\hstep \leftarrow \min(\hstep,\, \hmax,\, R)$. Der Endversuch $\hstep=R$ darf k\"urzer als $\hmin$ sein. Setze f\"ur beide Varianten $t_+=\tend$ bei $\hstep=R$, sonst $t_+=\min(\tend,t+\hstep)$. Pr\"ufe den Fortschritt und brich bei $t_+\le t$ ab. Verlange bei \texttt{rk45} zus\"atzlich $\hstep\ge\min(\hmin,R)$. Bei $\hstep<R$ bedeutet das zusammen den Abbruch bei $t+\hstep=t$ oder $\hstep<\min(\hmin,R)$.
+    \item Bei \texttt{IntegrationError} (etwa bei nicht endlicher Ableitung) oder \texttt{OverflowError} in den folgenden Stufen, Zustands- oder Fehlerberechnungen bricht \texttt{rk45} ohne weitere Ablehnung ab. \texttt{rk23} z\"ahlt dann eine Ablehnung ohne Zustandswechsel, bricht bei $\hstep\le\hmin$ ab und wiederholt sonst mit $\max(\hmin,\hstep/2)$ und derselben Startsteigung. Andere Ausnahmen wie \texttt{ValueError} und \texttt{ZeroDivisionError} reichen beide Kerne sofort weiter.
+    Berechne die Stufen $i = 2, \dots, s$ aus $\statevec{k}_1$. Setze $t_i=t_+$ f\"ur jedes $c_i=1$, sonst $t_i=t+c_i\hstep$. Vermeide beim Auswerten eines Bruchs $c_i$ den \"Uberlauf des Z\"ahlerprodukts, indem du dann den Quotienten zuerst bildest. Es gilt $\statevec{k}_i \leftarrow \statevec{f}(t_i,\, \statevec{y} + \hstep\sum_{j=1}^{i-1} a_{ij}\statevec{k}_j)$. Ein vollst\"andiger Durchlauf dieser Stufen kostet $s-1$ Aufrufe.
     \item Bilde $\statevec{y}_{\mathrm{hi}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[p]}\statevec{k}_i$ und $\statevec{y}_{\mathrm{lo}} \leftarrow \statevec{y} + \hstep\sum_{i=1}^s b_i^{[\hat{p}]}\statevec{k}_i$ (mit Endlichkeitspr\"ufung).
-    \item Berechne $E_n$ nach \glref{eq:II_2_rms} aus $\statevec{\delta} = \statevec{y}_{\mathrm{hi}} - \statevec{y}_{\mathrm{lo}}$.
+    \item Berechne $E_n$ nach \glref{eq:II_2_rms} mit $\statevec{y}_{n+1}=\statevec{y}_{\mathrm{hi}}$ und $\statevec{\delta}=\statevec{y}_{\mathrm{hi}}-\statevec{y}_{\mathrm{lo}}$.
+    Setze f\"ur die Fehlerkontrolle endliche, positiv darstellbare Gewichte $\atol_i+\rtol\max(\abs{y_{n,i}},\abs{y_{\mathrm{hi},i}})$ voraus. Skaliere die Daten vorab entsprechend. Beide Rechenkerne pr\"ufen die Norm, aber nicht jedes Gewicht. L\"auft ein Gewicht ohne Ausnahme nach $+\infty$ \"uber, tr\"agt eine endliche Fehlerkomponente rechnerisch null bei. So kann der Schritt mit $E_n=0$ akzeptiert werden, obwohl der Fehler von null verschieden ist.
     \item \textbf{Fall $E_n \le 1$ (Akzeptanz):}
-      Speichere Segment $(t, \hstep, \statevec{y}, \statevec{y}_{\mathrm{hi}}, \statevec{k}_1, \statevec{k}_s)$; setze $t \leftarrow \min(\tend, t + \hstep)$, $\statevec{y} \leftarrow \statevec{y}_{\mathrm{hi}}$, $\statevec{k}_1 \leftarrow \statevec{k}_s$ (FSAL), $n_{\mathrm{acc}} \leftarrow n_{\mathrm{acc}} + 1$; passe $\hstep$ per I-Regler~\eqref{eq:II_2_i_regler} (Kernpaket) bzw.\ PI-Regler~\eqref{eq:II_2_pi_regler} (Lehrlabor) mit Exponent $1/q$ an und aktualisiere $E_{\mathrm{alt}} \leftarrow \max(E_n, 10^{-14})$.
+      Im Lehrablauf erh\"alt die optionale Ereignisregel jetzt $(t,\statevec{y},t_+,\statevec{y}_{\mathrm{hi}},(\statevec{k}_i)_{i=1}^s,\statevec{f})$.
+      Sie meldet kein Ereignis oder liefert $(t_*,\statevec{y}^-,\statevec{k}^-,\statevec{y}^+,\statevec{f}^+)$ mit $t_* \in (t,t_+]$.
+      F\"ur die dichte Ausgabe gelten links $(t,\statevec{y},\statevec{k}_1)$ und rechts die Daten vor dem Reset $(t_*,\statevec{y}^-,\statevec{k}^-)$ mit $\statevec{k}^-=\statevec{f}(t_*,\statevec{y}^-)$. Danach gelten der Folgezustand $\statevec{y}^+$ und das neue Vektorfeld $\statevec{f}^+$ gleicher Dimension. Die Ereignisregel garantiert die angegebene Gleichung f\"ur $\statevec{k}^-$ und die Dimension des neuen Felds. Pr\"ufe das Zeitintervall, L\"ange $d$ und Endlichkeit der drei gelieferten Vektoren sowie die Aufrufbarkeit von $\statevec{f}^+$. Werte die linke Steigung nicht erneut aus. Pr\"ufe die Ausgabe von $\statevec{f}^+$ erst beim ersten regul\"aren Aufruf, der bei $t_*=\tend$ entf\"allt. Brich bei einem Vertragsfehler ab. \"Ubergib der dichten Ausgabe nur den g\"ultigen Teil. \"Ubertrage dann $t_*$, Folgezustand und Feld. Speichere dort als einzigen neuen St\"utzpunkt den Zustand nach dem Reset. Der Neustart verwirft die letzte Stufe vorsorglich selbst bei unver\"andertem Zustand und Feld. Ohne Ereignis verwende das ganze Segment, setze $t\leftarrow t_+$, $\statevec{y}\leftarrow\statevec{y}_{\mathrm{hi}}$ und behalte das Feld. Speichere in diesem Fall den Endpunkt $(t,\statevec{y})$. Erh\"ohe in beiden F\"allen $n_{\mathrm{acc}}$ einmal.
+      \par Bei $t=\tend$ ende ohne weitere Auswertung. Verwende $\statevec{k}_s$ als neues $\statevec{k}_1$ nur ohne Ereignis am unver\"anderten Stufenendpunkt mit demselben Vektorfeld. Nach einem Neustart berechne $\statevec{k}_1$ am neuen Startpunkt f\"ur \texttt{rk23} sofort. Bei \texttt{rk45} lasse den Puffer leer und werte erst nach bestandener Budget- und Fortschrittspr\"ufung des n\"achsten Versuchs aus. Erh\"ohe beim Eintritt in den neuen Aufruf $\mathrm{evals}$ um eins. Bei Fehlschlag brich ab. Die Ereignisregel selbst ist eine vorgegebene Erweiterung, ihre internen Aufrufe z\"ahlen getrennt. Auch nach einem Neustart verwende $\hstep$ und $E_n$ des vollst\"andigen Versuchs f\"ur den n\"achsten Vorschlag. Passe $\hstep$ mit dem I-Regler~\eqref{eq:II_2_i_regler} an. Es gelten $\eta=0{,}9$, $\alpha_{\min}=0{,}2$ und $\alpha_{\max}=5$ f\"ur \texttt{rk23} bzw.\ $10$ f\"ur \texttt{rk45}. Bei $E_n=0$ verwende direkt den Faktor $\alpha_{\max}$. \texttt{rk23} klemmt den Vorschlag nach unten an $\hmin$, \texttt{rk45} nicht.
     \item \textbf{Fall $E_n > 1$ (Ablehnung):}
-      Erh\"ohe $n_{\mathrm{rej}}$ und behalte $(t,\statevec{y},\statevec{k}_1,E_{\mathrm{alt}})$ unver\"andert.
-      Berechne $\hstep_{\mathrm{raw}} \leftarrow \hstep \cdot \max(0{,}2,\, \min(0{,}9,\, 0{,}9\,E_n^{-1/q}))$
-      und $\hstep_{\mathrm{neu}}\leftarrow\max(\hmin,\,\hstep_{\mathrm{raw}})$.
-      Ist $\hstep_{\mathrm{neu}}\ge\hstep$ oder $\hstep_{\mathrm{neu}}>R$,
-      brich mit \texttt{min\_step} ab: Der berechnete Vorschlag
-      ergibt keinen kleineren zul\"assigen Versuch. Falls $t+\hstep_{\mathrm{neu}}=t$,
-      brich wegen fehlenden Zeitfortschritts ab.
-      Andernfalls setze $\hstep\leftarrow\hstep_{\mathrm{neu}}$.
+      Erh\"ohe $n_{\mathrm{rej}}$ und behalte $(t,\statevec{y},\statevec{k}_1)$ unver\"andert.
+      Bilde $\hstep_{\mathrm{raw}}\leftarrow\hstep\,\max(0{,}2,0{,}9\,E_n^{-1/q})$.
+      \texttt{rk23} bricht bei $\hstep\le\hmin$ ab und setzt sonst $\hstep\leftarrow\max(\hmin,\hstep_{\mathrm{raw}})$.
+      \texttt{rk45} speichert den verkleinerten Vorschlag ohne unteres Klemmen; die Zul\"assigkeits- und Fortschrittspr\"ufung folgt am Anfang des n\"achsten Versuchs.
   \end{enumerate}
 \end{enumerate}
 \end{algorithmus}
@@ -276,7 +293,7 @@ Erneutes Ansetzen bei $0{,}1$ reproduziert denselben Wert.
 Auch bei einem abgelehnten Endrest von $0{,}05$ w\"urde
 erneutes Klemmen zuerst auf $0{,}1$ und dann auf $0{,}05$
 denselben Versuch erzeugen ($E\approx247{,}396$ f\"ur denselben
-Startzustand). Deshalb endet der Versuch mit einem klaren
+Startzustand). Deshalb endet ein abgelehnter Endrest unter $\hmin$ mit einem klaren
 Fehlergrund statt mit einer Folge identischer Rechenschritte.
 
 Eine Absenkung \emph{auf} die Untergrenze kann dagegen helfen.
@@ -349,7 +366,7 @@ if __name__ == "__main__":
 
 \begin{table}[htbp]
   \centering
-  \caption{FSAL-Auswertungsbilanz und Fehlervergleich von \texttt{rk23}, \texttt{rk45} und PI-Lehrlabor.}
+  \caption{Archivierte FSAL-Auswertungsbilanz und Fehlerwerte f\"ur \texttt{rk23}, \texttt{rk45} und PI-Lehrlabor. Zuordnung zu neuen Laufausgaben und Fehlerreferenzen noch offen.}
   \label{tab:II_2_experiment}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{0.82}%

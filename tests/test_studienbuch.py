@@ -20,8 +20,12 @@ CHAPTERS = run_path(str(CORE_EXP / "kapitelproben.py"))
 
 
 class TextbookTests(unittest.TestCase):
+    def test_legacy_solver_copies_and_calendar_test_match_before_publication(self):
+        self.assertTrue(book.LABORQUELLEN_ZIP.is_file())
+        book.verify_legacy_lab()
+
     def test_published_textbook_and_lab_match_their_inputs(self):
-        book.check(book.DOCS)
+        book.check(book.DOCS, expected_edition="v12.0")
 
     def test_published_core_lab_contains_required_offline_inputs(self):
         expected_minis = {
@@ -635,7 +639,14 @@ class TextbookTests(unittest.TestCase):
             book.CANONICAL / "band3" / "ch30_neural_operators.tex"
         ).read_text(encoding="ascii")
         self.assertIn("allow\\_insufficient=False", ch30_txt)
-        self.assertIn("333{,}98", ch30_txt)
+        archive = book.ROOT / "docs/quality/grand_revision/traceability/data/m4_sciml_operator_study.json"
+        rows = json.loads(archive.read_bytes())["coupled_diffusion_study"]["rows"]
+        pod, = (r["budget"] for r in rows if r["model"] == "Classical-POD-Linear")
+        saving = pod["classical_wall_s_per_query"] - pod["inference_wall_s_per_query"]
+        threshold = (pod["train_wall_s"] + pod["data_gen_wall_s"]) / saving
+        self.assertAlmostEqual(threshold, pod["breakeven_queries"])
+        self.assertEqual(round(threshold, 2), 333.96)
+        self.assertIn(r"$333{,}96$, also ab $334$~Abfragen", ch30_txt)
         ch32_txt = (
             book.CANONICAL / "band3" / "ch32_modellreduktion_zustandsschaetzung.tex"
         ).read_text(encoding="ascii")
@@ -676,7 +687,9 @@ class TextbookTests(unittest.TestCase):
         ch13_txt = (
             book.CANONICAL / "band2" / "ch13_implizit_jacobi_linear.tex"
         ).read_text(encoding="ascii")
-        self.assertIn("b = n_x = 65", ch13_txt)
+        self.assertIn(r"$65\times33$ ($d=2145$)", ch13_txt)
+        self.assertIn(r"($j n_x+i$) ist die Halbbandbreite durch $\max(n_x,2)$", ch13_txt)
+        self.assertIn(r"Abstand $2n_y$", ch13_txt)
 
         ch18_txt = (
             book.CANONICAL / "band2" / "ch18_liqss_stiff_qss.tex"
@@ -824,6 +837,35 @@ class TextbookTests(unittest.TestCase):
         labels = _extract_tex_labels(cleaned)
         self.assertEqual([lbl for lbl, _ in labels], ["lst:demo_one", "lst:demo_two"])
         self.assertEqual([ln for _, ln in labels], [1, 5])
+
+    def test_gesamtausgabe_uses_openany_without_cleardoublepage(self) -> None:
+        master = book.BOOK / "masters" / "gesamtausgabe.tex"
+        cleaned = _strip_tex_comments_and_verbatim(master.read_text(encoding="ascii"))
+        self.assertRegex(cleaned, r"\\documentclass\[[^\]]*\bopenany\b[^\]]*\]\{book\}")
+        self.assertNotRegex(cleaned, r"\\cleardoublepage\b")
+
+    def test_v12_w08_color_stack_and_ch07_overflow_guards(self) -> None:
+        preamble = (book.CANONICAL / "preamble.tex").read_text(encoding="ascii")
+        self.assertIn(r"\def\tcb@reattach@zerowidth", preamble)
+        self.assertIn(r"\def\tcb@vsplit@upper", preamble)
+        self.assertIn(r"\def\tcb@vsplit@lower", preamble)
+        ch07 = (
+            book.CANONICAL / "band1" / "ch07_stabilitaet_steifheit_implizit.tex"
+        ).read_text(encoding="ascii")
+        self.assertIn(r"Y_{\mathrm{mod}}^{(2)} = \frac{2}{3} - \frac{1/9}{3} = \frac{17}{27} \approx 0{,}629630, \\", ch07)
+        render_py = (book.ROOT / "scripts" / "render_pdf_pages.py").read_text(encoding="ascii")
+        self.assertIn("white_body_text_count", render_py)
+        self.assertIn("margin_overflow_count", render_py)
+        ch05 = (book.CANONICAL / "band1" / "ch05_ode_explizit.tex").read_text(encoding="ascii")
+        self.assertIn(r"Der Modellvertrag \texttt{InitialValueProblem} (wie zuvor eingef\"uhrt)", ch05)
+        self.assertIn(
+            r"\texttt{\mbox{argesim\_benchmarks}/\allowbreak\mbox{solvers}/\allowbreak\mbox{embedded23.py}}",
+            ch07,
+        )
+        ch22 = (book.CANONICAL / "band2" / "ch22_speicher_parallel_performance.tex").read_text(encoding="ascii")
+        self.assertIn(r"\text{Obergrenze: }\mlups_{\max} &=", ch22)
+        ch26 = (book.CANONICAL / "band3" / "ch26_waermeleitung_diffusion_c19r.tex").read_text(encoding="ascii")
+        self.assertIn(r"\texttt{fig\_04\_\allowbreak c19r\_\allowbreak groundwater}", ch26)
 
 
 _BEGIN_VERB_RE = re.compile(r"\\begin\{(lstlisting|argesimlisting|verbatim)\}")
@@ -1218,6 +1260,17 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
             app / "appE_band2_p1_loesungen.tex",
         ]
     )
+    # Include the atlas and the inline decision map only when a chapter
+    # actually inputs them. Each also has a relative-path fallback.
+    band3_chapters = sorted((canon / "band3").glob("ch*.tex"))
+    band3_includes = sorted({
+        book.ROOT / path
+        for chapter in band3_chapters
+        for path in re.findall(
+            r"\\input\{(book/canonical/band3/[^{}]+\.tex)\}",
+            _strip_tex_comments_and_verbatim(chapter.read_text(encoding="ascii")),
+        )
+    })
     band3 = (
         [
             masters / "band3_anwendungen.tex",
@@ -1226,7 +1279,7 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
             canon / "notation_band3.tex",
             canon / "band3" / "00_frontmatter.tex",
         ]
-        + sorted((canon / "band3").glob("ch*.tex"))
+        + band3_chapters + band3_includes
         + [
             app / "appA_notation_glossar.tex",
             app / "appB_argesim_katalog_migration.tex",
@@ -1249,7 +1302,7 @@ def _canonical_volume_inputs() -> dict[str, list[Path]]:
         ]
         + sorted((canon / "band1").glob("ch*.tex"))
         + sorted((canon / "band2").glob("ch*.tex"))
-        + sorted((canon / "band3").glob("ch*.tex"))
+        + band3_chapters + band3_includes
         + [
             app / "appA_notation_glossar.tex",
             app / "appB_argesim_katalog_migration.tex",

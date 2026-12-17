@@ -115,7 +115,7 @@
   \[
     p(s) = 1000\,\left(s - \frac{1}{5}\right)^2\left(s - \frac{7}{10}\right).
   \]
-  Da $s = 0{,}2$ eine doppelte Ber\"uhrstelle und ein lokales Maximum (auf $[0,\, 0{,}7]$ gilt $p(s) \le 0$) ist, erzeugt bereits eine winzige Rundungsst\"orung von $-10^{-14}$ (Abw\"artsverschiebung) das Verschwinden beider Nullstellen nahe $0{,}2$ ins Komplexe, sodass der n\"achste reelle Termin sprunghaft auf $s = 0{,}7\,\unit{s}$ ($+0{,}5\,\unit{s}$!) rutscht; eine Aufw\"artsverschiebung um $+10^{-14}$ spaltet $s = 0{,}2$ in zwei reelle Wurzeln $0{,}2 \pm \sqrt{10^{-14}/500} \approx 0{,}2 \pm 4{,}47\cdot 10^{-9}$ auf. Eine Sturm-Kette mit Vorzeichenentscheidung oder Ableitungspr\"ufung verhindert das \"Ubersehen solcher Tangenten.
+  Bei $s=0{,}2+z$ gilt $p(s)=-500z^2+1000z^3$. Sei $\delta=10^{-14}$. Da $p\le0$ f\"ur $s\le0{,}7$, hat $p-\delta$ dort keine Nullstelle. Mit $p'(0{,}7)=250$ folgt f\"ur den ersten Termin $s=0{,}7+\delta/250+\bigO(\delta^2)$. Der Sprung betr\"agt also rund $0{,}5\,\unit{s}$. Bei $p+\delta$ liegen dagegen zwei Nullstellen bei $0{,}2\pm\sqrt{\delta/500}+\bigO(\delta)$, in erster N\"aherung $0{,}2\pm4{,}47\cdot10^{-9}$. Eine reine Vorzeichenwechselsuche \"ubersieht die urspr\"ungliche Doppelwurzel. Exakte Sturm-Z\"ahlung kann sie im gegebenen Polynom erkennen, aber keinen Fehler in dessen Koeffizienten r\"uckg\"angig machen.
 \end{enumerate}
 
 % ==========================================================================
@@ -157,7 +157,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
     q_1 = \frac{51{,}5}{202} \approx 0{,}25495, \qquad
     q_2 = \frac{49{,}5}{202} \approx 0{,}24505.
   \]
-  In beiden Eigenmoden stimmt das perfekt: Die langsame Mode $(1,1)\transpose/2$ hat $1/(1+1) = 0{,}5$, die schnelle Mode $(1,-1)\transpose/2$ wird auf $1/(1+100) = 1/101$ ged\"ampft: $\frac{1}{2}(0{,}5 + 1/101) = 51{,}5/202$ und $\frac{1}{2}(0{,}5 - 1/101) = 49{,}5/202$. Da $|q_1 - 1| = 0{,}745 > \dq$, skaliert \texttt{mLIQSS1} das maximale $H$ auf den Bandrand $\max(|q_1 - 1|, |q_2|) \le \dq$ herunter (exakte paarweise L\"osung ohne Zickzack-Pendeln).
+  Dies folgt auch aus der Zerlegung in Eigenmoden. Die langsame Mode $(1,1)\transpose/2$ hat $1/(1+1) = 0{,}5$, die schnelle Mode $(1,-1)\transpose/2$ wird auf $1/(1+100) = 1/101$ ged\"ampft: $\frac{1}{2}(0{,}5 + 1/101) = 51{,}5/202$ und $\frac{1}{2}(0{,}5 - 1/101) = 49{,}5/202$. Da $|q_1-1|=150{,}5/202\approx0{,}74505>\dq$, ist der volle Horizont unzul\"assig. Die gekoppelte Teilrechnung von \texttt{mLIQSS1} verkleinert $H$ hier durch Bisektion. Am Bandrand erh\"alt man ungef\"ahr $(0{,}95,0{,}04890)\transpose$. Das begrenzt beide Abweichungen von $\statevec{x}(0)$ in diesem Schritt. Eine Garantie gegen sp\"atere Oszillationen folgt daraus nicht.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_8_4}}
@@ -213,7 +213,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \label{sol:II_9_1}
 \begin{enumerate}[label=\alph*)]
   \item Die Kompaktifizierungsschwelle liegt bei $S = \max(64,\, 2N + 32) = 2\cdot 1000 + 32 = 2032$. Zu Beginn ist $M = 1000$. Jeder \texttt{reschedule}-Aufruf eines bereits aktiven Elements f\"ugt ein neues Slot-Tupel in den Heap ein, ohne das alte zu l\"oschen ($M \gets M + 1$, w\"ahrend $N = 1000$ gleich bleibt). Nach $1032$ Reschedules erreicht $M = 2032$ (noch keine Kompaktifizierung, da strikt $M > 2032$ gepr\"uft wird); beim $1033$. Aufruf wird $M = 2033 > 2032$ und Kompaktifizierung l\"ost aus. Unmittelbar davor betr\"agt also $M = 2032$.
-  \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Ein \mbox{\texttt{IndexedHeapCalendar}} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
+  \item Bei $M = 2033$ und $N = 1000$ aktiven Eintr\"agen enth\"alt das Array exakt $2033 - 1000 = 1033$ veraltete (\emph{stale}) Slots, die beim Neuaufbau in $\mathcal{O}(N)$ verworfen werden. Dabei steigt der Z\"ahler \texttt{stale\_skips} von $0$ auf $1033$, auch ohne \texttt{peek} oder \texttt{pop}. Ein \mbox{\texttt{IndexedHeapCalendar}} f\"uhrt stattdessen pro Knoten ein direktes Positionsarray \texttt{pos[id]} und ersetzt das Element in-place per \texttt{sift\_up}/\texttt{sift\_down}; er erzeugt bei jeder beliebigen Befehlsfolge exakt $\texttt{stale\_skips} = 0$ und h\"alt stets $M = N = 1000$.
   Bei Startterminen $0,\ldots,999$ und wiederholtem Verschieben des per \texttt{peek} gefundenen Minimums um $1001$ r\"aumt das n\"achste \texttt{peek} den alten Kopf ab. Dann werden h\"ochstens $1001$ Slots ben\"otigt. Dieselbe Zahl von Umplanungen l\"ost in diesem Versuch keine Kompaktifizierung aus.
 \end{enumerate}
 
@@ -232,11 +232,11 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_3}}
 \label{sol:II_9_3}
 \begin{enumerate}[label=\alph*)]
-  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten betragen die Baumh\"ohen $h_d = \lceil \log_d N \rceil$:
+  \item F\"ur $N = 65\,536 = 2^{16}$ Knoten ergeben sich die folgenden Schranken aus $H_d = \lceil \log_d N \rceil$:
   \begin{itemize}
-    \item $d = 2$: $h_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
-    \item $d = 4$: $h_4 = \log_4(2^{16}) = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche ($2\times$ flacher!), ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene), allerdings liegen alle $4$ Kinder in ein oder zwei Cache-Zeilen nebeneinander.
-    \item $d = 8$: $h_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. F\"ur gemischte \texttt{push}/\texttt{pop}-Lasten ist $d = 4$ daher meist optimal.
+    \item $d = 2$: $H_2 = 16$. Ein \texttt{push} braucht maximal $16$ Vergleiche (je $1$ Elternvergleich pro Ebene), ein \texttt{pop} maximal $2 \cdot 16 = 32$ Vergleiche ($1$ Kind-Kind-Vergleich + $1$ Eltern-Kind-Vergleich pro Ebene).
+    \item $d = 4$: $H_4 = 8$. Ein \texttt{push} braucht maximal $8$ Vergleiche, ein \texttt{pop} bis zu $4 \cdot 8 = 32$ Vergleiche ($3$ Vergleiche unter den $4$ Kindern + $1$ Tauschpr\"ufung pro Ebene).
+    \item $d = 8$: $H_8 = \lceil 16/3 \rceil = 6$. Ein \texttt{push} braucht maximal $6$ Vergleiche, ein \texttt{pop} bis zu $8 \cdot 6 = 48$ Vergleiche. Die Schranken zeigen den Zielkonflikt zwischen Baumh\"ohe und Vergleichen je Ebene. Ein \texttt{push} kann bei jedem $d$ schon nach einem Elternvergleich enden. Die Schranken geben keinen festen Faktor f\"ur die tats\"achlichen Vergleichszahlen oder Speicherzugriffe vor.
   \end{itemize}
   \item Mit seriell/unbeschleunigtem Restanteil $1 - f_{\mathrm{cal}} = 0{,}92$ und perfekt auf Kosten $0$ beschleunigtem Kalender ($f_{\mathrm{cal}} = 0{,}08$) liegt die Amdahl-Obergrenze bei
   \[
@@ -247,14 +247,14 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_9_4}}
 \label{sol:II_9_4}
 \begin{enumerate}[label=\alph*)]
-  \item Nach \glref{eq:II_9_bag_cost} lautet die Arbeit pro Ereignis $C = \mathcal{O}(b + u \log \mathrm{Queue} + a \cdot \mathrm{RHS})$ mit $d = 10\,000$, $b = 1$, $u = 6$, $a = 5$:
+  \item F\"ur einen bin\"aren Heap ergibt \glref{eq:II_9_bag_cost} den Aufwand $O((b + u + z)\log(2 + M_{\max}) + a)$ zuz\"uglich der Arbeit f\"ur lokale Gleichungen und Wurzelsuche. Bei $d = 10\,000$, $b = 1$, $u = 6$ und $a = 5$ rechnen wir mit einer RHS-Auswertung je beeinflusstem Nachbarn. Im indizierten Heap gilt $z=0$.
   \begin{enumerate}[label=(\roman*)]
     \item Naiver linearer Scan: Pro Ereignis wird das Minimum \"uber alle $d = 10\,000$ Zust\"ande gesucht $\implies \Theta(10\,000)$ Vergleiche pro Ereignis (unbrauchbar).
     \item Der globale Heap entnimmt einmal das Minimum und plant sechs Termine. Darunter ist der n\"achste Termin der ausgel\"osten Komponente. Im vereinfachten Kostenmodell ergibt das $7\log_2(10\,000)\approx93$ logarithmische Einheiten, hinzu kommen f\"unf RHS-Auswertungen.
-    \item Auch bei $100$ lokalen Heaps bleiben diese sieben Operationen erhalten. Jede kostet bis zu $\log_2(100)$ Einheiten. \"Andert sich dabei in $k$ F\"allen das jeweilige Partitionsminimum, kommen $k\log_2(100)$ f\"ur das Verzeichnis hinzu, bei einer separaten Aktualisierung je Operation $0\le k\le7$. Die Zahl lokaler Nachbarn legt $k$ nicht fest. F\"ur eine Cachetrefferquote ben\"otigt man Datenlayout, Arbeitsmenge und eine Messung am Rechner.
+    \item Auch bei $100$ lokalen Heaps bleiben diese sieben Operationen erhalten. Bei $100$ Knoten je Partition setzen wir im vereinfachten Modell je Operation $\log_2(100)$ Einheiten an. Durch veraltete Eintr\"age kann der Heap mehr als $100$ Pl\"atze belegen. Ihr Entfernen und der Neuaufbau kosten zus\"atzliche Arbeit. \"Andert sich dabei in $k$ F\"allen das jeweilige Partitionsminimum, kommen $k\log_2(100)$ f\"ur das Verzeichnis hinzu, bei einer separaten Aktualisierung je Operation $0\le k\le7$. Die Zahl lokaler Nachbarn legt $k$ nicht fest. F\"ur eine Cachetrefferquote ben\"otigt man Datenlayout, Arbeitsmenge und eine Messung am Rechner.
   \end{enumerate}
   \needspace{4\baselineskip}
-  \item Bei unkorreliertem Zufallsverkehr ber\"uhrt jedes einzelne Push/Pop beide \mbox{Hierarchiestufen} (Inner-Bucket und Outer-Heap) inklusive Python-Objekt-Lookups. Die feste Python-Konstante zweier Methodenschichten \"ubertrifft bei $N \le 20\,000$ den flachen C-Array-/Listen-Zugriff der \texttt{LadderQueue}. Erst wenn Nachbarschaftslokalit\"at (wie bei PDE- oder QSS-Ketten) oder $N \gg 10^5$ viele innere Updates innerhalb derselben Partition b\"undelt, zahlt sich die Hierarchie netto aus.
+  \item Bei Breite $10$ geh\"oren $3$, $5$ und $7$ zur Epoche $0$. Das lokale Minimum sinkt von $5$ auf $3$, der obere Heap bleibt $[0]$. Die Entnahmereihenfolge lautet $3,5,7$. Zum lokalen Heap kommen beim \texttt{HierarchicalCalendar} Epochen-Lookups sowie Heap-Operationen f\"ur neue Epochen-IDs oder verwaiste IDs am Kopf hinzu. Im angegebenen M3-Lauf mit $N=3000$ dauerte der Lauf mit \texttt{HierarchicalCalendar} $155{,}75\,\unit{ms}$, mit \texttt{LadderQueue} $84{,}15\,\unit{ms}$. Die Gesamtzeiten geben die Rangfolge f\"ur diese Last an. Die Kosten der einzelnen Operationen erfordern separate Messungen.
 \end{enumerate}
 
 % ==========================================================================
@@ -264,7 +264,7 @@ F\"ur alle drei Varianten beginnt $x(0) = 50$ mit negativer Ableitung.
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_1}}
 \label{sol:II_10_1}
-Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
+Wir betrachten eine Spur ohne weitere Nutzmeldungen. Beide LPs senden das erste Paar von Nullnachrichten auf Basis der Anfangswerte. Danach antworten sie in der angegebenen Reihenfolge. Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookahead_{01} = 2$, $\lookahead_{10} = 4$.
 \begin{enumerate}[label=\alph*)]
   \item \emph{Initiale LBTS-Werte:} $\LBTS_0 = C_{10} = 0$, $\LBTS_1 = C_{01} = 0$. Weder $3 < 0$ noch $7 < 0$ ist erf\"ullt; beide LPs bleiben somit blockiert.
   \item \emph{Runde 1 (Nullnachrichten):}
@@ -281,13 +281,13 @@ Zu Beginn: $C_{01} = C_{10} = 0$, Queue$_0 = \{3\}$, Queue$_1 = \{7\}$, $\lookah
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_2}}
 \label{sol:II_10_2}
 \begin{enumerate}[label=\alph*)]
-  \item Beim Eintreffen des Stragglers $\tau = 60 < \LVT_1 = 90$ rollt LP~1 alle verarbeiteten Ereignisse mit Zeitstempel $> 60$ zur\"uck --- also insbesondere die beiden Ereignisse bei $t = 65$ und $t = 85$ --- und stellt den Zustand auf den j\"ungsten Checkpoint mit $t_{\mathrm{cp}} \le 60$ wieder her ($\LVT_1 \gets 60$). Unter \emph{Aggressive Cancellation} sendet LP~1 sofort f\"ur jede im Intervall $(60, 90]$ versandte Nachricht aus der Output-Queue eine Anti-Nachricht: $\overline{m}_a$ (an LP~2, Zeit $80$) und $\overline{m}_b$ (an LP~0, Zeit $95$).
-  \item \emph{Reaktion:}
+  \item LP~1 setzt beim Eintreffen des Stragglers $\tau=60<\LVT_1=90$ alle Ereignisse mit sp\"aterem Ereignisschl\"ussel zur\"uck, darunter die bei $65$ und $85$. Bei gleicher Zeit entscheidet der restliche Schl\"ussel. LP~1 stellt den Zustand vor dem Konflikt wieder her. Sobald LP~1 den Straggler verarbeitet hat, gilt $\LVT_1=60$. Bei \emph{Aggressive Cancellation} versendet LP~1 schon beim Rollback die Anti-Nachrichten zu den zur\"uckgenommenen Ausgaben, hier $\overline{m}_a$ an LP~2 mit Zielzeit $80$ und $\overline{m}_b$ an LP~0 mit Zielzeit $95$.
+  \item Trifft die Anti-Nachricht auf das noch unverarbeitete Original oder umgekehrt, heben sich beide auf. Die lokale Uhr beh\"alt dabei ihren aktuellen Wert. Hat der Empf\"anger das Original schon verarbeitet, muss er bis vor dieses Ereignis zur\"uckrollen.
   \begin{itemize}
-    \item LP~2 findet $m_a$ noch unverarbeitet in \texttt{unprocessed}: Beide vernichten sich direkt (\emph{Annihilation in Queue}), \textbf{kein Rollback auf LP~2} ($\LVT_2 = 75$ bleibt).
-    \item LP~0 hatte $\LVT_0 = 50$, $m_b$ ist noch im Transit mit Zeit $95$: Sobald $\overline{m}_b$ und $m_b$ sich treffen (oder $m_b$ vor $\overline{m}_b$ in der Queue von LP~0 landet, da $95 > 50$), l\"oschen sie sich gegenseitig aus, \textbf{ohne Rollback auf LP~0}.
+    \item Findet $\overline{m}_a$ die Nachricht $m_a$ noch in \texttt{unprocessed}, l\"oscht LP~2 sie. Ohne Zwischenschritt auf LP~2 bleibt $\LVT_2=75$. Verarbeitet LP~2 dazwischen nur ein Ereignis bei $77$, bleibt die Uhr beim L\"oschen auf $77$.
+    \item Trifft $\overline{m}_b$ zuerst bei LP~0 ein, wartet sie in \texttt{pending\_anti} auf $m_b$. Trifft $m_b$ zuerst ein und liegt sein Schl\"ussel vor dem letzten verarbeiteten Schl\"ussel, l\"ost bereits die Ankunft von $m_b$ einen Rollback aus. Bei konfliktfreier Ankunft vor $\overline{m}_b$ gelangt $m_b$ direkt in die Eingangsqueue.
   \end{itemize}
-  \emph{GVT-Bestimmung:} $\GVT$ ist das Minimum aller aktuellen LVTs und aller noch im Transit bzw.\ unverarbeitet mit geringerer Zeit schwebenden Nachrichten (Anti-Nachricht $\overline{m}_a$ bei $80$, Transit $m_b/\overline{m}_b$ bei $95$, Straggler bei $60$ bereits an LP~1):
+  \emph{GVT-Bestimmung:} Unmittelbar nach Verarbeitung des Stragglers, noch vor weiteren Schritten auf LP~0 und LP~2, bilden wir das Minimum der lokalen Uhren und der Zeitstempel aller ausstehenden Nachrichten. F\"ur $m_a$ und $\overline{m}_a$ gilt $80$, f\"ur $m_b$ und $\overline{m}_b$ gilt $95$:
   \[
     \GVT = \min\{\LVT_0 = 50,\; \LVT_1 = 60,\; \LVT_2 = 75,\; 80,\; 95\} = 50\,\unit{s}.
   \]
@@ -307,22 +307,22 @@ Die H\"ullenungleichung \glref{eq:II_10_qss_envelope} f\"ur \texttt{QSS2} lautet
     \quad\Longrightarrow\quad
     h = \frac{-0{,}3 + \sqrt{0{,}09 + 0{,}16}}{2} = \frac{-0{,}3 + 0{,}5}{2} = 0{,}10\,\unit{s}.
   \]
-  Der zertifizierte Lookahead halbiert sich von $0{,}20\,\unit{s}$ auf $0{,}10\,\unit{s}$ --- genau deshalb garantiert erst die Taylor-Integral-H\"ulle mit $|d'(t^+)|$-Term kausale Sicherheit bei St\"orungen.
+  Der zertifizierte Lookahead halbiert sich von $0{,}20\,\unit{s}$ auf $0{,}10\,\unit{s}$. Beide H\"ullen erreichen am jeweiligen Ende $r=0{,}04$. Nur \emph{vor} diesem Termin ist ein Schwellentreffer ausgeschlossen. Am Termin selbst muss die Synchronisation einen m\"oglichen Treffer ber\"ucksichtigen.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_10_4}}
 \label{sol:II_10_4}
 \begin{enumerate}[label=\alph*)]
-  \item F\"ur $P = 4$ LPs betr\"agt die Rechenzeit pro LP $25\,000 \cdot 2\,\mu\mathrm{s} = 0{,}05\,\unit{s}$. Hinzu kommen $\frac{25\,000}{k}$ Synchronisationsschritte je $12\,\mu\mathrm{s}$, also Gesamtlaufzeit
+  \item F\"ur $P = 4$ LPs betr\"agt die Rechenzeit pro LP $25\,000 \cdot 2\,\mu\mathrm{s} = 0{,}05\,\unit{s}$. Fasst man die Anzahl der Bl\"ocke als kontinuierliche Gr\"o{\ss}e auf, kommen $\frac{25\,000}{k}$ Synchronisationsschritte je $12\,\mu\mathrm{s}$ hinzu. Damit ergibt sich die Laufzeit
   \[
-    T_4(k) = 0{,}05 + \frac{25\,000}{k} \cdot 12\cdot 10^{-6} = 0{,}05 + \frac{0{,}30}{k}\,\unit{s}.
+    T_4(k) \approx \left(0{,}05 + \frac{25\,000}{k} \cdot 12\cdot 10^{-6}\right)\unit{s} = \left(0{,}05 + \frac{0{,}30}{k}\right)\unit{s}.
   \]
-  F\"ur einen positiven Speedup $S_4 = T_1 / T_4 > 1$ mit $T_1 = 0{,}20\,\unit{s}$ muss gelten:
+  Im kontinuierlichen Kostenmodell verlangt $S_4=T_1/T_4>1$ bei $T_1=0{,}20\,\unit{s}$ die Bedingung
   \[
     0{,}05 + \frac{0{,}30}{k} < 0{,}20 \quad\Longleftrightarrow\quad \frac{0{,}30}{k} < 0{,}15 \quad\Longleftrightarrow\quad k > 2.
   \]
-  Ab mindestens $k_{\min} = 3$ lokalen Ereignissen pro Synchronisationsschritt entsteht \"uberhaupt ein Netto-Gewinn (w\"ahrend f\"ur $k = 1$, also feink\"ornige Synchronisation nach jedem einzelnen Ereignis, $T_4(1) = 0{,}35\,\unit{s} > 0{,}20\,\unit{s}$ ein negativer Speedup $S_4 = 0{,}571$ entsteht).
-  \item Im C19R-Grundwasserversuch schneiden sich $P$ LPs im feink\"ornigen Message-Passing durch Latenz und Rollback-Kaskaden selbst ab. Sobald die Ereigniskosten pro Partition unterhalb der IPC-Latenz liegen oder wenige aktive Zellen die Front dominieren (sp\"arliche Aktivit\"at), ist es schneller, Teilgebiete zu gr\"o{\ss}eren LPs zu b\"undeln (um $k \gg k_{\min}$ zu erzwingen), das Modell im gemeinsamen Adressraum mit \texttt{HierarchicalCalendar} oder speziellem Lookahead ohne Rollbacks abzuarbeiten.
+  Bei Synchronisation nach jedem vollen Block sind es genau $\lfloor25\,000/k\rfloor$ Synchronisationen. Auch damit liegt bei $k=2$ Gleichstand vor. Ab $k_{\min}=3$ entsteht ein Zeitgewinn. Bei $k=1$ ergibt $T_4=0{,}35\,\unit{s}$ eine Verlangsamung ($S_4\approx0{,}571$).
+  \item Im C19R-Nennfall ben\"otigte der konservative Lauf mit acht LPs im Median $383{,}7\,\unit{ms}$, der optimistische $501{,}3\,\unit{ms}$ bei $2284$ Rollbacks. Mit einem LP war die Reihenfolge umgekehrt ($37{,}6$ gegen $26{,}2\,\unit{ms}$). Der Verzicht auf Spekulation lohnt sich, wenn eingesparte R\"ucksetzungen und Mehrarbeit die zus\"atzliche Wartezeit \"uberwiegen. Eine B\"undelung hilft, wenn sie mehr Kommunikations- und Synchronisationszeit spart, als durch geringere Parallelit\"at und ungleiche Last verloren geht. Entscheidend ist die gemessene Laufzeit bei gleichen Ergebnissen.
 \end{enumerate}
 
 % ==========================================================================
@@ -363,7 +363,7 @@ Die neun D2Q9-Richtungen besitzen $w_0 = 4/9$ ($\vec{c}_0 = (0,0)$), die vier Ac
   \[
     T = \frac{t^* \, L}{U_L} = \frac{40 \cdot 256}{0{,}05} = 204\,800 \text{ Zeitschritte}.
   \]
-  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: geringe Reserve zur BGK-Grenze, Stabilit\"at im konkreten Lauf pr\"ufen) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Eine Vergr\"o{\ss}erung von $L$ hingegen hebt $\nuL = U_L L / \mathrm{Re}$ an und verbessert sowohl Stabilit\"at als auch r\"aumliche Grenzschichtaufl\"osung.
+  \item W\"urde man $U_L$ weiter absenken (z.\,B.\ um das $10$-Fache auf $0{,}005$), n\"ahme $\nuL$ noch weiter ab ($\tauL \to 0{,}5012$: geringe Reserve zur BGK-Grenze, Stabilit\"at im konkreten Lauf pr\"ufen) und die Schrittzahl $T \propto 1/U_L$ stiege auf \"uber zwei Millionen Schritte. Ein gr\"o{\ss}eres $L$ erh\"oht bei festem $U_L$ und gleicher Reynolds-Zahl die Gitterviskosit\"at $\nuL=U_L L/\mathrm{Re}$. Die Reserve $\tauL-0{,}5$ w\"achst und die Grenzschicht wird feiner aufgel\"ost. Das allein garantiert keinen stabilen Lauf.
 \end{enumerate}
 
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_3}}
@@ -387,14 +387,14 @@ An der ruhenden Westwand ($x = 0$, $u_x = u_y = 0$) sind nach dem Streaming $f_0
 \subsection*{L\"osung zu Aufgabe~\ref{ex:II_11_4}}
 \label{sol:II_11_4}
 \begin{enumerate}[label=\alph*)]
-  \item In Schritt~1/2 des Algorithmus~\ref{alg:II_11_d2q9_step} gilt in jeder Zelle $\sum_{k=0}^{8} \fpost{k} = \sum_{k=0}^{8} f_k$, da das BGK-Gleichgewicht die Masse punktweise erh\"alt ($\sum_k \feq{k} = \rho$). Beim anschlie{\ss}enden Streaming wird jede Population $\fpost{k}(x,y)$ eins zu eins in einen Nachbarknoten (Index $(nx, ny)$ im Inneren) oder per Bounce-Back zur\"uck in dieselbe Zelle $(x,y)$ auf $k_{\mathrm{opp}}$ geschrieben. Bei ruhenden W\"anden ($u_w = 0$) ist das eine exakte Bijektion auf der Menge aller $9 N^2$ Populationen; die Gesamtmasse bleibt bis auf Maschinenrundung exakt konstant ($\Delta M \sim 10^{-14}$).
+  \item In Schritt~1/2 des Algorithmus~\ref{alg:II_11_d2q9_step} gilt in jeder Zelle $\sum_{k=0}^{8} \fpost{k} = \sum_{k=0}^{8} f_k$, da das BGK-Gleichgewicht die Masse punktweise erh\"alt ($\sum_k \feq{k} = \rho$). Beim anschlie{\ss}enden Streaming wird jede Population $\fpost{k}(x,y)$ eins zu eins in einen Nachbarknoten (Index $(nx, ny)$ im Inneren) oder per Bounce-Back zur\"uck in dieselbe Zelle $(x,y)$ auf $k_{\mathrm{opp}}$ geschrieben. Bei ruhenden W\"anden ($u_w = 0$) ist das eine exakte Bijektion auf der Menge aller $9 N^2$ Populationen. In exakter Arithmetik bleibt die Gesamtmasse konstant. Bei Gleitkommarechnung h\"angt der absolute Bilanzfehler unter anderem von der Massenskala, der Gittergr\"o{\ss}e, der Summationsreihenfolge und der Zahl der Schritte ab.
   \item Am bewegten Deckel ($ny = N$) treten aus jeder Randzelle $(x, N-1)$ die Populationen $k \in \{2, 5, 6\}$ aus und erhalten die Ladd-Korrektur $-6 w_k \rho\, c_{kx} u_{\mathrm{lid}}$:
   \[
     \Delta M_{\mathrm{Zelle}}(x, N-1)
     = -\bigl(6 w_2 \rho (0) + 6 w_5 \rho (+1) + 6 w_6 \rho (-1)\bigr)\,u_{\mathrm{lid}}
     = -6\rho u_{\mathrm{lid}}\left(\frac{1}{36} - \frac{1}{36}\right) = 0.
   \]
-  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0, N-1)$ verlassen $k=5$ ($ny=N$), $k=2$ ($ny=N$) und $k=6$ (\mbox{$nx=-1$} \emph{und} \mbox{$ny=N$}), sowie an der Seitenwand $k=3$ (\mbox{$nx=-1$}) das Gebiet. Nur wenn die linke/rechte Ecke entweder den Seitenwand-Anteil ($u_w=0$) oder konsequent genau die Deckel-Korrektur f\"ur beide diagonalen Deckelaustritte $k \in \{5, 6\}$ symmetrisch anwendet ($c_{5x} + c_{6x} = 0$, also kein einseitiges Abschneiden von $k=6$ links bzw.\ $k=5$ rechts!), bleibt die Summe der Ladd-Terme auch in den zwei Eckzellen exakt null.
+  \emph{Zusatzbedingung an den Ecken:} In der linken oberen Ecke $(0,N-1)$ kreuzen $k\in\{2,5,6\}$ den Deckel ($ny=N$). Bei $k=6$ liegt das Ziel zugleich links au{\ss}erhalb des Gitters. $k\in\{3,7\}$ kreuzen allein die linke Seitenwand ($nx=-1$); f\"ur $k=7$ gilt $ny=N-2$. In der C++-Skizze entscheidet $ny=N$ \"uber die Ladd-Korrektur. Damit kompensieren sich auch in den Ecken die Beitr\"age der beiden Deckeldiagonalen $k=5,6$; f\"ur die reinen Seitenwandaustritte bleibt es bei der Reflexion. Bei einer ruhenden Eckkonvention entfallen beide Deckelkorrekturen. Das einseitige Weglassen von $k=6$ links oder $k=5$ rechts zerst\"ort den Ausgleich.
 \end{enumerate}
 
 % ==========================================================================
@@ -470,6 +470,6 @@ Mit $T(1) = 1{,}20\,\mathrm{s}$ und \glref{eq:II_12_strong}, \glref{eq:II_12_kar
     \item Bei $m\times m$ Kacheln z\"ahlen wir horizontale und vertikale Linien. Eine Diagonalbewegung \"uber einen inneren Kreuzungspunkt erreicht den diagonalen Zielrang in einem einzigen Transfer. Subtrahiert man die Doppelz\"ahlungen, erh\"alt man $T=4(m-1)(3N-2)-4(m-1)^2=4(m-1)(3N-m-1)$.
     \item F\"ur $p=m^2$ folgt $S-T=6N(m-1)^2$. Schon bei $N=12$, $p=4$ erh\"alt man $204$ gegen\"uber $132$ Populationen pro Schritt. Die Zahl ungeordneter Rangpaare betr\"agt $p-1$ bei Streifen und $2m(m-1)+2(m-1)^2$ bei quadratischer Kachelung.
   \end{itemize}
-  \item Auf dem $257\times257$-Gitter senden acht Streifen $10\,766$ Populationen zwischen sieben Rangpaaren. Beim $2\times4$-Raster sind es $6140$ zwischen sechzehn Paaren. Z\"ahlt man Hin- und R\"uckrichtung einzeln, ergeben sich $14$ und $32$ gerichtete Beziehungen. Das kleinere Volumen spart \"Ubertragungsarbeit. Zus\"atzliche Nachrichten und das Packen verstreuter Randwerte kosten Zeit. Ihre Beitr\"age m\"ussen separat gemessen werden.
+  \item Auf dem $257\times257$-Gitter senden acht Streifen $10\,766$ Populationen zwischen sieben Rangpaaren. Beim $2\times4$-Raster sind es $6140$ zwischen sechzehn Paaren. Damit stehen $14$ gerichteten Beziehungen $32$ gegen\"uber. Bei hoher Latenz kann der Aufwand f\"ur zus\"atzliche Nachbarn den Volumenvorteil aufzehren. Zeilen- und Spaltenstreifen haben dagegen dieselbe Nutzlast und Paarzahl. Ganze Zeilen k\"onnten die innere Schleife beschleunigen. Messen Sie bei gleicher Prozessbindung Rechenschleife, Packen und Austausch getrennt und vergleichen Sie die Cache-Fehlzugriffe je Gitterpunkt.
 \end{enumerate}
 \endgroup

@@ -16,7 +16,7 @@ Eine gro{\ss}e DEVS- oder QSS-Simulation verwaltet Zehntausende geplanter Ereign
 \noindent
 In den Kapiteln~\ref{ch:II_6} bis~\ref{ch:II_8} haben wir gesehen, wie atomare DEVS-\allowbreak Mo\-del\-le und QSS-\allowbreak Kom\-po\-nen\-ten ihre n\"achsten F\"alligkeitstermine vorhersagen. In portablen Prototypen (wie der dichten Minimumsuche in \texttt{qss.py}) bestimmt eine einfache Schleife den fr\"uhesten Termin in $\Theta(d)$ Zeit. Bei $d = 65\,025$ Gitterpunkten wird diese Suche selbst zu einem Engpass. In einer produktiven Ereignissimulation verwaltet daher eine spezialisierte Priorit\"atswarteschlange --- der \emph{Ereigniskalender} (\emph{Future Event List}, FEL) --- alle aktiven Termine.
 
-Dieses Kapitel untersucht alle sieben im Modul \texttt{nsa\_devs/calendars.py} und im C++20-Kernel \texttt{argesim\_benchmarks/kernels/calendar\_bench.cpp} implementierten Kalenderarchitekturen: den versionierten bin\"aren Heap, den intrusiven indizierten Heap, den $d$-\"aren Heap ($d = 4$), Browns \texttt{CalendarQueue}, die dreistufige \texttt{LadderQueue}, den fest begrenzten \texttt{BucketCalendar} sowie den zweistufigen hierarchischen Kalender (\texttt{HierarchicalCalendar} bzw.\ \texttt{PartitionedCalendar}). Wir leiten ihre asymptotischen Kostenformeln her, diskutieren Cache-Verhalten und \emph{Lazy Cancellation}, rechnen konkrete Heap- und Bucket-Abl\"aufe von Hand durch und vergleichen alle sieben Datenstrukturen anhand unserer realen M3-Benchmarks in Python und C++20.
+Dieses Kapitel untersucht alle sieben im Modul \texttt{nsa\_devs/calendars.py} und im C++20-Kernel \texttt{argesim\_benchmarks/kernels/calendar\_bench.cpp} implementierten Kalenderarchitekturen: den versionierten bin\"aren Heap, den intrusiven indizierten Heap, den $d$-\"aren Heap ($d = 4$), Browns \texttt{CalendarQueue}, die dreistufige \texttt{LadderQueue}, den fest begrenzten \texttt{BucketCalendar} sowie den zweistufigen \texttt{HierarchicalCalendar} mit Zeitepochen. Die Modellpartitionen des \texttt{PartitionedCalendar} dienen als gesonderter Vergleich. Wir leiten asymptotische Kostenformeln her, diskutieren Cache-Verhalten und \emph{Lazy Cancellation}, rechnen konkrete Heap- und Bucket-Abl\"aufe von Hand durch und vergleichen die sieben Datenstrukturen anhand unserer realen M3-Benchmarks in Python und C++20.
 
 % =============================================================================
 \section{Schnittstellenvertrag und Komplexit\"atsanalyse der Kalenderarbeit}
@@ -29,6 +29,15 @@ Ein Ereigniskalender muss unabh\"angig von seiner internen Speicherstruktur eine
   \label{eq:II_9_sort_key}
 \end{equation}
 Bei exakt gleicher physikalischer Zeit und gleichem Mikroschritt entscheidet die ganzzahlige Priorit\"at; bei identischer Priorit\"at erzwingt der streng monoton wachsende Einf\"ugez\"ahler \texttt{sequence} eine vollst\"andig deterministische FIFO-Reihenfolge. Zus\"atzlich unterst\"utzt jede Operation ein eindeutiges Handle (\texttt{CalendarEntry}), \"uber das Eintr\"age idempotent storniert (\texttt{cancel}) oder neu terminiert (\texttt{reschedule}) werden k\"onnen.
+
+F\"ur \texttt{HyperTime} ist das Paar aus rationaler Makrozeit
+und ganzzahligem Mikroschritt lexikographisch geordnet.
+\texttt{after\_epsilon()} erh\"oht nur den Mikroschritt. Damit gilt
+$(1,0)<(1,1)<(1{,}01,0)$. Ein Mikroschritt ist keine kleine
+Gleitkommazahl, die der physikalischen Zeit hinzuaddiert wird.
+Der Scheduler weist Termine vor seiner aktuellen Zeit zur\"uck.
+Ein stornierter Eintrag kann physisch im Kalender bleiben, darf
+aber keinen Callback mehr ausl\"osen.
 
 \subsection{Gesamtkosten eines QSS-Ereignisbeutels}
 
@@ -53,7 +62,7 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
 \begin{table}[!htbp]
   \centering
   \small
-  \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $P$: Partitionen).}
+  \caption{Asymptotische Komplexit\"at und Speicherverhalten der sieben Kalenderarchitekturen ($N$: aktive Ereignisse, $M$: physische Eintr\"age inkl.\ Tombstones, $B$: Bucket-Zahl, $E$: Eintr\"age im Epochen-Heap, $M_e$: Ereignisse im lokalen Heap der Epoche $e$).}
   \label{tab:II_9_calendars}
   \begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}X@{}}
     \toprule
@@ -61,11 +70,11 @@ Wichtig f\"ur die Einzeloperation: Ein einzelnes logisches \texttt{pop} ist im W
     \midrule
     \texttt{BinaryHeapCalendar} (Versionierung) & $O(\log M)$ (+ $z$ Stale-Skips) & $O(1)$ / $O(\log M)$ + Tombstone & Amortisiert bei $M > \max(64,\, 2N + 32)$-Kompaktifizierung; Einzel-\texttt{pop} nicht $O(\log N)$ bei $z$ Stale-K\"opfen. \\
     \texttt{IndexedHeapCalendar} (intrusiv, $d=2$) & $O(\log N)$ & $O(\log N)$ in-place & Null veraltete Eintr\"age (\texttt{stale\_skips = 0}); ben\"otigt Positions-Index. \\
-    \texttt{DaryHeapCalendar} (intrusiv, $d=4$) & $O(\log_d N)$ / $O(d\log_d N)$ & $O(d\log_d N)$ in-place & Halbe Baumh\"ohe gegen\"uber $d=2$; bei festem $d$ logarithmisch, vorteilhaft bei kompakter Cache-Nutzung. \\
-    \texttt{CalendarQueue} (Brown 1988) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Bucket-Heap $O(\log K)$ & Zyklischer Zeitring; bei $K$ geballten/gleichen Zeiten $O(\log K)$ im Bucket, sonst $O(N)$-Resizes. \\
+    \texttt{DaryHeapCalendar} (intrusiv, $d=4$) & $O(\log_d N)$ / $O(d\log_d N)$ & $O(d\log_d N)$ in-place & K\"urzere maximale Aufstiegswege bei $d=4$ m\"oglich. \\
+    \texttt{CalendarQueue} (Brown 1988) & amort.\ $O(1)$ (beschr.\ Belegung, kurze Scans) & $O(1)$ + Bucket-Heap $O(\log K)$ & Bei $K$ Eintr\"agen im Fach kostet eine Entnahme $O(\log K)$. Beim Neuaufbau kann die Heap-Arbeit bis auf $\Theta(N\log N)$ steigen. \\
     \texttt{LadderQueue} (Tang et al.\ 2005) & amort.\ $O(1)$ (beschr.\ Belegung) & $O(1)$ + Tombstones & 3 Ebenen (\texttt{Top}/\texttt{Rungs}/\texttt{Bottom}); keine globalen Resizes, aber $O(\log K)$ bei $K$ zeitgleichen Eintr\"agen im Bucket. \\
     \texttt{BucketCalendar} (fester Horizont) & $O(1)$ (beschr.\ Bucket-Belegung, kurze Scans) & $O(1)$ + Tombstones & Direktindizierung auf $[t_0, t_0+Bw)$ plus Under-/Overflow-Heaps. \\
-    \texttt{HierarchicalCalendar} ($P$ Partitionen) & $O(\log M_p + \log P)$ & $O(\log M_p)$ lokal, Verzeichnis $O(\log P)$ & Verzeichnis-Update entf\"allt, wenn Partitionsminimum stabil bleibt. \\
+    \texttt{HierarchicalCalendar} (Zeitepochen) & $O(\log M_e)$ lokal; $O(\log E)$ je eingef\"ugter oder entfernter Epochen-ID & $O(\log M_e)$ lokal; bei Epochenwechsel ggf.\ neuer Epochen-Eintrag & Oberer Heap ordnet Epochen-IDs. Leere Epochen werden am Kopf bei \texttt{peek}/\texttt{pop} verworfen. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -78,28 +87,44 @@ Der klassische bin\"are Min-Heap speichert Knoten in einem kompakten Array (Inde
 
 \texttt{IndexedHeapCalendar} (intrusiv) vermeidet \emph{jede} Speicherung veralteter Kopien, indem er eine Positionsabbildung \texttt{\_pos} vom Objekt-Handle auf den aktuellen Array-Index pflegt. Bei jedem Tausch in \texttt{sift\_up} oder \texttt{sift\_down} werden beide Eintr\"age in \texttt{\_pos} mitgef\"uhrt. Dadurch werden \texttt{cancel} (Ersetzen durch letztes Array-Element, danach \texttt{sift\_up} + \texttt{sift\_down}) und \texttt{reschedule} echte In-Place-Operationen in $O(\log N)$ Zeit mit konstantem Speicherbedarf von genau $N$ Knoten (\texttt{stale\_skips = 0}).
 
-Beim \textbf{$d$-\"aren Heap} besitzt jeder Knoten bis zu $d$ Kinder an den Indizes $d\cdot i + 1, \dots, d\cdot i + d$ und den Elternknoten $\lfloor (i-1)/d \rfloor$. F\"ur $d = 4$ halbiert sich die Baumtiefe auf $\log_4 N = \frac{1}{2}\log_2 N$:
+Beim \textbf{$d$-\"aren Heap} besitzt jeder Knoten bis zu $d$ Kinder an den Indizes $d\cdot i + 1, \dots, d\cdot i + d$ und den Elternknoten $\lfloor (i-1)/d \rfloor$. Die maximale Tiefe bei $N \ge 1$ Knoten betr\"agt h\"ochstens $\lceil\log_d N\rceil$. Gegen\"uber $d=2$ kann $d=4$ die maximale Tiefe verringern.
 \begin{itemize}
-  \item \texttt{sift\_up} (wichtig beim \texttt{push} und Vorziehen von Ereignissen) halbiert die Anzahl der Vergleiche und Speicherzugriffe!
-  \item \texttt{sift\_down} pr\"uft zwar $d$ Geschwisterkinder pro Ebene statt $2$, erfordert also $O(d\log_d N)$ Vergleiche (f\"ur festes $d$ weiterhin logarithmisch); liegen diese $4$ benachbarten Slots in C++20 jedoch in derselben $64\;\mathrm{B}$-Cache-Line, fallen h\"aufig (ohne unbedingte Garantie bei gr\"o{\ss}eren Eintr\"agen) weniger Hauptspeicher-Latenzen an.
+  \item \texttt{sift\_up} (wichtig beim \texttt{push} und Vorziehen von Ereignissen) vergleicht pro Aufstiegsstufe einmal mit dem Elternknoten. Steht der neue Schl\"ussel bereits in der richtigen Reihenfolge zum Elternknoten, gen\"ugt bei beiden Verzweigungen ein Vergleich ohne Tausch.
+  \item \texttt{sift\_down} pr\"uft bis zu $d$ Geschwisterkinder pro Ebene und ben\"otigt daher $O(d\log_d N)$ Vergleiche (f\"ur festes $d$ weiterhin logarithmisch). Im C++20-Kernel liegen die Handles der Geschwister in benachbarten Heap-Slots. Schl\"usselvergleiche greifen \"uber diese Handles auf ein separates Knotenarray zu.
 \end{itemize}
 
 \subsection{\texttt{CalendarQueue} nach Brown und dynamische Varianten}
 
-Die \emph{Calendar Queue} nach Brown \cite{brown1988calendar} ahmt einen Schreibtischkalender mit $\nbuckets$ zyklischen Zeitf\"achern der Breite $\calwidth$ nach. Ein Ereignis zur Zeit $t$ f\"allt in die Epoche $\calepoch(t) = \lfloor t / \calwidth \rfloor$ und damit in den Ring-Bucket $\calepoch(t) \bmod \nbuckets$.
+Die \emph{Calendar Queue} nach Brown \cite{brown1988calendar} ahmt einen Schreibtischkalender mit $\nbuckets$ zyklischen Zeitf\"achern der Breite $\calwidth$ nach. Im idealisierten Modell liegt die Zeit $t$ in der Epoche $\calepoch(t)=\lfloor t/\calwidth\rfloor$ und damit im Fach $\calepoch(t)\bmod\nbuckets$. Wie die Python-Implementierung die Epoche f\"ur sehr gro{\ss}e oder nahe beieinanderliegende Zeiten bestimmt, zeigt \algref{alg:II_9_calendar_resize}.
 \begin{itemize}
   \item Sind die Ereignisse gleichm\"a{\ss}ig mit beschr\"ankter Belegung ($\approx 1$ bzw.\ $O(1)$ pro Bucket) und ohne lange leere Epochen-Scans verteilt, treffen \texttt{push} und \texttt{pop} ihr Fach in $O(1)$.
-  \item Bei Abweichungen ($N > 2\nbuckets$ oder $N < \nbuckets/2$) verdoppelt bzw.\ halbiert \texttt{CalendarQueue} die Bucket-Zahl und sch\"atzt $\calwidth$ neu aus den mittleren Abst\"anden der n\"achsten $25$ Ereignisse (wobei Ausrei{\ss}er $> 3\times$ Mittelwert gefiltert werden, vgl.\ Dynamic Calendar Queue nach Oh und Ahn \cite{oh1999dcq} sowie \algref{alg:II_9_calendar_resize}).
-  \item \textbf{Die Gefahr bei multimodalen oder QSS-Verteilungen:} Springt der Zeitma{\ss}stab durch einen Quellsprung oder liegen viele Ereignisse auf einer Epoche und ein einzelnes weit in der Zukunft, scannt \texttt{\_find\_next\_slot} bis zu $\nbuckets$ leere F\"acher oder l\"ost ganze Serien von $O(N)$-Rehashes (\texttt{resizes}) aus. Zudem landen bei ung\"unstiger Fachbreite oder $K$ zeitgleichen Ereignissen alle $K$ Eintr\"age im selben Bucket; da jeder Bucket als eigener Min-Heap verwaltet wird, skaliert das Herausziehen aus diesem Bucket dann mit $O(\log K)$ statt $O(1)$.
+  \item \"Ubersteigt $N$ beim Einf\"ugen $2\nbuckets$, verdoppelt Python die Fachzahl bis zur Obergrenze. Sinkt $N$ beim Entfernen auf $0<N<\nbuckets/2$, halbiert es die Fachzahl bis zur Untergrenze. Auch eine Bereinigung veralteter Eintr\"age kann einen Neuaufbau ausl\"osen. Die Breite wird dabei neu gesch\"atzt (vgl.\ Oh und Ahn \cite{oh1999dcq}).
+  \item \textbf{Schiefe Verteilungen.} Viele gleichzeitige Ereignisse sammeln sich in einem Fach. Eine Entnahme aus dessen Heap kostet bei $K$ Eintr\"agen $O(\log K)$. Vor einem weit entfernten Ereignis kann der Suchzeiger bis zu $\nbuckets$ leere F\"acher durchlaufen. Dann vergleicht Python die verbleibenden Fachminima direkt. Die Suche selbst \"andert die Fachzahl nicht.
 \end{itemize}
+
+\noindent\textbf{Was kostet der Neuaufbau?}
+Liegt die Liste der $N$ aktiven Eintr\"age schon vor, kosten das Anlegen
+der $\nbuckets'$ neuen F\"acher und das Verteilen bei beschr\"ankter
+Belegung $O(\nbuckets'+N)$. Wir setzen konstante Kosten f\"ur
+Zeitprojektion, Schl\"usselvergleich und Speicherzugriff voraus.
+Python f\"ugt die Eintr\"age einzeln mit \texttt{heappush} ein.
+Enth\"alt Fach $i$ danach $k_i$ Eintr\"age, so kostet der Aufbau insgesamt
+$O(\nbuckets'+N+\sum_{i:k_i>0} k_i\log k_i)$.
+Hinzu kommen das Durchlaufen des alten W\"orterbuchs f\"ur die Liste
+und das Freigeben der alten F\"acher samt veralteten Eintr\"agen.
+Bei gleicher Zeit und streng fallenden Priorit\"atswerten steigt der
+$j$-te Eintrag bis zur Wurzel des einzigen belegten Heaps auf.
+F\"ur neun Eintr\"age sind das $\sum_{j=1}^9\lfloor\log_2 j\rfloor=16$
+Vergleiche, allgemein $\Theta(N\log N)$.
+Ein gruppenweiser Aufbau mit \texttt{heapify} h\"atte andere Kosten.
 
 \subsection{\texttt{LadderQueue} nach Tang, Goh und Thng}
 
 Um die teuren globalen Umverteilungen der Calendar Queue zu vermeiden, f\"uhrten Tang, Goh und Thng \cite{tang2005ladder} die dreistufige \emph{Ladder Queue} (\algref{alg:II_9_ladder_rung}) ein:
 \begin{enumerate}
-  \item \textbf{\texttt{Top}:} Ein unsortierter \"Uberlaufbereich nimmt sp\"ate Ereignisse oberhalb des aktuellen Horizonts \texttt{\_top\_start} in $O(1)$ auf.
-  \item \textbf{\texttt{Rungs} (Leitersprossen):} Eine Hierarchie lokaler Bucket-Arrays zerlegt nur das jeweils aktuell anstehende Zeitfenster rekursiv feiner, sobald ein Bucket mehr als \texttt{threshold} (Standard $32$) Ereignisse enth\"alt (begrenzt durch \texttt{max\_rungs = 8}).
-  \item \textbf{\texttt{Bottom}:} Der n\"achste nichtleere Bucket mit h\"ochstens \texttt{threshold} Eintr\"agen (oder ungespaltenen zeitgleichen Eintr\"agen) wird in einen kleinen lokalen Min-Heap umgewandelt, aus dem \texttt{pop} bei beschr\"ankter Bucket-Gr\"o{\ss}e in $O(1)$ bedient.
+  \item \textbf{\texttt{Top}:} Ein unsortierter Bereich nimmt bei aktiver Sprosse Ereignisse ab der Grenze \texttt{\_top\_start} in amortisiert konstanter Zeit auf.
+  \item \textbf{\texttt{Rungs} (Leitersprossen):} \"Ubersteigt die Zahl der lebenden Eintr\"age beim Nachf\"ullen die Schwelle \texttt{threshold} (Standard $32$), kann eine feinere Sprosse das Fach aufteilen. Das erfordert eine positive Fachbreite und freie Tiefe (Standard \texttt{max\_rungs = 8}).
+  \item \textbf{\texttt{Bottom}:} Kleine Gruppen gelangen direkt in den lokalen Min-Heap. Auch gr\"o{\ss}ere Gruppen bleiben dort, wenn sich keine weitere Sprosse bilden l\"asst. Neue Eintr\"age k\"onnen den Heap nach dem Nachf\"ullen vergr\"o{\ss}ern.
 \end{enumerate}
 Unter einem positiven endlichen mittleren Priorit\"atszuwachs \emph{und beschr\"ankter Bucket-Belegung (keine geballten Mehrfach-Gleichzeiten)} erreicht die \texttt{LadderQueue} amortisiertes $O(1)$ ohne globale Neu-Hashings der gesamten Ereignismenge; fallen dagegen $K$ zeitgleiche Ereignisse unter lokaler Verfeinerung untrennbar in denselben Bucket, skaliert der Zugriff im Bucket-Min-Heap weiterhin mit $O(\log K)$.
 
@@ -107,26 +132,28 @@ Unter einem positiven endlichen mittleren Priorit\"atszuwachs \emph{und beschr\"
 
 Der \textbf{\texttt{BucketCalendar}} verzichtet auf zyklisches Wrap-Around und teilt ein bekanntes Simulationsfenster $[t_{\mathrm{start}},\, t_{\mathrm{start}} + \nbuckets\calwidth)$ in $\nbuckets$ feste F\"acher; Ereignisse vor oder nach dem Fenster landen in einem \texttt{underflow}- bzw.\ \texttt{overflow}-Min-Heap. Dies ist besonders schnell, wenn der Zeithorizont (wie in einem begrenzten PDES-Fenster) vorab bekannt ist.
 
-Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} gruppiert nach Epochen-IDs in einem oberen Heap, w\"ahrend der zweistufige \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py} die Ereignisse auf $P$ Modellpartitionen aufteilt: Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$, w\"ahrend ein versioniertes oberes Verzeichnis genau ein g\"ultiges Minimum je aktiver Partition f\"uhrt. \"Andert ein lokales Ereignis in \texttt{PartitionedCalendar} das Partitionsminimum nicht, entf\"allt jeder Zugriff auf das Verzeichnis; andernfalls betragen die Verzeichniskosten amortisiert $O(k\log(2+P))$ f\"ur $k$ ge\"anderte Minima (exklusive gestaffelter Stale-Verzeichnis-Pops/Rebuilds).
+Der \textbf{\texttt{HierarchicalCalendar}} in \texttt{nsa\_devs/calendars.py} ordnet Ereignisse nach ihrer Makrozeit festen Epochen zu. Der obere Heap speichert die Epochen-IDs, der indizierte Heap jeder Epoche ordnet die vollst\"andigen Ereignisschl\"ussel. Das Einf\"ugen in eine vorhandene Epoche \"andert nur ihren lokalen Heap, auch wenn dabei ein neues lokales Minimum entsteht. \texttt{peek} und \texttt{pop} entfernen bei Bedarf verwaiste IDs am oberen Kopf, bevor sie den lokalen Heap der ersten belegten Epoche lesen.
+
+Der \textbf{\texttt{PartitionedCalendar}} in \texttt{argesim\_\allowbreak benchmarks/\allowbreak qss\_\allowbreak pdes\_\allowbreak calendar.py} teilt die Ereignisse auf $P$ Modellpartitionen auf. Jede Partition pflegt einen lokalen Heap der Gr\"o{\ss}e $M_p$. Ein versioniertes oberes Verzeichnis f\"uhrt ein g\"ultiges Minimum je aktiver Partition. Bei stabilem Partitionsminimum ist kein Update dieses Verzeichnisses n\"otig. F\"ur $k$ ge\"anderte Minima fallen im Kostenmodell $O(k\log(2+P))$ an, zu denen das Verwerfen veralteter Eintr\"age und Rebuilds hinzukommen.
 
 % =============================================================================
 \section{Geometrische Anschauung und Laufzeitvergleich}
 \label{sec:II_9_geometrie}
 % =============================================================================
 
-\abbref{fig:II_09} offenbart eine fundamentale Lektion f\"ur die Algorithmuswahl zwischen Hochsprache und Systemprogrammierung: In reinem Python (Teilbild~A) dominiert die Interpreter- und \texttt{dict}-Lookup-Latenz, sodass \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$) dank minimaler Python-Vergleiche f\"uhren, w\"ahrend \texttt{IndexedHeapCalendar} ($24{,}49\,\mathrm{kOps/s}$) durch das Nachf\"uhren von \texttt{\_pos[id(entry)]} bei jedem Swap gebremst wird. In kompiliertem C++20 mit \texttt{-O2} (Teilbild~B) dreht sich dieses Bild bei dem h\"oheren Reschedule-Anteil: Hier besitzt der intrusive \texttt{DaryHeap4} gar keinen Python-Lookup, sondern direkte Array-Indizes, erzwingt $0$ Tombstone-Skips und nutzt mit $4$ Kindern pro Cache-Line die Hardware-Hierarchie optimal aus --- was ihn mit $7{,}954\;\mathrm{M\,Ops/s}$ ($7\,953\,695\;\mathrm{Ops/s}$) und lediglich $5732\;\mathrm{KiB}$ RSS auf Platz~1 setzt.
+\abbref{fig:II_09} zeigt die M3-Rangfolge f\"ur zwei verschiedene Lastprofile. In Python (Teilbild~A) f\"uhren \texttt{LadderQueue} ($64{,}17\,\mathrm{kOps/s}$) und \texttt{BucketCalendar} ($51{,}12\,\mathrm{kOps/s}$). \texttt{IndexedHeapCalendar} erreicht $24{,}49\,\mathrm{kOps/s}$. Im C++20-Lauf mit \texttt{-O2} (Teilbild~B) f\"uhrt \texttt{DaryHeap4} mit $7\,953\,695\;\mathrm{Ops/s}$, $0$ Tombstone-Skips und $5732\;\mathrm{KiB}$ RSS. Bei Python kommt Implementierungsaufwand wie die Pflege von \texttt{\_pos[id(entry)]} beim Tausch als Einfluss infrage. In C++20 kann die Lokalit\"at der Zugriffe eine Rolle spielen, wobei der Heap Handles und das separate Knotenarray die Schl\"ussel speichert. M3 erfasst Gesamtzeiten und Operationsz\"ahler. Cache-Lokalit\"at wurde nicht gemessen.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=1.0\linewidth]{../../figures/band2/fig_II_09_scheduler_heap_calendar_ladder_v11.pdf}
-  \caption{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Cache-Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring mit Epochenpr\"ufung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}
+  \caption{Datenstrukturen und Operationen von Ereigniskalendern (\kapref{ch:II_9}). \textbf{A:}~Intrusiver Index-Heap und $4$-\"arer Heap (\texttt{DaryHeap4}). \textbf{B:}~\texttt{CalendarQueue} als zyklischer Ring im idealisierten Modell ohne Rundung und Epochenkappung. \textbf{C:}~\texttt{LadderQueue} mit dreistufiger Verfeinerung (Top, Rungs, Bottom) ohne globales Resizing.}
   \label{fig:II_09_schedulers_v11}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=1.0\linewidth]{../../figures/band2/fig_II_09_event_calendars.pdf}
-  \caption{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeap} durch Python-\texttt{dict}-Indexverwaltung langsamer als \texttt{BinaryHeap} ist. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}
+  \caption{Gemessener Durchsatz aller Ereigniskalender-Architekturen aus der M3-Benchmarkstudie (\texttt{m3\_perf\_scaling\_study.json}). \textbf{A:}~Alle $7$ reinen Python-Implementierungen aus \texttt{nsa\_devs/calendars.py} ($N = 3000$ gepushte, $2400$ entnommene, $600$ stornierte Ereignisse): Die \texttt{LadderQueue} f\"uhrt in Python mit $64{,}17\cdot 10^3\;\mathrm{Ops/s}$, w\"ahrend \texttt{IndexedHeapCalendar} weniger Durchsatz als \texttt{BinaryHeapCalendar} erreicht. \textbf{B:}~$5$ C++20-Implementierungen aus \texttt{calendar\_bench.cpp} ($N = 20\,000$ Ereignisse, $53\,333$ Operationen mit $3333$ Reschedules): In maschinennahem Code siegt der intrusive $4$-\"are Heap (\texttt{DaryHeap4}, $7{,}954\;\mathrm{M\,Ops/s}$) vor \texttt{BucketCalendar} und \texttt{IndexedHeap}, w\"ahrend \texttt{CalendarQueue} $19$ Resizes erleidet.}
   \label{fig:II_09}
 \end{figure}
 
@@ -161,7 +188,7 @@ Seien $\nbuckets = 4$ F\"acher mit Fachbreite $\calwidth = 0{,}5\,\unit{s}$ und 
 Man erkennt den entscheidenden Epochen-Check: In Bucket~$0$ liegen sowohl $0{,}1$ ($\calepoch = 0$) als auch $2{,}2$ ($\calepoch = 4$). Bei $\calepoch_{\mathrm{cur}} = 0$ wird $0{,}1$ sofort entnommen (da $\calepoch(0{,}1) \le 0$), danach r\"uckt der Zeiger \"uber Bucket~$1$ ($0{,}7$) und Bucket~$2$ ($1{,}3$) vor. In Bucket~$3$ (leer) springt $\calepoch_{\mathrm{cur}}$ auf $4$, findet in Bucket~$0$ jetzt $2{,}2$ mit $\calepoch = 4 \le 4$ und entnimmt es im zweiten Umlauf!
 
 \textbf{3. Sprossen-Aufspaltung (\emph{Rung Spawning}) in der \texttt{LadderQueue}:}
-Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;\; 0{,}9;\; 1{,}0;\; 4{,}0\}$ in \texttt{Top}. Beim ersten \texttt{pop()} bildet \texttt{\_refill\_bottom} Sprosse~$1$ auf $[\mathrm{lo}, \mathrm{hi}] = [0{,}1;\, 4{,}0]$ mit $\mathrm{span} = 3{,}9$, $\nbuckets = 6$ und Breite $\calwidth_1 = 3{,}9/(6-1) = 0{,}78$ (oberer Horizont $\mathrm{top\_start} = 0{,}1 + 6\cdot 0{,}78 = 4{,}78$). Bucket~$0$ ($[0{,}1;\, 0{,}88)$) enth\"alt drei Eintr\"age $\{0{,}1;\, 0{,}2;\, 0{,}8\} > \mathrm{threshold}$, Bucket~$1$ ($[0{,}88;\, 1{,}66)$) h\"alt $\{0{,}9;\, 1{,}0\}$ und Bucket~$5$ h\"alt $\{4{,}0\}$. Statt die fernen Eintr\"age anzufassen, teilt \texttt{LadderQueue} nur Bucket~$0$ in Sprosse~$2$ auf $[0{,}1;\, 0{,}8]$ mit $\nbuckets = \max(4, 3) = 4$ und $\calwidth_2 = 0{,}7/3 \approx 0{,}233333$: Sub-Bucket~$0$ ($[0{,}1;\, 0{,}3333)$) erh\"alt $\{0{,}1;\, 0{,}2\} \le 2$, wird direkt als \texttt{Bottom}-Min-Heap geordnet und liefert $0{,}1$ (w\"ahrend $\{4{,}0\}$ unangetastet auf Sprosse~$1$ verbleibt; $\mathrm{resizes} = 2$).
+Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;\; 0{,}9;\; 1{,}0;\; 4{,}0\}$ in \texttt{Top}. Beim ersten \texttt{pop()} bildet \texttt{\_refill\_bottom} Sprosse~$1$ auf $[\mathrm{lo}, \mathrm{hi}] = [0{,}1;\, 4{,}0]$ mit $\mathrm{span} = 3{,}9$, $\nbuckets = 6$ und Breite $\calwidth_1 = 3{,}9/(6-1) = 0{,}78$ (oberer Horizont $\mathrm{top\_start} \approx 4{,}78$). Bucket~$0$ ($[0{,}1;\, 0{,}88)$) enth\"alt drei Eintr\"age $\{0{,}1;\, 0{,}2;\, 0{,}8\}$. Damit ist $3 > \mathrm{threshold}$. Bucket~$1$ ($[0{,}88;\, 1{,}66)$) h\"alt $\{0{,}9;\, 1{,}0\}$ und Bucket~$5$ h\"alt $\{4{,}0\}$. Statt die fernen Eintr\"age anzufassen, teilt \texttt{LadderQueue} nur Bucket~$0$ in Sprosse~$2$ auf $[0{,}1;\, 0{,}8]$ mit $\nbuckets = \max(4, 3) = 4$ und $\calwidth_2 = 0{,}7/3 \approx 0{,}233333$: Sub-Bucket~$0$ ($[0{,}1;\, \tfrac{1}{3})$) erh\"alt $\{0{,}1;\, 0{,}2\}$. Diese beiden Eintr\"age erreichen genau die Schwelle. Ihre Gruppe wird direkt als \texttt{Bottom}-Min-Heap geordnet und liefert $0{,}1$ (w\"ahrend $\{4{,}0\}$ unangetastet auf Sprosse~$1$ verbleibt; $\mathrm{resizes} = 2$).
 \end{rechenbeispiel}
 
 \FloatBarrier
@@ -172,7 +199,7 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 
 \begin{algorithmus}[Intrusives In-Place-\texttt{reschedule} im $d$-\"aren Heap]
 \label{alg:II_9_dary}
-\textbf{Eingabe:} Heap-Array $\mathrm{heap}[0..N-1]$ von Handles, Positionsfeld $\mathrm{pos}[\cdot]$, Knotenhandle $h$, neue Zeit $t_{\mathrm{neu}}$, neue Priorit\"at $p_{\mathrm{neu}}$.
+\textbf{Eingabe:} Heap-Array $\mathrm{heap}[0..N-1]$ von Handles, Positionsfeld $\mathrm{pos}[\cdot]$, Knotenhandle $h$, neue Zeit $t_{\mathrm{neu}}$, neue Priorit\"at $p_{\mathrm{neu}}$. Der Verzweigungsgrad $d$ ist eine ganze Zahl ab zwei. Vergleiche im Min-Heap lexikographisch nach \texttt{HyperTime} (nichtnegative rationale Makrozeit, nichtnegativer ganzzahliger Mikroschritt), ganzzahliger Priorit\"at und Sequenznummer. \texttt{next\_seq()} liefert bei jedem Einf\"ugen oder Umplanen eine neue, streng gr\"o{\ss}ere Nummer.
 \begin{enumerate}
   \item \textbf{Validierung:} Pr\"ufe $\mathrm{pos}[h] \neq \bot$; falls ung\"ultig, wirf Fehler.
   \item \textbf{Schl\"ussel-Update:} Setze $\mathrm{node}[h].\mathrm{time} \leftarrow t_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{prio} \leftarrow p_{\mathrm{neu}}$, $\mathrm{node}[h].\mathrm{seq} \leftarrow \mathrm{next\_seq}()$.
@@ -181,29 +208,96 @@ Seien $\mathrm{threshold} = 2$ und sechs Zeitstempel $\{0{,}1;\; 0{,}2;\; 0{,}8;
 \end{enumerate}
 \end{algorithmus}
 
-\begin{algorithmus}[Breitensch\"atzung und Re-Sizing in \texttt{CalendarQueue}]
+\begin{algorithmus}[Breitensch\"atzung der Python-\texttt{CalendarQueue} beim Resize]
 \label{alg:II_9_calendar_resize}
-\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, neue Bucketzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ (nach $N > 2\nbuckets \Rightarrow 2\nbuckets$, $N < \nbuckets/2 \Rightarrow \nbuckets/2$ oder Tombstone-Kompaktifizierung).
+\textbf{Eingabe:} Aktive Eintr\"age $\mathcal{A}$ mit $\abs{\mathcal{A}} = N$, endliche bisherige Fachbreite $\calwidth>0$, neue Fachzahl $\nbuckets' \in [\nbuckets_{\min}, \nbuckets_{\max}]$ nach Verdoppeln, Halbieren oder Bereinigen bei gleicher Fachzahl. Verwende Zweierpotenzen ab zwei f\"ur Fachzahlen und Grenzen, standardm\"a{\ss}ig $B=8$ F\"acher mit Grenzen $4$ und $65536$. Verdopple nach Einf\"ugen nur bei $N>2B$ und $B<B_{\max}$. Halbiere nach Entnahme oder Absage nur bei $0<N<B/2$ und $B>B_{\min}$. Bei Umplanung oder Absage ohne Halbierung bereinige, wenn einschlie{\ss}lich veralteter Eintr\"age mehr als $2N+64$ Pl\"atze belegt sind. Jede Zeit ist ein lexikographisch geordnetes Paar aus nichtnegativer rationaler Makrozeit und nichtnegativem ganzzahligem Mikroschritt.
 \begin{enumerate}
-  \item \textbf{Stichprobe:} Extrahiere die $m = \min(N, 25)$ kleinsten Makrozeiten $t_{(0)} \le \dots \le t_{(m-1)}$ aus $\mathcal{A}$.
-  \item \textbf{Ausrei{\ss}er-Filter:} Bilde positive Abst\"ande $\mathcal{D} = \{d_k = t_{(k+1)} - t_{(k)} > 0\}$. Falls $\mathcal{D} \neq \emptyset$, berechne $\bar{d} = \mathrm{mean}(\mathcal{D})$ und setze die neue Fachbreite $\calwidth' = \mathrm{mean}\{d \in \mathcal{D} : d \le 3\bar{d}\}$ (sonst $\calwidth' \leftarrow \bar{d}$ bzw.\ $1{,}0$).
-  \item \textbf{Re-Hashing:} Allokiere $\nbuckets'$ leere Bucket-Heaps, f\"uge jeden aktiven Eintrag $e \in \mathcal{A}$ in Bucket $\lfloor t_e / \calwidth' \rfloor \bmod \nbuckets'$ ein und setze $\calepoch_{\mathrm{cur}} \leftarrow \min_{e \in \mathcal{A}} \lfloor t_e / \calwidth' \rfloor$.
+  \item \textbf{Zeitprojektion.} Wandle jede nichtnegative Makrozeit $t_e$ in eine Python-Gleitkommazahl $s_e$ (\texttt{float}) um. Bei \"Uberlauf setze $s_e$ auf die gr\"o{\ss}te endliche Zahl dieses Typs (\texttt{sys.float\_info.max}). Verwende die $m=\min(N,25)$ kleinsten $s_e$ in aufsteigender Reihenfolge als Stichprobe.
+  \item \textbf{Breite.} F\"ur $m<2$ behalte $\calwidth'=\calwidth$. Sonst sammle die positiven endlichen Nachbarabst\"ande der Stichprobe mit ihren Vielfachheiten in $\mathcal{D}$ und setze bei $\mathcal{D}=\emptyset$ die Breite auf $1{,}0$. Andernfalls berechne $\bar d=\mathrm{mean}(\mathcal{D})$ und verwende den Mittelwert der Abst\"ande $d\le3\bar d$ (bei leerem Filter verwende $\bar d$). F\"ur beide Mittelwerte einer Liste $D$ verwende Pythons \texttt{sum(D) / len(D)} auf den \texttt{float}-Abst\"anden in Stichprobenfolge. Auch das Produkt $3\bar d$ wird in Gleitkommaarithmetik gebildet. Bei \"Uberlauf der Filtergrenze zu $+\infty$ bleiben alle endlichen Abst\"ande im Filter. Ist das Ergebnis nicht positiv und endlich, verwende $1{,}0$.
+  \item \textbf{Epoche.} Berechne $q=s_e/\calwidth'$ in Gleitkommaarithmetik. Verwende $\calepoch_e=\lfloor\min(q,10^{15})\rfloor$. Auch bei \"Uberlauf des Quotienten gilt $\calepoch_e=10^{15}$.
+  \item \textbf{Neuaufbau.} Lege $\nbuckets'$ leere Heaps an. F\"uge jeden aktiven Eintrag in Fach $\calepoch_e\bmod\nbuckets'$ ein. Der Schl\"ussel bleibt die exakte \texttt{HyperTime} mit Mikroschritt, gefolgt von Priorit\"at und Sequenznummer. Setze $\calepoch_{\mathrm{cur}}$ auf die kleinste eingef\"ugte Epoche, bei leerer Menge auf $0$.
 \end{enumerate}
 \end{algorithmus}
 
-\begin{algorithmus}[Sprossenerzeugung und Promotion in \texttt{LadderQueue}]
+\noindent\textbf{Kontrollwerte.}
+Bei $\calwidth'=1$ rundet Binary64 die Zeit $1-2^{-55}$ auf $1$.
+Sie landet in Epoche~1 und wird trotzdem vor dem Zeitpunkt~1 entnommen.
+Bei $\nbuckets'=8$ fallen die neun Zeiten $10^{15}+j$ f\"ur
+$j=1,\ldots,9$ durch die Begrenzung alle in Fach~0.
+Die monotone Projektion darf verschiedene Zeiten zusammenfassen,
+ihre Reihenfolge aber nicht umkehren.
+
+\noindent\textbf{Gleiche Makrozeiten.}
+Liegen mindestens zwei Eintr\"age vor und haben alle Stichprobenwerte
+dieselbe Makrozeit, so ist $\mathcal{D}=\emptyset$.
+In \path{nsa_devs/calendars.py} wird die Fachbreite dann $1{,}0$.
+Im C++20-Kern \path{calendar_bench.cpp} aktualisiert
+\texttt{CalendarQueue::resize} die Breite nur bei einem positiven
+endlichen Abstand. Eine bisherige Breite von $0{,}5$ bleibt dort
+also $0{,}5$. Die Breite bestimmt die Fachzuordnung. Die Entnahme
+richtet sich in Python nach \texttt{HyperTime} (Makrozeit, Mikroschritt),
+Priorit\"at und Sequenznummer, im C++-Benchmark nach skalarer Zeit,
+Priorit\"at und Sequenznummer.
+
+\begin{algorithmus}[Sprossenerzeugung und Promotion in der Python-\texttt{LadderQueue}]
 \label{alg:II_9_ladder_rung}
-\textbf{Eingabe:} \texttt{Top}-Liste, Sprossen-Stapel $\mathrm{Rungs}$, \texttt{Bottom}-Min-Heap, Schwelle $\mathrm{threshold}$, Max-Sprossen $R_{\max}$.
+\texttt{Top} sammelt sp\"ate Eintr\"age. Eine Sprosse verwaltet F\"acher,
+\texttt{Bottom} ist ein Min-Heap. Sei $s_e$ die auf \texttt{float} gerundete
+Makrozeit, bei \"Uberlauf der gr\"o{\ss}te endliche Wert. Im Heap z\"ahlen
+exakte Makrozeit, Mikroschritt, Priorit\"at und Sequenznummer in dieser Reihenfolge.
+Die Grenze $h$ (\texttt{\_top\_start}) geh\"ort zur gr\"obsten Sprosse.
+Anfangs ist sie ungesetzt. Makrozeiten sind nichtnegative rationale Zahlen. Verwende ganzzahlige Parameter mit Schwelle mindestens zwei (Vorgabe $32$), Sprossengrenze mindestens eins (Vorgabe $8$) und $\nbuckets_{\max}\ge4$ (Vorgabe $2048$).
 \begin{enumerate}
-  \item \textbf{\texttt{push(e)}:} Liegt $t_e \ge \mathrm{top\_start}$, h\"ange $e$ in $O(1)$ an \texttt{Top} an. Sonst suche die erste Sprosse $r$ mit $t_e \ge r.\mathrm{start}$ und Bucket-Index $b \ge r.\mathrm{cur}$ und schiebe $e$ dort ein; liegt $t_e$ vor allen Sprossen, f\"uge in \texttt{Bottom} ein (und spalte \texttt{Bottom} bei Gr\"o{\ss}e $\ge 2\,\mathrm{threshold}$ in eine neue Untersprosse bzw.\ nach \texttt{Top}).
-  \item \textbf{\texttt{\_refill\_bottom()} bei leerem \texttt{Bottom}:} Solange \texttt{Rungs} nicht leer ist, nimm den n\"achsten nichtleeren Bucket $B$ der obersten Sprosse (und verwerfe Tombstones):
-  \begin{enumerate}
-    \item Haben alle Eintr\"age denselben Makrozeitpunkt, \"uberf\"uhre sie direkt in den Heap. Dort ordnet der vollst\"andige Ereignisschl\"ussel die Gleichzeitigkeit. Ist $\abs{B} \le \mathrm{threshold}$ oder $\abs{\mathrm{Rungs}} \ge R_{\max}$, wende \texttt{heapify(B)} an und setze \mbox{$\texttt{Bottom} \leftarrow B$}.
-    \item Sonst bilde eine neue Untersprosse:\\ $[\mathrm{lo}, \mathrm{hi}] = [\min B, \max B]$, $\nbuckets = \max(4, \min(\nbuckets_{\max}, \abs{B}))$ und $\calwidth = (\mathrm{hi} - \mathrm{lo})/(\nbuckets - 1)$, verteile $B$ darauf und iteriere.
-  \end{enumerate}
-  \item \textbf{Promotion aus \texttt{Top}:} Ist \texttt{Rungs} ersch\"opft, \"uberf\"uhre alle lebenden Eintr\"age aus \texttt{Top} bei gleichen Makrozeiten oder $\abs{\mathrm{Top}} \le \mathrm{threshold}$ direkt in \texttt{Bottom}, sonst erzeuge daraus die erste Sprosse und setze $\mathrm{top\_start} \leftarrow \mathrm{lo} + \nbuckets\cdot\calwidth$.
+  \item \textbf{Fachwahl.} F\"ur $s_e\ge a$ in einer Sprosse mit Anfang $a$,
+    Breite $\calwidth>0$ und $\nbuckets$ F\"achern berechne $q=(s_e-a)/\calwidth$.
+    Bei \"Uberlauf oder $q\ge\nbuckets$ verwende das letzte Fach $\nbuckets-1$,
+    sonst $\lfloor q\rfloor$. Jede neue Sprosse hat einen eigenen Suchindex $c=0$. Er bezeichnet das erste noch ungepr\"ufte Fach.
+  \item \textbf{Einf\"ugen.} Ist $h$ gesetzt und $s_e\ge h$, geht der Eintrag
+    nach \texttt{Top}. Dorthin geht er auch, wenn es weder Sprossen noch
+    Heap-Eintr\"age gibt. Hier z\"ahlt die tats\"achliche Heap-L\"ange vor dem Bereinigen. Sonst durchlaufe die Sprossen von grob nach fein.
+    W\"ahle die erste, bei der $s_e\ge a$ und f\"ur den Fachindex $b$ die Bedingung $b\ge c$ gelten. Bleibt keines, f\"uge in \texttt{Bottom} ein.
+  \item \textbf{Nachf\"ullen.} Vor der Minimumsuche entfernt der Aufrufer aus \texttt{Bottom} so lange die Wurzel, wie sie ung\"ultig ist. Nur wenn der Heap danach leer ist, untersuche die feinste Sprosse. Solange $c<\nbuckets$, entnimm den Inhalt von Fach $c$, leere es und erh\"ohe $c$ um eins, auch bei leerem Fach. Verwirf ung\"ultige Eintr\"age und halte beim ersten lebenden Rest an. Entferne eine Sprosse erst, wenn die Suche dort kein weiteres belegtes Fach findet. Liefert das letzte Fach eine lebende Gruppe, bleibt die Sprosse vorerst auf dem Stapel und z\"ahlt zur Tiefe. Sobald keine Sprosse
+    mehr bleibt, l\"osche $h$ und entnimm alle lebenden Eintr\"age aus
+    \texttt{Top}. Ist auch diese Gruppe leer, endet die Suche.
+  \item \textbf{Gruppenregel.} Nenne die entnommene Gruppe $G$.
+    Bei $\abs{G}\le\mathrm{threshold}$ oder erreichter Sprossengrenze
+    lege $G$ direkt in den Heap und beende das Nachf\"ullen. Sonst setze $a=\min_{e\in G}s_e$,
+    $b=\max_{e\in G}s_e$, $\nbuckets=\max(4,\min(\nbuckets_{\max},\abs{G}))$
+    und $\calwidth=(b-a)/(\nbuckets-1)$. F\"allt die Breite auf null,
+    verwende ebenfalls den Heap und beende das Nachf\"ullen. In beiden F\"allen bleibt $h$ nach einer
+    direkten \"Ubernahme aus \texttt{Top} ungesetzt.
+  \item \textbf{Aufteilen.} Bei positiver Breite verteile $G$ nach der
+    Fachregel auf eine neue Sprosse. Nur bei Bildung aus \texttt{Top}
+    berechne die neue Grenze durch
+    \[
+      h=\max(a+\nbuckets\cdot\calwidth,\,b^+).
+    \]
+    Dabei ist $b^+$ der n\"achstgr\"o{\ss}ere Gleitkommawert, am oberen
+    Rand $+\infty$. Eine Untersprosse beh\"alt die Grenze der gr\"obsten
+    Sprosse bei. Fahre mit dem Nachf\"ullen fort.
 \end{enumerate}
+Erreicht \texttt{Bottom} beim Einf\"ugen die doppelte Schwelle, pr\"ufe
+nach dem Entfernen ung\"ultiger Eintr\"age erneut. Bleibt die doppelte Schwelle erreicht
+und unterscheiden sich die Projektionen, gibt es zwei M\"oglichkeiten.
+Ohne Sprossen gelangen diese Eintr\"age zur\"uck nach \texttt{Top} und $h$ wird gel\"oscht.
+Mit Sprossen bilde bei freier Tiefe und positiver Breite eine Untersprosse. Berechne Fachzahl und Breite wieder nach Schritt~4. Verteile die g\"ultigen Eintr\"age von \texttt{Bottom} nach Schritt~1 auf die neue Sprosse. Setze dort $c=0$ und lasse $h$ unver\"andert. Leere \texttt{Bottom} und beende das Einf\"ugen ohne sofortiges Nachf\"ullen.
+In den \"ubrigen F\"allen bleibt der Heap.
 \end{algorithmus}
+
+Warum die Grenze l\"oschen? Bei Schwelle $2$ liefern die Zeiten
+$1,2,3,4$ eine Sprosse mit $h=5$. Entnimm $1$ und f\"uge $7$ und $9$
+in \texttt{Top} ein. Nach den Entnahmen $2,3,4$ gelangt die Zweiergruppe
+direkt in den Heap. Entnimm $7$ und f\"uge $8$ ein. Ohne die alte Grenze
+landet $8$ neben $9$ im Heap und kommt zuerst an die Reihe.
+Mit der alten Grenze w\"urde $8$ in \texttt{Top} warten, bis $9$ entnommen ist.
+
+Warum muss die Grenze strikt \"uber $b$ liegen? Seien die Schwelle $2$
+und die drei Zeiten $a,b,b$ mit $a=1$ und $b=1+2^{-52}$ gegeben.
+Bei vier F\"achern rundet $a+4\calwidth$ in Binary64 auf $b$.
+Auch die fr\"uhere Zeit $1+3\cdot2^{-54}$ rundet auf $b$. W\"urde sie
+nach dem Entfernen von $a$ in \texttt{Top} einsortiert, k\"amen die
+verbliebenen Ereignisse bei $b$ zuerst. Mit $b^+$ konkurrieren beide
+Zeiten dagegen im selben Fach und der exakte Schl\"ussel entscheidet.
 
 Das folgende Python-Listing pr\"uft alle sieben Kalender aus \texttt{nsa\_devs.calendars} auf bitgenau identische Ereignisspuren (\texttt{HyperTime}-Parit\"at) und liest die vollst\"andige Telemetrie aus.
 
@@ -246,7 +340,7 @@ for cls in sorted_calendar_classes():
 
 Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bildet den Pr\"ufstein f\"ur jede Kalenderdatenstruktur --- noch sch\"arfer als das zeitdiskrete Kran-Stellwerk (C13):
 \begin{enumerate}
-  \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Bei $N$ Kugeln ver\"andert ein elastischer Sto{\ss} zwischen Kugel~$k$ und $k+1$ ausschlie{\ss}lich deren Geschwindigkeiten und damit h\"ochstens drei m\"ogliche Folgekontakte $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. \texttt{IndexedHeap} aktualisiert veraltete Kontaktzeiten \emph{in situ} (mittels direktem Knoten-Handle in $\bigO(\log N)$ pro Update); \texttt{LadderQueue} versioniert den alten Slot, f\"ugt in $\bigO(1)$ amortisiert einen neuen ein und kompaktiert bei Bedarf.
+  \item \textbf{Lokales Nachbar-Rescheduling ohne globalen Neuaufbau:} Im Lehrmodell \"andert ein isolierter Sto{\ss} von Kugel~$k$ und $k+1$ h\"ochstens drei Kontaktkandidaten: $(k-1,k)$, $(k,k+1)$ und $(k+1,k+2)$. Das begrenzt die Zahl der Umplanungen, nicht ihre Kosten. Ein \texttt{IndexedHeap} kann per Handle in $\bigO(\log N)$ je Eintrag aktualisieren. Beim versionierten Kalender bleiben amortisiert konstante Kosten an beschr\"ankte Bucket-Belegung und kurze Scans gebunden. Bei $K$ untrennbar gleichzeitigen Eintr\"agen kostet der unterste Heap der \texttt{LadderQueue} $\bigO(\log K)$ je Push oder Pop; beim \texttt{BucketCalendar} kommen Unter-/\"Uberlauf-Heaps und gegebenenfalls Neuverteilung hinzu. Ein ausgef\"uhrtes C12-Messprofil f\"ur diese Zuordnung bleibt offen.
   {\brokenpenalty=10000
   \item \textbf{Simultane Doppel- und Mehrfachst\"o{\ss}e sowie Grenzen des Mikroschritt-Schutzes:} Ruhen mehrere Kugeln in engem Kontaktabstand $\le \varepsilon_{\mathrm{sep}}$, l\"ost ein Sto{\ss} eine dichte \mbox{Kaskade} naheliegender Kontaktzeitpunkte aus. Die \texttt{HyperTime}-Paarung $(t, \nu)$ mit begrenzter Mikroschritt-Schranke $\nu \le \nu_{\max}$ f\"angt unendliche \emph{Nullzeit-Kaskaden bei festem $t$} ($\Delta t = 0$) deterministisch ab. Eine solche Gleichzeit-Schranke schlie{\ss}t jedoch \emph{keine} allgemeine Zenon-H\"aufung bei streng wachsenden Makrozeiten ($t_n = 1 - 2^{-n}$, $\nu_n = 0$) aus; hierf\"ur sind physikalische Ruhe-Modi bzw.\ Sto{\ss}-Cooldowns (wie beim h\"upfenden Ball) n\"otig. (Lediglich f\"ur autonome \texttt{QSS1}-Selbstereignisse ohne externe Reinitialisierung und bei beschr\"ankter Ableitung $\abs{\tdot{x}_i} \le L_i$ verbraucht jedes Ereignis mindestens $\dq_i$ Variation und ist damit auf $[0, T]$ durch $\lfloor L_i T / \dq_i \rfloor$ beschr\"ankt --- ein Resultat, das sich nicht als allgemeine Schranke auf hybride Reset-Systeme \"ubertragen l\"asst; vgl.~\volref[Kap.~III.3]{III}{ch:III_3}.)\par}
 \end{enumerate}
@@ -295,9 +389,9 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 \end{tabular}\par}\smallskip
 \noindent{\footnotesize Exakte C++20-Durchs\"atze in $\unit{Ops/s}$: \texttt{DaryHeap4} $7\,953\,695$, \texttt{BucketCalendar} $7\,773\,604$, \texttt{IndexedHeap} $7\,161\,231$, \texttt{BinaryHeap} $6\,080\,184$, \texttt{CalendarQueue} $5\,180\,226$.}
 
-\textbf{2. Profil-Realit\"atscheck aus der CP2-Kavit\"at ($257 \times 257$):} In einem vollst\"andigen \texttt{QSS3}/\texttt{QSS4}-Anlaufprofil entfallen lediglich $0{,}029\text{--}0{,}037\,\%$ (rund $0{,}04\,\%$) der gesamten CPU-Zeit auf das Herausziehen des Kalenderminimums, w\"ahrend $25\text{--}27\,\%$ in der Kandidatenberechnung, $25\text{--}28\,\%$ in Polynom-Verschiebungen und $37\text{--}43\,\%$ in den Taylor-Koeffizienten (inkl.\ Poisson-L\"osung) verbraucht werden. Selbst ein unendlich schneller $O(0)$-Kalender k\"onnte diese Rechnung nach Amdahl h\"ochstens um $1 / (1 - 0{,}0004) = 1{,}0004$ beschleunigen! Erst bei extrem sp\"arlich gekoppelten Systemen mit sehr billigen lokalen \"Uberg\"angen (DES-Warteschlangennetze wie C02/C20/C22) dominiert der Kalender direkt.
+\textbf{2. Profil-Realit\"atscheck aus der CP2-Kavit\"at ($257\times257$):} Das archivierte serielle QSS3/QSS4-Profil umfasst je Lauf die ersten acht akzeptierten Zeitabschnitte. Der Median des CPU-Zeitanteils f\"ur die \emph{lokale Minimumphase} liegt je nach Verfahren bei $0{,}029$--$0{,}037\,\%$. Kandidatenberechnung, Polynomverschiebung und Taylor-Koeffizienten (einschlie{\ss}lich Poisson-Schritt) sind getrennte Phasen. Wird ausschlie{\ss}lich die Minimumphase mit gerundetem Anteil $0{,}0004$ entfernt, ergibt sich bei unver\"andertem Rest nach Amdahl etwa $1/(1-0{,}0004)=1{,}0004$. Der gesamte Kalenderaufwand und sein Anteil am kritischen Pfad eines Parallellaufs bleiben offen. Ein aktualisierter Rohbeleg und eigene Profile f\"ur C02, C20 und C22 bleiben offen.
 
-\textbf{3. Leitbeispiel~9 (ARGESIM-DES-Benchmarks C02, C20 und C22) \& Mini-Experiment:} Im Gegensatz zur Kavit\"at ohne nennenswerten Kalenderanteil schlagen reale diskrete Warteschlangen- und Fertigungsmodelle unmittelbar auf den Scheduler durch. So verarbeitet etwa das mehrserverige Warteschlangenmodell \texttt{c22\_queuing\_policies.py} im gro{\ss}en stochastischen Grundlauf (\texttt{BaseDevsSystem}, $5000$ Entit\"aten) exakt $15\,000$ kausal geordnete Ank\"unfte, Bedienstarts und Abg\"ange ($1{,}15\,\unit{s}$ im reinen Python-\texttt{DesScheduler}); im Ungeduldsszenario \texttt{RenegingSystem} ($100$ Entit\"aten) fallen durch abbrechende Geduldstimer bereits $1874$ geordnete Ereignisse inkl.\ zahlreicher Stornierungen an, w\"ahrend das gerichtete F\"ordernetz \texttt{c20\_complex\_production.py} ($5000$ Auftr\"age, \texttt{wip\_limit = 30}) und der flexible Transport C02 s\"amtliche Transfers \"uber einen gemeinsamen Kausalkalender synchronisieren. Genau f\"ur solche DES-Lasten mit hoher Stornierungs- und Umplanungsrate entscheidet die Wahl zwischen \texttt{LadderQueue} (Python), \texttt{IndexedHeap} (Stornierungsfreiheit) und \texttt{DaryHeap4} (C++20-Durchsatz) unmittelbar \"uber die Laufzeit (vgl.~\volref[Abschn.~III.3]{III}{subsec:III_3_des_benchmarks}). Die empirische Komplexit\"atsmessung dieser Kalenderstrukturen fasst das Mini-Experiment \texttt{labs/\_mini\_experiments/me09\_scheduler\_complexity/} kompakt zusammen.
+\textbf{3. Leitbeispiel~9 (ARGESIM-DES-Benchmarks C02, C20 und C22) \& Mini-Experiment:} Das mehrserverige Warteschlangenmodell \texttt{c22\_queuing\_policies.py} verarbeitet im gro{\ss}en stochastischen Grundlauf (\texttt{BaseDevsSystem}, $5000$ Entit\"aten) exakt $15\,000$ kausal geordnete Ank\"unfte, Bedienstarts und Abg\"ange ($1{,}15\,\unit{s}$ im reinen Python-\texttt{DesScheduler}); im Ungeduldsszenario \texttt{RenegingSystem} ($100$ Entit\"aten) fallen durch abbrechende Geduldstimer bereits $1874$ geordnete Ereignisse inkl.\ zahlreicher Stornierungen an, w\"ahrend das gerichtete F\"ordernetz \texttt{c20\_complex\_production.py} ($5000$ Auftr\"age, \texttt{wip\_limit = 30}) und der flexible Transport C02 s\"amtliche Transfers \"uber einen gemeinsamen Kausalkalender synchronisieren. F\"ur solche DES-Lasten mit vielen Stornierungen oder Umplanungen ist der Kalenderaufwand am jeweiligen Lastprofil zu messen (vgl.~\volref[Abschn.~III.3]{III}{subsec:III_3_des_benchmarks}). Die empirische Komplexit\"atsmessung dieser Kalenderstrukturen fasst das Mini-Experiment \texttt{labs/\_mini\_experiments/me09\_scheduler\_complexity/} kompakt zusammen.
 \end{laborbox}
 
 % =============================================================================
@@ -308,28 +402,28 @@ Das reine Kugelketten-Problem (Newton's Cradle, ARGESIM C12, Leitbeispiel~6) bil
 \begin{fehlerquelle}[Typische Fehlerquellen bei Ereigniskalendern]
 \begin{enumerate}
   \item \textbf{Unbegrenztes Wachstum veralteter Tombstones:} Wer beim Umplanen lediglich neue Eintr\"age in einen bin\"aren Heap pusht, ohne bei $M > 2N$ zu kompaktifizieren, l\"asst $M \gg d$ und die Zugriffszeit $\log M$ unkontrolliert anwachsen.
-  \item \textbf{Bucket-Kollaps bei \texttt{CalendarQueue}:} Stark schiefe oder bimodale Zeitverteilungen (etwa ein langsamer Hintergrund neben schnellen Bursts) f\"uhren zu wiederholten $O(N)$-Resizes oder leeren Epochen-Scans.
+  \item \textbf{Bucket-Kollaps bei \texttt{CalendarQueue}.} Eine gro{\ss}e Zeitl\"ucke kann lange Scans verursachen. Viele gleiche Zeiten verteuern dagegen die Heap-Operationen im betroffenen Fach. Messen Sie die Zahl leerer F\"acher und die Vergleiche beim Neuaufbau getrennt.
   \item \textbf{Fehlendes Tie-Breaking bei gleicher Zeit:} Ohne eindeutige Sekund\"arsortierung nach $(\texttt{priority}, \texttt{sequence})$ h\"angt die Ereignisfolge von der internen Heap-Permutation ab und zerst\"ort die Reproduzierbarkeit.
-  \item \textbf{Blinde Kalender-Optimierung ohne Profiling:} Bei dichten PDE-QSS-Problemen verbrauchen RHS und Wurzelfindung \"uber $99\,\%$ der CPU-Zeit; Kalender-Tuning ohne Gesamtprofil bringt dort messbar null Gewinn.
+  \item \textbf{Blinde Kalender-Optimierung ohne Profiling:} Der gemessene CPU-Zeitanteil der lokalen Minimumphase gilt f\"ur das serielle Anlaufpr\"afix. Vor einer Optimierung m\"ussen Push, Pop, Umplanen und Stale-Skips am betrachteten Workload getrennt gemessen werden.
 \end{enumerate}
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu Ereigniskalendern]
-Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heaps ($d = 4$) liefern in kompiliertem Code vorteilhafte Cache-Nutzung und deterministische $O(d\log_d N)$-Worst-Case-Garantien ohne Tombstone-M\"ull; \texttt{LadderQueue} und \texttt{BucketCalendar} gl\"anzen bei gro{\ss}en, zeitlich gut verteilten Ereignismengen mit beschr\"ankter Bucket-Belegung ($O(1)$ amortisiert ohne geh\"aufte Gleichzeiten), w\"ahrend zweistufige hierarchische Kalender Partitionen erst dann entlasten, wenn lokale Umplanungen das Partitionsminimum unver\"andert lassen.
+Es gibt keinen universell schnellsten Ereigniskalender: Intrusive $d$-\"are Heaps arbeiten ohne Tombstones mit $O(d\log_d N)$ Aufwand im ung\"unstigsten Fall. Bei $d=4$ kann die maximale Aufstiegstiefe sinken. Cache-Lokalit\"at kommt als Einfluss auf die M3-Rangfolge infrage und wurde dort nicht gemessen. \texttt{LadderQueue} und \texttt{BucketCalendar} profitieren von beschr\"ankter Bucket-Belegung ($O(1)$ amortisiert ohne geh\"aufte Gleichzeiten). Beim \texttt{HierarchicalCalendar} bleiben Umplanungen innerhalb einer Epoche lokal. Beim \texttt{PartitionedCalendar} bestimmt die \"Anderung des Partitionsminimums, ob das obere Verzeichnis aktualisiert wird.
 \end{merksatz}
 
 \vspace{-4pt}
 \subsection*{Verst\"andnisfragen}
 \begin{enumerate}[nosep]
   \item Warum ben\"otigt \texttt{BinaryHeapCalendar} eine periodische Kompaktifizierung, w\"ahrend \mbox{\texttt{IndexedHeapCalendar}} ohne sie auskommt?
-  \item Weshalb schneidet \texttt{DaryHeap4} in C++20 bei $20\,000$ Ereignissen schneller ab als \texttt{IndexedHeap} ($d=2$), obwohl pro Abstiegsstufe doppelt so viele Kind-Vergleiche anfallen?
-  \item Wie vermeidet die \texttt{LadderQueue} die $O(N)$-Resize-Einbr\"uche der klassischen \mbox{\texttt{CalendarQueue}}?
-  \item Wann sinkt der Verzeichnisaufwand eines zweistufigen \texttt{HierarchicalCalendar} bei einem lokalen Ereignis auf null?
+  \item Welche Schranken f\"ur Aufstiegstiefe und Vergleiche je Abstiegsstufe unterscheiden \texttt{DaryHeap4} und \texttt{IndexedHeap} ($d=2$)? Welche m\"oglichen Einfl\"usse auf die M3-Rangfolge erfasst die Messung?
+  \item Wann ist der Neuaufbau der \texttt{CalendarQueue} linear in der Zahl der F\"acher und Eintr\"age? Welche Arbeit verlagert die \texttt{LadderQueue} auf einzelne Sprossen?
+  \item Warum bleibt der obere Heap des \texttt{HierarchicalCalendar} beim Umplanen innerhalb derselben Epoche unver\"andert, selbst wenn sich deren Minimum \"andert?
 \end{enumerate}
 
 \vspace{-4pt}
 \subsection*{Zusammenfassung}
-Wir haben die sieben zentralen Ereigniskalender-Architekturen mathematisch analysiert, in Python (\texttt{nsa\_devs/calendars.py}) und C++20 (\texttt{calendar\_bench.cpp}) verifiziert und anhand realer Messdaten belegt, wie Implementierungssprache, Reschedule-Rate und Ereignisverteilung die optimale Wahl bestimmen. Damit besitzen wir das R\"ustzeug, um im n\"achsten \kapref{ch:II_10} eine noch tiefere Frage zu stellen: Wie lassen sich solche Ereigniskalender \"uber mehrere unabh\"angige Rechnerkerne oder Prozesse parallelisieren, ohne die Kausalit\"at zu verletzen?
+Wir haben die sieben zentralen Ereigniskalender-Architekturen mathematisch analysiert, in Python (\texttt{nsa\_devs/calendars.py}) und C++20 (\texttt{calendar\_bench.cpp}) verifiziert und ihre gemessenen Rangfolgen f\"ur die beiden M3-Lastprofile verglichen. Damit besitzen wir das R\"ustzeug, um im n\"achsten \kapref{ch:II_10} eine noch tiefere Frage zu stellen: Wie lassen sich solche Ereigniskalender \"uber mehrere unabh\"angige Rechnerkerne oder Prozesse parallelisieren, ohne die Kausalit\"at zu verletzen?
 
 \begingroup\tcbset{before skip=2pt,after skip=2pt,top=3pt,bottom=3pt}%
 \begin{uebungsblock}[\"Ubungsaufgaben zu Kapitel~II.9]
@@ -364,7 +458,7 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 \begin{aufgabe}[Transfer]{Optimale Verzweigung $d$ beim $d$-\"aren Heap und Amdahl-Grenze}
 \label{ex:II_9_3}
 \begin{enumerate}[label=\alph*)]
-  \item Sch\"atzen Sie f\"ur $N = 65\,536 = 2^{16}$ aktive Eintr\"age die Baumh\"ohe $h_d = \lceil \log_d N \rceil$ sowie die maximale Anzahl von Vergleichen bei einem \texttt{push} (\texttt{sift\_up}) und einem \texttt{pop} (\texttt{sift\_down}) f\"ur $d = 2$, $d = 4$ und $d = 8$ ab.
+  \item Bestimmen Sie f\"ur $N = 65\,536 = 2^{16}$ aktive Eintr\"age mit $\lceil \log_d N \rceil$ eine obere Schranke f\"ur die Baumh\"ohe und daraus obere Schranken f\"ur die Vergleichszahl bei einem \texttt{push} (\texttt{sift\_up}) und einem \texttt{pop} (\texttt{sift\_down}) f\"ur $d = 2$, $d = 4$ und $d = 8$.
   \item In einem QSS-Lauf beansprucht der bisherige Kalender $8\,\%$ der Gesamtlaufzeit; die restlichen $92\,\%$ entfallen auf RHS und Wurzelisolation. Welcher maximale Gesamt-Speedup ist durch den Austausch des Kalenders nach Amdahl \"uberhaupt erreichbar?
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_3}
@@ -375,8 +469,8 @@ Eine \texttt{CalendarQueue} besitzt $\nbuckets = 8$ F\"acher der Breite $\calwid
 \label{ex:II_9_4}
 Betrachten Sie ein Gitter mit $d = 10\,000$ Knoten, in dem jedes Ereignis im Mittel genau $5$ Nachbarn beeinflusst ($b = 1, u = 6, a = 5$).
 \begin{enumerate}[label=\alph*)]
-  \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) eine zweistufige Partitionierung in $P = 100$ Teilgebiete (Annahme: $5/6$ aller Nachbarn liegen in derselben Partition und \"andern das dortige Minimum in $20\,\%$ der F\"alle).
-  \item Erkl\"aren Sie anhand der gemessenen M3-Zahlen aus \abschnref{sec:II_9_labor}, warum \mbox{\texttt{HierarchicalCalendar}} bei rein zuf\"alligen Einzel-Pushes/Pops in Python langsamer als \mbox{\texttt{LadderQueue}} war, obwohl er asymptotisch bei lokalen Partitionen skaliert.
+  \item Vergleichen Sie die asymptotische Arbeit pro Ereignis gem\"a{\ss} \glref{eq:II_9_bag_cost} f\"ur (i) einen naiven linearen Kandidatenscan ($\Theta(d)$), (ii) einen sp\"arlichen \texttt{IndexedHeapCalendar} und (iii) einen \texttt{PartitionedCalendar} mit $P = 100$ gleich gro{\ss}en Modellpartitionen. Geben Sie die Verzeichniskosten in Abh\"angigkeit von der Zahl $k$ ge\"anderter Partitionsminima an.
+  \item Der \texttt{HierarchicalCalendar} mit Epochenbreite $10$ enth\"alt bereits Termine f\"ur $t=5$ und $t=7$. Was \"andert das Einf\"ugen bei $t=3$ im lokalen Heap und im oberen Heap? Vergleichen Sie anschlie{\ss}end die gemessenen M3-Zeiten f\"ur \texttt{HierarchicalCalendar} und \texttt{LadderQueue} aus \abschnref{sec:II_9_labor}. Welche Zusatzarbeit der Epochenstruktur ist m\"oglich, und was l\"asst sich aus den Gesamtzeiten allein ablesen?
 \end{enumerate}
 \loesungsverweis[II]{sol:II_9_4}
 \end{aufgabe}

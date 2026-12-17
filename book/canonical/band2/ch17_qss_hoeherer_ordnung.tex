@@ -128,8 +128,8 @@ Eine naheliegende Frage lautet: K\"onnte man nicht auf das Ged\"achtnis des Quan
 \label{satz:II_7_hysterese_4a}
 Gegeben sei der ged\"ampfte lineare Speicher $\tdot{y} = -a y$ mit $a > 0$ und zugeh\"origer QSS1-Gleichung $\tdot{x} = -a q$.
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Ohne Hysterese (Mid-Rise-Schwellenrundung an $x = 0$):} Nimmt die speicherlose Quantisiererfunktion auf $x > 0$ einen positiven Wert $q(0^+) > 0$ und auf $x < 0$ einen negativen Wert $q(0^-) < 0$ an, so zeigen die Ableitungen $\tdot{x}(0^+) = -a q(0^+) < 0$ und $\tdot{x}(0^-) = -a q(0^-) > 0$ auf beiden Seiten auf die Schaltfl\"ache $x = 0$ zu (Filippov-Gleitmodus, \volref[Kap.~I.9]{I}{ch:I_9}). Ein speicherloser Quantisierer f\"uhrt beim \"Uberschreiten der Schwelle unendlich viele Umschaltungen in null simulierter Zeit aus (illegitimes Zeno-Modell). (Bei einer \emph{Mid-Tread}-Rundung mit Nullzelle h\"alt die Bahn bei $q = 0$ zwar an, erzeugt aber bei St\"orungen um eine Zellgrenze $(k+1/2)\dq$ ebenfalls Nullzeit-Chattering, vgl.~\texttt{CQSS1} in \kapref{ch:II_8}.)
-  \item \textbf{Mit Hysterese (\defref{def:II_7_qss1}):} Startet der symmetrische Zwei-Zustands-Zyklus bei $x(0) = q(0) = \pm\dq/2$ (oder erreicht $q$ exakt die Werte $\pm\dq/2$), so bleibt $\abs{x(t)} \le \dq$ f\"ur alle $t \ge 0$ beschr\"ankt und der Quantisierer erzeugt eine k\"unstliche \mbox{Grenzschwingung} zwischen $+\dq/2$ und $-\dq/2$ mit einer von $\dq$ unabh\"angigen Periodendauer:\nopagebreak
+  \item \textbf{Ohne Hysterese.} Beim Mid-Rise-Quantisierer \texttt{CQSS1} (\kapref{ch:II_8}) ist $0$ eine Zellgrenze. Wegen $q(0^-)<0<q(0^+)$ weisen beide Geschwindigkeiten $-a q(0^\pm)$ zur Grenze. Jede dort ausgel\"oste Umschaltung erzwingt sofort die n\"achste, sofern kein Abbruch oder Gleitmodus vorgesehen ist (\volref[Kap.~I.9]{I}{ch:I_9}). Bei Mid-Tread ruht der Speicher in der Nullzelle. An $b=(k+1/2)\dq$ weisen die Felder etwa mit dem zus\"atzlichen Eingang $ab$ gleichfalls zur Grenze, denn $-a q+ab$ ist links $a\dq/2$ und rechts $-a\dq/2$.
+  \item \textbf{Mit Hysterese (\defref{def:II_7_qss1}).} Ab dem Eintritt $x(t_*)=q(t_*)=\pm\dq/2$ in den symmetrischen Zyklus gilt $\abs{x(t)}\le\dq/2$ f\"ur $t\ge t_*$. Beim entsprechenden Start ist $t_*=0$. Die k\"unstliche Grenzschwingung zwischen $+\dq/2$ und $-\dq/2$ hat die vom Quantum unabh\"angige Periode\nopagebreak
   \begin{equation}
     \qssperiod = \frac{4}{a}.
     \label{eq:II_7_4a_period}
@@ -143,7 +143,7 @@ Gegeben sei der ged\"ampfte lineare Speicher $\tdot{y} = -a y$ mit $a > 0$ und z
 \end{satzbox}
 
 \begin{proof}
-Wir rechnen f\"ur allgemeines $r \in (0, 1)$ beide Halbzyklen der Bewegung l\"uckenlos durch. Zum Zeitpunkt $t = 0$ gelte $x(0) = q(0) = r\,\dq > 0$. Solange $q$ konstant bei $+r\,\dq$ liegt, betr\"agt die konstante Zustandsableitung nach \glref{eq:II_7_qss1_linear}:
+Wir rechnen f\"ur allgemeines $r \in (0, 1)$ beide Halbzyklen der Bewegung l\"uckenlos durch. Wir w\"ahlen den Eintritt am positiven Umkehrpunkt als Zeitursprung. Bei $t = 0$ gelte $x(0) = q(0) = r\,\dq > 0$. Solange $q$ konstant bei $+r\,\dq$ liegt, betr\"agt die konstante Zustandsableitung nach \glref{eq:II_7_qss1_linear}:
 \[
   \tdot{x}(t) = -a\,q(0) = -a\,r\,\dq < 0.
 \]
@@ -162,7 +162,22 @@ Die n\"achste Meldung wird nun an der oberen Bandgrenze $q(t_1^+) + \dq = r\,\dq
 vergeht. Damit betr\"agt die exakte Periode $\qssperiod(r) = \Delta t_1 + \Delta t_2 = \frac{1}{a}(\frac{1}{r} + \frac{1}{1-r}) = \frac{1}{a\,r(1-r)}$. Da $r(1-r) = \frac{1}{4} - (r - \frac{1}{2})^2 \le \frac{1}{4}$ gilt, folgt $\qssperiod(r) \ge 4/a$ mit Gleichheit genau bei $r = 1/2$. Im Spezialfall $q = 0$ ist $\tdot{x} \equiv 0$, und es tritt kein weiteres Ereignis auf. Da sich $\dq$ in beiden Halbzeiten herausk\"urzt, bleibt $\qssperiod(r)$ unabh\"angig von der Quantenbreite.
 \end{proof}
 
-Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} werden wir sehen, wie gerade diese k\"unstliche Hysterese-Oszillation bei gro{\ss}en Raten $a \gg 1$ (steife Systeme!) zur expliziten Chattering-Katastrophe f\"uhrt und wie \texttt{LIQSS} sie behebt.
+Der physikalische Hintergrund von \satzref{satz:II_7_hysterese_4a} ist bemerkenswert: W\"ahrend die exakte L\"osung $y(t) = (\dq/2)\mathrm{e}^{-at}$ streng monoton gegen null abklingt, bleibt die QSS1-Trajektorie zwar im $\dq$-Band um den Ursprung gefangen, kommt aber niemals endg\"ultig zum Stillstand, sondern schwingt ewig mit Frequenz $a/4$. In \kapref{ch:II_8} untersuchen wir, wann solche schnellen Ereignisse die Kosten dominieren und wie \texttt{LIQSS} beim linearen Testproblem die Bandverletzung behandelt.
+
+Eine dimensionsbehaftete Rate $a$ alleine kennzeichnet keine
+Steifigkeit. Entscheidend ist, ob der stabilit\"atsbedingt notwendige
+Schritt viel kleiner als der zur Aufl\"osung der interessierenden
+Dynamik erforderliche Schritt ist. Bei $\tdot{x}=-ax$, $x(0)=1$,
+Endzeit $T=1/a$ und 100 expliziten Euler-Schritten gilt
+\[
+  h=T/100,\qquad \frac{h}{2/a}=\frac{1}{200},\qquad
+  x_{100}=(1-ah)^{100}=0{,}99^{100}\approx 0{,}36603234.
+\]
+F\"ur $a=1\,\mathrm{s}^{-1}$ und $a=10^6\,\mathrm{s}^{-1}$ sind
+das Schrittverh\"altnis und die Abweichung von $\mathrm e^{-1}$
+gleich. Anders liegt der Fall, wenn eine schnelle abklingende Mode
+die Stabilit\"atsgrenze bestimmt, w\"ahrend eine wesentlich langsamere
+Mode die beobachtete Dynamik vorgibt.
 
 % =============================================================================
 \section{Globale Fehlerschranke: Vom lokalen Quantum zur Bahn}
@@ -173,14 +188,14 @@ Die Bedingung $\abs{q_i(t) - x_i(t)} \le \dq_i$ garantiert zun\"achst nur, dass 
 
 \begin{satzbox}[Globale QSS-Fehlerschranke f\"ur exponentiell stabile lineare Systeme]
 \label{satz:II_7_global_error}
-Es gelte f\"ur alle $t \ge 0$, dass die Quantisierungsabweichung $\statevec{\delta}(t) = \statevec{q}(t) - \statevec{x}(t)$ durch $\norm{\statevec{\delta}(t)} \le \dq$ beschr\"ankt bleibt.
+F\"ur jedes endliche $T$ seien $\statevec{x},\statevec{y}$ auf $[0,T]$ absolut stetig, $\statevec{q},\statevec{u}$ integrierbar und die Ereignisse dort endlich an Zahl. Die Gleichungen gelten fast \"uberall mit demselben unver\"anderten Eingang $\statevec{u}(t)$. Es gelte $\norm{\statevec{\delta}(t)}\le\dq$ f\"ur $\statevec{\delta}=\statevec{q}-\statevec{x}$.
 \begin{enumerate}[label=\alph*)]
   \item \textbf{Skalarer Speicher ($\tdot{y} = -ay + u(t)$, $\tdot{x} = -aq + u(t)$, $a > 0$):} F\"ur $e = x - y$ gilt
   \begin{equation}
     \abs{e(t)} \le \mathrm{e}^{-at}\abs{e(0)} + \dq\,\bigl(1 - \mathrm{e}^{-at}\bigr).
     \label{eq:II_7_err_scalar}
   \end{equation}
-  \item \textbf{Gekoppeltes lineares System ($\tdot{\statevec{y}} = \mat{A}\statevec{y} + \statevec{u}(t)$, $\tdot{\statevec{x}} = \mat{A}\statevec{q} + \statevec{u}(t)$):} Gilt in derselben induzierten Norm $\norm{\mathrm{e}^{\mat{A}t}} \le M\,\mathrm{e}^{-\gamma t}$ mit $\gamma > 0$ und $M \ge 1$, so folgt
+  \item \textbf{Gekoppeltes lineares System ($\tdot{\statevec{y}} = \mat{A}\statevec{y} + \statevec{u}(t)$, $\tdot{\statevec{x}} = \mat{A}\statevec{q} + \statevec{u}(t)$):} Die Zustandskomponenten haben dieselbe Einheit oder sind dimensionslos skaliert. Bei unterschiedlichen Einheiten oder Skalen w\"ahle etwa $D=\operatorname{diag}(\dq_1,\ldots,\dq_d)$ mit $\dq_i>0$ und rechne in den Koordinaten $D^{-1}\statevec{x}$, $D^{-1}\statevec{y}$ und $D^{-1}\statevec{q}$ mit $D^{-1}\mat{A}D$ und $D^{-1}\statevec{u}$. Aus den Komponentenb\"andern folgt $\norm{D^{-1}\statevec{\delta}}_\infty\le1$. In diesen Koordinaten ist also $\dq=1$, die Fehlernorm lautet $\norm{D^{-1}\statevec{e}}_\infty$ und die Konstanten beziehen sich auf die transformierte Matrix. Im Folgenden stehen die Symbole f\"ur die Gr\"o{\ss}en in den gew\"ahlten Koordinaten. Gilt in der zugeh\"origen Operatornorm $\norm{\mathrm{e}^{\mat{A}t}} \le M\,\mathrm{e}^{-\gamma t}$ mit $\gamma > 0$ und $M \ge 1$, so folgt
   \begin{equation}
     \norm{\statevec{e}(t)} \le M\,\mathrm{e}^{-\gamma t}\norm{\statevec{e}(0)} + \frac{M\,\norm{\mat{A}}\,\dq}{\gamma}\,\bigl(1 - \mathrm{e}^{-\gamma t}\bigr).
     \label{eq:II_7_err_vector}
@@ -218,14 +233,14 @@ In \glref{eq:II_7_err_vector} k\"onnen sowohl $M > 1$ (nichtnormale Matrix $\mat
 \label{sec:II_7_hoehere_ordnung}
 % =============================================================================
 
-Bei \texttt{QSS1} w\"achst der Abstand zwischen $x_i$ und $\qstate{i}$ linear mit der Zeit, sodass die Schrittweite nur wie $\bigO(\dq)$ skaliert. Eine Verkleinerung der Toleranz um den Faktor $1000$ erzwingt $1000$-mal so viele Meldungen! Die L\"osung nach Kofman \cite{kofman2002qss2,kofman2006qss3} besteht darin, nicht nur den Funktionswert, sondern ein \emph{Taylor-Polynom vom Grad $p-1$} zu melden:
+Betrachten wir bei \texttt{QSS1} einen Neustart mit $x_i(t_k)=\qstate{i}(t_k)$. Bei fester Steigung $v_i\ne0$ erreicht der lineare Abstand $|v_i|s$ nach $s_*=\dq_i/|v_i|$ den Bandrand, sofern kein anderes Ereignis eingreift. Ein um den Faktor $1000$ kleineres Quantum verk\"urzt diese Wartezeit um denselben Faktor. Die Zahl der Meldungen auf einem festen Zeitintervall w\"achst nicht zwingend um genau diesen Faktor. Die L\"osung nach Kofman \cite{kofman2002qss2,kofman2006qss3} besteht darin, nicht nur den Funktionswert, sondern ein \emph{Taylor-Polynom vom Grad $p-1$} zu melden:
 \begin{equation}
   \qstate{i}(t_k + s) = \sum_{m=0}^{p-1} q_{i,m}\,s^m,
   \qquad
   x_i(t_k + s) = \sum_{m=0}^{p} x_{i,m}\,s^m.
   \label{eq:II_7_poly_segment}
 \end{equation}
-Dabei repr\"asentiert \texttt{QSS2} eine Gerade ($p=2$), \texttt{QSS3} eine Parabel ($p=3$) und unsere Referenzerweiterung \texttt{QSS4} ein kubisches Polynom ($p=4$). Die Zustandskoeffizienten folgen durch formales Einsetzen von $\statevec{q}(t_k+s)$ in die rechte Seite und Integration der Taylor-Reihe $\statevec{f}(\statevec{q}(t_k+s)) = \sum_{m=0}^{p-1}\statevec{r}_m s^m$:
+Die Meldung ist bei \texttt{QSS2} linear, bei \texttt{QSS3} quadratisch und bei \texttt{QSS4} kubisch. F\"ur eine $p$-mal stetig differenzierbare rechte Seite gilt lokal $\statevec{f}(\statevec{q}(t_k+s))=\sum_{m=0}^{p-1}\statevec{r}_m s^m+\statevec{R}_p(s)$ mit $\statevec{R}_p(s)=\bigO(s^p)$. F\"ur affine autonome Felder oder konstante Meldungen ist der Rest null. Integration des Polynomteils liefert
 \begin{equation}
   x_{i,0} = x_i(t_k), \qquad x_{i,m} = \frac{r_{i,m-1}}{m}, \quad m = 1, \dots, p.
   \label{eq:II_7_state_taylor}
@@ -246,7 +261,7 @@ F\"ur $p = 1, 2, 3, 4$ w\"achst die lokale Segmentl\"ange somit wie $\dq$, $\dq^
 Sei $\tdot{\statevec{y}}=f(\statevec{y})$ die Referenz und
 $\tdot{\statevec{x}}=f(\statevec{q})+\statevec{r}$ die
 St\"uckpolynom-N\"aherung mit Defekt $\statevec{r}$.
-Die N\"aherung $\statevec{x}$ sei stetig und st\"uckweise
+Die N\"aherung $\statevec{x}$ sei
 absolut stetig auf $[0,T]$. Ist $f$ auf dem betrachteten
 Bereich mit einer vom Quantum unabh\"angigen Konstante $L$
 Lipschitz-stetig, gilt f\"ur
@@ -264,14 +279,14 @@ Systemdimension. F\"ur den globalen Fehler $\bigO(\dq)$
 gen\"ugen auf diesem festen Intervall zus\"atzlich
 $\norm{\statevec{e}(0)}=\bigO(\dq)$ und
 $\int_0^T\norm{\statevec{r}(s)}\dd s=\bigO(\dq)$.
-Ein lediglich beschr\"ankter Defekt reicht nicht. Bei
-$\tdot y=-y$, $y(0)=0$ und der Testn\"aherung
-$x(t)=t$, $q(t)=\dq\lfloor t/\dq\rfloor$ ist auf $[0,1]$
-zwar $\abs{x-q}<\dq$ und $r=1+q\le 2$, trotzdem
-betr\"agt der Endfehler $1$ f\"ur jedes Quantum. Die
-Testn\"aherung ist ein Gegenbeispiel zur schw\"acheren
-Annahme, kein QSS-Lauf.
-
+Ein lediglich beschr\"ankter Defekt reicht nicht. Bei exakten
+Taylor-Koeffizienten ist $\statevec{r}=-\statevec{R}_p$. F\"ur $\tdot y=1+y^2$,
+$y(0)=0$ erh\"alt \texttt{QSS2} im ersten Segment $x(s)=q(s)=s$,
+denn $1+s^2$ hat keinen linearen Term. Es folgt kein Bandkontakt,
+obwohl $r=-s^2$ und $y(s)=\tan s$ f\"ur $0\le s<\pi/2$.
+Die Python-Routine \texttt{qss2} sch\"atzt die Ableitung durch eine Vorw\"artsdifferenz.
+Bei $\tdot y=1+y^3$, $y(0)=0$, rundet $1+(\sqrt{\macheps})^3$ in Binary64 auf $1$. Auch hier bleibt $x=q=s$ f\"ur jedes Quantum. Auf $[0,1/2]$ bleibt $y\le1$, da bis zum Erreichen von $1$ stets $\tdot y\le2$ gilt. Aus $y(s)\ge s$ folgt durch Integration $y(1/2)-x(1/2)\ge 1/64$.
+Abhilfe schafft etwa ein zus\"atzlicher Neustart vor Verletzung einer gesicherten Schranke $\norm{\statevec{r}}\le C\dq$ mit festem $C$, einschlie{\ss}lich der Fehler aus der Ableitungssch\"atzung. Die reine Bandregel pr\"uft das nicht.\par
 \textbf{Ereignisaufwand.} Das lokale Resultat
 $s_*\propto\dq^{1/p}$ gilt f\"ur das oben hergeleitete
 Segment. Eine entsprechende globale Meldungszahl braucht
@@ -304,7 +319,7 @@ initialisiert werden. Induktiv folgt $b_j = c_j = x_k(-a)^j/j!$ f\"ur $j < p$ so
 
 \textbf{G\"ultigkeitsgrenze gegen\"uber allgemeinem QSS und LIQSS:} Der geschlossene Neustart~\eqref{eq:II_7_me08_restart} gilt ausschlie{\ss}lich f\"ur den autonomen skalaren linearen Zerfall. In allgemeinen gekoppelten oder nichtlinearen Systemen --- wie im Produktions- und Referenzsolver \texttt{advanced\_qss.py} (tangentiales Update) --- k\"onnen mehrere Koeffizienten von $x(\tau) - q(\tau)$ ungleich null sein, sodass stets die fr\"uheste positive Wurzel des vollst\"andigen Differenzpolynoms gegen beide Bandgrenzen $\pm\dq$ bestimmt werden muss (\abschnref{sec:II_7_wurzeln}). Ebenso ist explizites QSS streng von den linear-impliziten Verfahren \texttt{LIQSS} und \texttt{eLIQSS} f\"ur steife Systeme (\kapref{ch:II_8}) zu trennen.
 
-\textbf{Globale Schranke und asymptotische Ereignisskalierung:} Aus \glref{eq:II_7_err_scalar} mit $e(0) = 0$ und Bandinvarianz $\abs{x(t) - q(t)} \le \dq$ folgt f\"ur \emph{alle drei Ordnungen} $p \in \{1, 2, 3\}$ dieselbe globale obere Fehlerschranke $\abs{e(t)} \le \dq(1 - \mathrm{e}^{-at})$. Es handelt sich um eine obere $\bigO(\dq)$-Schranke --- weder um einen Fehler $\bigO(\dq^p)$ noch um eine Behauptung exakter Proportionalit\"at; eine direkte \"Ubertragung auf gekoppelte Systeme ohne Normfaktoren (\glref{eq:II_7_err_vector}) ist unzul\"assig. Auf festem Horizont $T$ liefert die Summe der reziproken lokalen Segmentl\"angen f\"ur $\dq \to 0$ eine Riemann-Summe mit explizitem Vorfaktor (das abgeschnittene Endsegment tr\"agt h\"ochstens $\bigO(1)$ bei):
+\textbf{Globale Schranke und asymptotische Ereignisskalierung:} F\"ur festes $T>0$ betrachten wir zun\"achst jeden nach endlich vielen Schritten erreichten Zeitpunkt $t_k<T$. Auf $[0,t_k]$ sind die Ereignisse nach Konstruktion endlich an Zahl. Aus \glref{eq:II_7_err_scalar} mit $e(0)=0$ und $\abs{x-q}\le\dq$ folgt dort $\abs{e(t)}\le\dq(1-\mathrm e^{-at})$ f\"ur $p=1,2,3$. F\"ur $0<\dq<\mathrm e^{-aT}/2$ gilt daher $\mathrm e^{-aT}/2\le x_k\le1+\dq$, auch f\"ur $x_0=1$. Die volle Ereignisdauer ab $t_k$ erf\"ullt somit \[ 0<\frac{1}{a}\left(\frac{p!\,\dq}{1+\dq}\right)^{1/p}\le\tau_k\le\frac{1}{a}\left(2\,\mathrm e^{aT}p!\,\dq\right)^{1/p}. \] Die untere Schranke ist bei festem $\dq$ unabh\"angig von $k$. Daher sind vor $T$ nur endlich viele Ereignisse m\"oglich. Die Fehlerschranke gilt nun auf $[0,T]$, auch im letzten Teilsegment. Sie ist eine obere $\bigO(\dq)$-Schranke und behauptet weder $\bigO(\dq^p)$ noch exakte Proportionalit\"at. Bei Kopplung sind die Normfaktoren aus \glref{eq:II_7_err_vector} wesentlich. Die obere Dauerschranke liefert $\max_k\tau_k=\bigO(\dq^{1/p})$. Sei $N(\dq)$ die Zahl der Ereignisse vor $T$ und $\Delta t_k=\min(\tau_k,T-t_k)$ die genutzte Dauer. Mit der lokalen Ereignisrate $1/\tau_k$ erhalten wir \[ \dq^{1/p}\bigl(N(\dq)+\theta\bigr) = \dq^{1/p}\sum_{t_k<T}\frac{\Delta t_k}{\tau_k} = \frac{a}{(p!)^{1/p}}\sum_{t_k<T}\abs{x_k}^{1/p}\,\Delta t_k . \] Jedes volle innere Segment z\"ahlt eins. Das Endsegment liefert $0<\theta\le1$, auch bei einem Treffer genau bei $T$. Sein skalierter Beitrag verschwindet. Die Fehlerschranke erlaubt, $\abs{x_k}^{1/p}$ gleichm\"a{\ss}ig bis auf einen gegen null gehenden Fehler durch $\mathrm e^{-at_k/p}$ zu ersetzen. Die Riemann-Summe liefert damit
 \begin{equation}
   N(\dq)\,\dq^{1/p} \longrightarrow
   \frac{a}{(p!)^{1/p}}\int_0^T \mathrm{e}^{-a t/p}\dd t
@@ -317,7 +332,7 @@ Ereigniszahlen sind dabei weder Laufzeitmessungen noch Speedup-Nachweise.
 
 \begin{table}[htbp]
   \centering
-  \caption{Gemessene Verifikationsdaten von \texttt{me08\_quantization\_accuracy/run.py} ($a = 1$, $T = 3\,\unit{s}$, $x(0) = 1$, konsistenter Neustart~\eqref{eq:II_7_me08_restart}; maximaler interner Schwellenrest $\scinum{1{,}02}{-16}$).}
+  \caption{Gemessene Verifikationsdaten von \texttt{me08\_quantization\_accuracy/run.py} ($a = 1$, $T = 3\,\unit{s}$, $x(0) = 1$, konsistenter Neustart~\eqref{eq:II_7_me08_restart}; maximaler interner Schwellenrest $\scinum{1{,}02}{-16}$). Die Quotienten vergleichen fein mit grob bei $N$ und grob mit fein beim Fehler, jeweils vor Rundung. Der Exponent ist der Logarithmus des Quotienten zur Basis $64$.}
   \label{tab:II_7_me08_sweep}
   \scriptsize
   \setlength{\tabcolsep}{4pt}
@@ -329,8 +344,8 @@ Ereigniszahlen sind dabei weder Laufzeitmessungen noch Speedup-Nachweise.
     $0{,}0025$     & $380$  & $22$ & $8$  & $\scinum{1{,}178}{-3}$ & $\scinum{7{,}521}{-4}$ & $\scinum{6{,}120}{-4}$ \\
     $0{,}000625$   & $1520$ & $44$ & $12$ & $\scinum{2{,}967}{-4}$ & $\scinum{1{,}921}{-4}$ & $\scinum{1{,}343}{-4}$ \\
     $0{,}00015625$ & $6081$ & $88$ & $19$ & $\scinum{7{,}422}{-5}$ & $\scinum{4{,}864}{-5}$ & $\scinum{3{,}640}{-5}$ \\
-    \midrule
-    Quot.\ ($64\times$) & $64{,}01$ & $8{,}00$ & $3{,}80$ & Exp.\ $1{,}0000$ & Exp.\ $0{,}5000$ & Exp.\ $0{,}3210$ \\
+    \midrule Quot.\ ($64\times$) & $64{,}01$ & $8{,}00$ & $3{,}80$ & $61{,}77$ & $59{,}95$ & $59{,}71$ \\
+    Exponent & $1{,}0000$ & $0{,}5000$ & $0{,}3210$ & $0{,}9915$ & $0{,}9843$ & $0{,}9833$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -349,13 +364,13 @@ Auf der begleitenden Polynom-Integratorkette $\tdot{s} = 1$, $\tdot{x} = s$ ($s(
 
 \subsection{Ursprungsverschiebung bei externen Ereignissen}
 
-Trifft nach verstrichener Zeit $\Delta t_{\mathrm{el}}$ eine Nachbarmeldung ein, d\"urfen die noch laufenden Polynome anderer Komponenten \emph{nicht} im alten lokalen Koordinatensystem verbleiben. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) wertet die neuen Taylor-Koeffizienten am Ursprung $s_0 = \Delta t_{\mathrm{el}}$ mittels Binomialsatz aus:
+Trifft zum Zeitpunkt $t_*$ eine Nachbarmeldung ein, werden im sparsamen Lehrschema die f\"alligen und abh\"angigen Komponenten dauerhaft umgeankert und neu geplant. Eine unbetroffene Komponente $i$ beh\"alt ihren Ursprung $\tau_i$, ihre Version und ihren g\"ultigen Termin: Ein Nachbar liest ihren Wert bei $s=t_* - \tau_i$ oder verschiebt nur eine Arbeitskopie. Die Umankerung (\texttt{shift\_polynomial} in \texttt{\_polynomial.py}) berechnet mit $\Delta t_{\mathrm{el}}=t_*-\tau_i$ die Taylor-Koeffizienten am neuen Ursprung mittels Binomialsatz:
 \begin{equation}
   \tilde{c}_m = \sum_{j=m}^{p} c_j \binom{j}{m} \Delta t_{\mathrm{el}}^{\,j-m},
   \qquad m = 0, \dots, p.
   \label{eq:II_7_shift}
 \end{equation}
-Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Ein vergessener Ursprungswechsel verschiebt den n\"achsten Quantisierungszeitpunkt, obwohl alle Koeffizienten zuvor korrekt waren.
+Bei \texttt{QSS2} ($\qstate{}(s) = q_0 + q_1 s$) wird der konstante Term zu $q_0 + q_1\Delta t_{\mathrm{el}}$, w\"ahrend $q_1$ erhalten bleibt; bei \texttt{QSS3} \"andert sich zus\"atzlich der lineare Koeffizient um $2 q_2 \Delta t_{\mathrm{el}}$. Falsch w\"are es, die alte Darstellung mit dem neuen Ursprung auszuwerten. Der dichte \texttt{qss1}-Kern scannt die Kandidaten; die Gleichwertigkeit des versionierten Mehrkomponentenkalenders ist damit nicht nachgewiesen.
 
 \subsection{Nullstellenisolation, Ausl\"oschung, Subnormale und Sturm-Ketten}
 \label{sec:II_7_wurzeln}
@@ -394,11 +409,11 @@ Da die Black-Box-Schnittstelle \texttt{InitialValueProblem} nur $\statevec{f}(t,
     r_3 &= \frac{-13\Delta_1^- + 8\Delta_2^- - \Delta_3^-}{48\,\delta_{\mathrm{d}}^3}.
   \end{align*}
   Die Schrittweite $\delta_{\mathrm{d}} = \macheps^{1/(2p-1)}\tau_{\min}$ (mit der k\"urzesten charakteristischen Zeitskala $\tau_{\min}$ aus den aktuellen Polynomkoeffizienten) wird mittels \texttt{frexp}/\texttt{ldexp} auf eine exakte Zweierpotenz gerundet, damit dyadische Testbahnen ohne Rundungsfehler abgetastet werden.
-  \item \textbf{Explizite Bootstrap-Fixpunktiteration (\texttt{\_bootstrap\_explicit\_polynomials}):} Am Start $t_0$ sind zun\"achst nur die konstanten Terme $q_{i,0} = x_{i,0}$ bekannt. Um alle Polynome vom Grad $p - 1$ bis zur vollen Ordnung aufzubauen, startet man mit $\qpoly{i}^{(0)} = [x_{i,0}, 0, \dots, 0]$ und durchl\"auft genau $p$ Iterationen: (1) Sch\"atze $\statevec{r} \leftarrow \texttt{\_rhs\_taylor}(\qpoly{})$, (2) integriere $\xpoly{i}$ gem\"a{\ss} \glref{eq:II_7_state_taylor}, (3) \"ubertrage die h\"oheren Koeffizienten $\qpoly{i}[1:p-1] \leftarrow \xpoly{i}[1:p-1]$. Nach diesen $p$ Schritten liegen alle Terme bis Grad $p - 1$ fest, und eine abschlie{\ss}ende Auswertung von \texttt{\_rhs\_taylor} erzeugt das vollst\"andige $\xpoly{}$-Polynom bis Grad $p$.
-  \item \textbf{Nichtlineare Handprobe an $\tdot{x} = -x^2$, $x(0) = 1$ mit \texttt{QSS3}:} Startet man mit $q^{(0)}(s) = 1$, so ergibt Iteration~1 $f(q^{(0)}) = -1 \implies x^{(0)}(s) = 1 - s$, also $q^{(1)}(s) = 1 - s$. Iteration~2 liefert $f(q^{(1)}) = -(1 - s)^2 = -1 + 2s - s^2 \implies q^{(2)}(s) = 1 - s + s^2$. Iteration~3 erzeugt $f(q^{(2)}) = -(1 - s + s^2)^2 = -1 + 2s - 3s^2 + \dots \implies x(s) = 1 - s + s^2 - s^3$ (exakter Fixpunkt nach $p = 3$ Schritten!). Im ersten Segment gilt somit $x(s) - q(s) = -s^3$, was bei $\dq = 0{,}01$ den ersten Termin $s_* = 0{,}01^{1/3} \approx 0{,}215443\,\unit{s}$ liefert (Lauf auf $[0, 1\unit{s}]$: nur $4$ Ereignisse, Endfehler $1{,}546\cdot 10^{-4}$ gegen $1/(1+1)=0{,}5$).
+  \item \textbf{Aufbau der Startpolynome.} Beginne mit $q_i(s)=x_{i,0}$. Bestimme die Koeffizienten der rechten Seite, integriere nach \glref{eq:II_7_state_taylor} und setze $q_{i,m}\leftarrow x_{i,m}$ f\"ur $m=1,\ldots,p-1$. Bei exakter Taylor-Rechnung h\"angt $x_{i,m}$ nur von Meldetermen bis Grad $m-1$ ab. Somit steht nach jeder Runde ein weiterer Grad fest, nach $p-1$ Runden die Meldung und nach der $p$-ten Auswertung auch $x_{i,p}$. Die Routine \texttt{\_bootstrap\_explicit\_polynomials} aktualisiert die Meldung $p$-mal und wertet danach nochmals aus. Nur bei exakten Koeffizienten ist diese Wiederholung sicher wirkungslos.
+  \item \textbf{Nichtlineare Handprobe an $\tdot{x} = -x^2$, $x(0) = 1$ mit \texttt{QSS3}:} Startet man mit $q^{(0)}(s) = 1$, so ergibt Iteration~1 $f(q^{(0)}) = -1 \implies x^{(0)}(s) = 1 - s$, also $q^{(1)}(s) = 1 - s$. Iteration~2 liefert $f(q^{(1)}) = -(1 - s)^2 = -1 + 2s - s^2 \implies q^{(2)}(s) = 1 - s + s^2$. Iteration~3 erzeugt $f(q^{(2)}) = -(1 - s + s^2)^2 = -1 + 2s - 3s^2 + \dots \implies x(s) = 1 - s + s^2 - s^3$ (die Meldung bleibt in Runde~3 unver\"andert). Im ersten Segment gilt somit $x(s) - q(s) = -s^3$, was bei $\dq = 0{,}01$ den ersten Termin $s_* = 0{,}01^{1/3} \approx 0{,}215443\,\unit{s}$ liefert (Lauf auf $[0, 1\unit{s}]$: nur $4$ Ereignisse, Endfehler $1{,}546\cdot 10^{-4}$ gegen $1/(1+1)=0{,}5$).
 \end{itemize}
 
-Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak gruppen\_qss34.cpp} f\"ur die 2D-Wirbeltransportgleichung) werden alle Komponenten eines eng gekoppelten Feldes zu einer Gruppe zusammengefasst: Anstatt $65\,025$ Einzelkalender zu pflegen, erneuert die Gruppe alle Polynome gemeinsam, sobald die schnellste Komponente das Quantum erreicht, d.\,h.\ $s = (\dq / \norm{a_p}_\infty)^{1/p}$. Dies vermeidet inkonsistente Asynchronit\"at bei globalen elliptischen Kopplungen (wie dem Poisson-L\"oser), opfert daf\"ur aber die komponentenweise Ersparnis bei lokal ruhenden Zellen.
+Im sogenannten \emph{Gruppen-QSS} (implementiert in C++20 in \texttt{argesim\_benchmarks/\allowbreak kernels/\allowbreak gruppen\_qss34.cpp} f\"ur die 2D-Wirbeltransportgleichung) werden alle Komponenten eines eng gekoppelten Feldes zu einer Gruppe zusammengefasst. F\"ur die $65\,025$ Komponenten gen\"ugt ein gemeinsamer Termin. Beim gemeinsamen Neustart \"ubernimmt jedes $q_i$ die Taylor-Koeffizienten von $x_i$ bis Grad $p-1$. Dann gilt $x_i(t_k+s)-q_i(t_k+s)=x_{i,p}s^p$ mit den Koeffizienten aus \glref{eq:II_7_poly_segment}. In einheitlichen Koordinaten mit einem gemeinsamen $\dq>0$ und $\statevec{x}_p=(x_{1,p},\ldots,x_{d,p})\transpose\ne\zero$ erreicht mindestens eine Komponente erstmals den Bandrand nach $s_*=(\dq/\norm{\statevec{x}_p}_\infty)^{1/p}$. Der Kern nutzt $\min(s_*,T-t_k)$. Bei $\statevec{x}_p=\zero$ bleibt der Defekt null, und der Schritt reicht bis $T$. Bei unvollst\"andigem Neustart k\"onnen niedrigere Potenzen den ersten Treffer bestimmen. Dies vermeidet inkonsistente Asynchronit\"at bei globalen elliptischen Kopplungen (wie dem Poisson-L\"oser), opfert daf\"ur aber die komponentenweise Ersparnis bei lokal ruhenden Zellen.
 
 % =============================================================================
 \section{Geometrische Anschauung: Ordnung, Hysterese und Kontakt}
@@ -482,15 +497,27 @@ Da alle Eintr\"age f\"ur $t \ge 0$ nichtnegativ sind und beide Zeilensummen exak
 
 \begin{algorithmus}[Ereignisgesteuerter QSS$p$-Simulator mit Versionierung]
 \label{alg:II_7_qss}
-\textbf{Eingabe:} Autonome RHS $\statevec{f}(\statevec{q})$, Startwert $\statevec{y}_0$, Quanten $\dq_i$, Ordnung $p \in \{1..4\}$, Abh\"angigkeitsgraph $\mathcal{D}(i)$.
+\textbf{Eingabe.} Autonomes Feld $\statevec{f}$, Startwert $\statevec{y}_0$, $[\tzero,\tend]$, feste Quanten $\dq_i>0$ oder relative Parameter $\dq_{\min,i}>0,r_i\ge0$, $p\in\{1,\ldots,4\}$ und abh\"angige Komponenten $\mathcal{D}(i)$. Der Kalender kontrolliert nur das Band. Bei nichtlinearen Feldern setzt eine Fehlerschranke zus\"atzliche Defektkontrolle voraus.
+Gib f\"ur jede lokale Entwicklung die Koeffizienten von $\statevec{f}(\statevec{q}(s))$ bis Grad $p-1$ durch eine Routine vor. Bezeichne den gelieferten Koeffizienten von $s^k$ in Komponente $i$ mit $r_{i,k}$, $0\le k<p$. Der einzelne Index in $r_i$ bezeichnet dagegen die relative Quantisierung.
+\textbf{Ausgabe.} Gib im Erfolgsfall die Endwerte $x_i(\tend)$ aller Komponenten zur\"uck. Eine numerische Wahl bei glattem Feld und vorgegebener St\"utzweite $\delta>0$ ist das Interpolationspolynom durch die Werte bei $s=j\delta$, $j=1-p,\ldots,p-1$. Verwende dessen Koeffizienten der Potenzen $s^0,\ldots,s^{p-1}$, bei $p=1$ nur den Funktionswert. Alle St\"utzstellen m\"ussen im Definitionsbereich liegen.
+Lege die Auswertung von $\statevec{f}$ vorab fest. Liefert sie algebraische Werte, interpoliere exakt mit algebraischer St\"utzweite. Verwende auch f\"ur eine vorgegebene Binary64-Routine algebraische Knoten. Runde in diesem Fall die Komponenten von $\statevec{q}(j\delta)$ direkt zur n\"achsten Maschinenzahl, bei Gleichstand zur geraden. Lies die endlichen Funktionswerte wieder exakt ein und interpoliere damit an den urspr\"unglichen algebraischen Knoten. Brich bei unzul\"assigen oder nicht endlichen Argumenten oder Ergebnissen ab.
+Rechne im Lehrkalender mit reellen algebraischen Zahlen. Setze daf\"ur eine Bibliothek voraus, die solche Zahlen exakt addiert, subtrahiert, multipliziert, durch Werte ungleich null dividiert und vergleicht. Sie liefert f\"ur ein von null verschiedenes Polynom mit solchen Koeffizienten alle verschiedenen reellen Wurzeln im angegebenen Intervall als exakte algebraische Zahlen. Sie rundet auch diese Zahlen direkt nach Binary64, ohne Zwischenrundung. Damit sind etwa der Vergleich von $\sqrt{2}$ mit einer rationalen Intervallgrenze und das Verschieben eines Polynoms um $\sqrt{2}$ m\"oglich. Das gilt auch f\"ur die numerischen Eingaben und die gelieferten Polynomkoeffizienten. Lies endliche Maschinenzahlen mit ihrem exakten Wert ein. Isoliere f\"ur beide Bandr\"ander auf $(0,\tend-\tau_j]$ alle verschiedenen reellen Wurzeln, auch Ber\"uhrungen, etwa per Sturm-Kette nach Entfernung mehrfacher Faktoren. W\"ahle die kleinste positive Wurzel $s$, ohne Treffer $+\infty$. Stelle jede endliche Wurzel durch ein Polynom mit rationalen Koeffizienten und ein isolierendes Intervall dar. Verwende die obere Grenze nur als Schranke. Behalte den getroffenen Rand $+\dq_j$ oder $-\dq_j$ bei der Wurzel.
+Bilde $t_j=\tau_j+s$ exakt. Verwende diesen Wert zum Sortieren, zum Vergleich mit $\tend$ und beim Verschieben der Polynome. Fasse nur exakt gleiche Termine zusammen. Vergleiche dazu die algebraischen Zahlen, etwa durch Verfeinern der Intervalle und einen Test auf gemeinsame Wurzeln. \par Pr\"ufe beim Start und bei jeder Neuplanung vor dem Eintragen einer endlichen positiven Wartezeit $s$ zus\"atzlich den Zeitfortschritt in Binary64. Runde $\tau_j+s$ zur n\"achsten Zahl, bei Gleichstand zur geraden. Ist das Ergebnis nicht endlich oder nicht gr\"o{\ss}er als $\tau_j$ nach derselben Rundung, brich mit einer Diagnose zum fehlenden Zeitfortschritt ab. Die gerundeten Werte dienen nur dieser Pr\"ufung. Sie gilt auch f\"ur einen Treffer genau bei $\tend$. So runden $\tau_j=2^{52}+3/2$ und $\tend=\tau_j+1/2$ beide auf $2^{52}+2$. Die Neuplanung bricht hier schon vor der Entnahme ab. Bei $\tau_j=2^{52}$ und $s=5/4$ w\"urde ihre Differenz nur $1$ ergeben. Bei $x_j(s)-q_j(s)=s$ und $\dq_j=5/4$ fehlen dann noch $1/4$ bis zum Kontakt. Exakte Gleichzeitigkeit und die exakte Kontaktpr\"ufung in Phase~1 gelten hier f\"ur den Lehrkalender.
+\par\textbf{Vergleich mit dem Rechenkern.} QSS1 bis QSS4 in Python rechnen intern mit einer Gleitkomma-Uhr ab null. Beim Addieren der Startzeit k\"onnen verschiedene Termine denselben Ausgabestempel erhalten. F\"ur die Gruppierung z\"ahlt die Wartezeit $c$ der Komponente im Vergleich zum Minimum $h$. Gleichheit gen\"ugt. Sonst muss $|c-h|\le\varepsilon_t\max(1,|t|,|h|)$ gelten, mit der neuen internen Zeit $t$ und der endlichen Toleranz $\varepsilon_t\ge0$ (Vorgabe $10^{-12}$). Dazu kommt eine Ortspr\"ufung.
+Setze $x,q$ auf die fortgeschriebenen Werte vor der Meldung, $\Delta=\dq_i$ und $U(z)=\mathrm{ulp}(z)$ in Binary64. QSS1 verlangt bei Steigung $v$ zus\"atzlich $|c-h|\,|v|\le\min(10^{-8}\Delta,8\max(U(x),U(\Delta)))$. F\"ur QSS2 bis QSS4 sei $v$ die lokale Steigungsdifferenz von $x$ und $q$. Mit $U_*=\max(U(x),U(q),U(\Delta))$ lautet die Zusatzbedingung
+\[
+  \max(0,\Delta-|x-q|)\le\min\{10^{-8}\Delta,\max(8U_*,2U(t)|v|)\}.
+\]
+Im folgenden Lehrablauf entf\"allt diese Toleranzregel.
 \begin{enumerate}
-  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$ und f\"ur jede Komponente den Segmentursprung $\tau_i\leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, bestimme anf\"angliche Taylor-Polynome $\xpoly{i}, \qpoly{i}$ (\glref{eq:II_7_state_taylor}), setze $\mathrm{ver}_i \leftarrow 0$ und plane f\"ur alle $i$ die fr\"uheste positive Wurzel von \glref{eq:II_7_root_eq} in den Ereigniskalender.
+  \item \textbf{Bootstrap:} Setze $t \leftarrow \tzero$ und f\"ur jede Komponente den Segmentursprung $\tau_i\leftarrow \tzero$, $x_i[0] \leftarrow y_{0,i}$, $q_i(s)=y_{0,i}$. Setze schon hier bei relativer Wahl $\dq_i=\max(\dq_{\min,i},r_i\abs{y_{0,i}})$. Integriere $p$-mal nach \glref{eq:II_7_state_taylor} mit simultaner \"Ubernahme $q_{i,m}\leftarrow x_{i,m}$ f\"ur $1\le m<p$ nach jeder Runde. Werte $\xpoly{i}$ danach mit den letzten Meldungen neu aus, ohne sie nochmals zu \"andern. Das sind $p+1$ Aufrufe der Koeffizientenroutine. Setze $\mathrm{ver}_i \leftarrow 0$ und bestimme f\"ur jede Komponente $j$ die fr\"uheste positive lokale Wurzel $s$ von \glref{eq:II_7_root_eq}. Trage bei endlichem $s$ den Kalendereintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein.
   \item \textbf{N\"achsten Beutel w\"ahlen:} Entnimm den fr\"uhesten g\"ultigen Zeitpunkt $t_*$ (\"uberspringe Eintr\"age mit $\mathrm{ver} \neq \mathrm{ver}_i$) und sammle alle gleichzeitig f\"alligen Indizes $I = \{i : t_i = t_* \land \mathrm{ver} = \mathrm{ver}_i\}$. Ist der Kalender leer oder $t_* \ge \tend$, werte jedes $\xpoly{i}$ bei $\tend - \tau_i$ aus und beende.
-  \item \textbf{Phase 1 (Fortschreiben \& Ausgaben):} F\"ur alle beeinflussten Indizes $J = I \cup \bigcup_{i \in I}\mathcal{D}(i)$ verschiebe $\xpoly{j}, \qpoly{j}$ per \glref{eq:II_7_shift} um $t_*-\tau_j$ und setze $\tau_j\leftarrow t_*$. Lies ben\"otigte Nachbarwerte ebenfalls relativ zu deren eigenem Ursprung. Setze $t \leftarrow t_*$ und f\"ur jedes $i \in I$ aktualisiere $\qpoly{i} \leftarrow \xpoly{i}[0:p-1]$ (bei relativen Quanten passe $\dq_i$ nach \glref{eq:II_7_rel_quantum} an).
-  \item \textbf{Phase 2 (Neuplanung):} Berechne die neuen lokalen Taylor-Koeffizienten der rechten Seite f\"ur alle $j \in J$, aktualisiere $\xpoly{j}$, erh\"ohe $\mathrm{ver}_j \leftarrow \mathrm{ver}_j + 1$ und trage die neue Wurzel von \glref{eq:II_7_root_eq} (falls $<\infty$) mit $\mathrm{ver}_j$ ein. Gehe zu Schritt~2.
+  Eine sofortige Meldung bei bereits erreichtem Rand hat Wartezeit null und bleibt zul\"assig. Merke dir alle bei $t_*$ schon verarbeiteten Indizes. Brich vor einer zweiten Verarbeitung desselben Index zu dieser Zeit mit einer Diagnose zum Stillstand ab. Leere die Menge erst beim n\"achsten Zeitfortschritt.
+  \item \textbf{Phase 1 (Fortschreiben \& Ausgaben):} F\"ur alle beeinflussten Indizes $J = I \cup \bigcup_{i \in I}\mathcal{D}(i)$ verschiebe $\xpoly{j}, \qpoly{j}$ per \glref{eq:II_7_shift} um die exakte Differenz $t_*-\tau_j$ und setze $\tau_j\leftarrow t_*$. Lies ben\"otigte Nachbarwerte ebenfalls relativ zu deren eigenem Ursprung. Pr\"ufe vor jeder Meldung mit positiver Wartezeit, ob $x_i(0)-q_i(0)$ exakt dem gespeicherten Rand mit seinem Vorzeichen entspricht. Brich bei Abweichung vor dem \"Uberschreiben mit einer Diagnose ab. Setze $t \leftarrow t_*$ und f\"ur jedes $i \in I$ aktualisiere $q_{i,m}\leftarrow x_{i,m}$ f\"ur $m=0,\ldots,p-1$ (bei relativen Quanten passe $\dq_i$ nach \glref{eq:II_7_rel_quantum} an).
+  \item \textbf{Phase 2 (Neuplanung):} Berechne die neuen lokalen Taylor-Koeffizienten der rechten Seite f\"ur alle $j \in J$, aktualisiere $\xpoly{j}$, erh\"ohe $\mathrm{ver}_j \leftarrow \mathrm{ver}_j + 1$ und setze bei $\abs{x_j(0)-q_j(0)}\ge\dq_j$ die Wartezeit auf null. Sonst suche wieder die fr\"uheste positive Wurzel. Trage f\"ur die neue endliche Wartezeit $s$ von \glref{eq:II_7_root_eq} den Eintrag $(\tau_j+s, j, \mathrm{ver}_j)$ ein. Bei $\tau_j=1/4$ und $s=1/3$ ist der absolute Termin $7/12$. Gehe zu Schritt~2.
 \end{enumerate}
 \end{algorithmus}
-Warum hat jede Komponente eine eigene Uhr? F\"ur $\dot x_1=1$, $\dot x_2=2$, $x(0)=(0,0)$ und $\Delta Q=1$ meldet die zweite Komponente erstmals bei $t=0{,}5$. Die erste hat dort keine \"Anderung erfahren. Bei $T=0{,}75$ erh\"alt man $x_1=0+1\cdot0{,}75=0{,}75$ und $x_2=1+2(0{,}75-0{,}5)=1{,}5$. Der letzte globale Ereigniszeitpunkt w\"are f\"ur die erste Komponente der falsche Ursprung.
+Warum hat jede Komponente eine eigene Uhr? F\"ur $\dot x_1=1$, $\dot x_2=2$, $x(0)=(0,0)$ und $\Delta Q=1$ meldet die zweite Komponente erstmals bei $t=0{,}5$. Die erste hat dort keine \"Anderung erfahren. Bei $T=0{,}75$ erh\"alt man $x_1=0+1\cdot0{,}75=0{,}75$ und $x_2=1+2(0{,}75-0{,}5)=1{,}5$. Der letzte globale Ereigniszeitpunkt w\"are f\"ur die erste Komponente der falsche Ursprung. Der Algorithmus oben b\"undelt exakt gleiche Termine. Die Python-Referenz \texttt{qss1} kann mit positiver \texttt{simultaneous\_tolerance} auch nahe Termine b\"undeln, sofern dieselbe lokale Zellgrenze numerisch als erreicht gilt; dies kann die diskrete Ereignisfolge \"andern. Das Beispiel mit exakt gleichen Terminen illustriert diesen Unterschied nicht.
 
 Das folgende Python-Listing demonstriert die Referenzimplementierungen \texttt{qss1} bis \texttt{qss4} sowie die relative Quantisierung aus \texttt{argesim\_benchmarks.solvers} sowohl am normierten skalaren Abklingmodell als auch an einem gekoppelten Abkling- und Oszillatorproblem.
 
@@ -548,7 +575,7 @@ Die reproduzierbaren Verifikationsexperimente aus \texttt{\mbox{labs}/\allowbrea
   \bottomrule
 \end{tabular}
 \end{center}
-Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $\qpoly{}=\xpoly{}[0:p]$ in \texttt{\mbox{advanced\_qss.py}}; die didaktische analytische Taylor-Variante \texttt{\mbox{scalar\_order}} in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{qss\_devs.py}} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
+Diese Werte entsprechen exakt dem oben abgedruckten Listing mit \texttt{argesim\_benchmarks.solvers} (tangentiale Nachf\"uhrung $q_{i,m}=x_{i,m}$ f\"ur $0\le m<p$ in \texttt{\mbox{advanced\_qss.py}}; die didaktische analytische Taylor-Variante \texttt{\mbox{scalar\_order}} in \texttt{\mbox{labs}/\allowbreak\mbox{core\_bachelor}/\allowbreak\mbox{experiments}/\allowbreak\mbox{beispiele}/\allowbreak\mbox{qss\_devs.py}} setzt dagegen am Ereignis auf $-x(t)$ zur\"uck und liefert $\scinum{2{,}992}{-4}$ bzw.\ $\scinum{2{,}941}{-4}$).
 
 \textbf{2. Gekoppelte 1D-W\"armeleitung (M3-Studie, $N_{\mathrm{int}} = 20$ Innenknoten, $\tend = 0{,}25\,\unit{s}$, $\alpha=0{,}05$, $\Delta Q=10^{-3}$, RK45 mit $\rtol=10^{-4}$ und $\atol=10^{-6}$):}
 \begin{center}
@@ -607,11 +634,11 @@ Zur unabh\"angigen Verifikation dient neben der exakten Matrixexponential-Refere
 \begin{equation}
   \begin{aligned}
     \int_0^{15\unit{s}} f_d(t)\dd t &= (-800\unit{N})\cdot(7 - 4)\unit{s} = -2400\unit{N\cdot s}, \\
-    \int_0^{15\unit{s}} f_c(t)\dd t &= 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) = 2360\unit{N\cdot s}.
+    \int_0^{15\unit{s}} f_c(t)\dd t &= 160\left(15 - \frac{1 - \mathrm{e}^{-60}}{4}\right) \approx 2360\unit{N\cdot s}.
   \end{aligned}
   \label{eq:II_7_c13_impulse}
 \end{equation}
-Die Summe aus Antriebs- und St\"orimpuls ($-40\unit{N\cdot s}$) liefert abz\"uglich der kleinen viskosen Reibungsintegrale exakt den Gesamthorizontalimpuls $m_c\dot{x}_c(15) + m_l(\dot{x}_c(15) + r\dot{\alpha}(15)) = -16{,}129665\unit{N\cdot s}$ bei $x_c(15) = -47{,}644422\unit{m}$, $\alpha(15) = -0{,}095794\unit{rad}$ und $f_c(15) = 160{,}0\unit{N}$. Ein adaptiver Referenzlauf mit \texttt{DOP853} ($\rtol = 10^{-12}$, $\atol = 10^{-14}$) trifft alle $15$ Referenzobservablen bei $t \in \{4, 7, 15\}\unit{s}$ mit einem normierten Maximalfehler von $\scinum{1{,}479}{-9}$ in $4434$ RHS-Auswertungen. \tabref{tab:II_7_c13_qss} stellt das vollst\"andige Vergleichsbild zwischen synchronen Verfahren und QSS zusammen.
+Der Antriebsimpuls liegt um $40\,\mathrm{e}^{-60}\unit{N\cdot s}$ \"uber dem gerundeten Wert. Die Summe aus Antriebs- und St\"orimpuls ($\approx -40\unit{N\cdot s}$) liefert abz\"uglich der kleinen viskosen Reibungsintegrale exakt den Gesamthorizontalimpuls $m_c\dot{x}_c(15) + m_l(\dot{x}_c(15) + r\dot{\alpha}(15)) \approx -16{,}129665\unit{N\cdot s}$ bei $x_c(15) \approx -47{,}644422\unit{m}$, $\alpha(15) \approx -0{,}095794\unit{rad}$ und $f_c(15) \approx 160{,}0\unit{N}$. Ein adaptiver Referenzlauf mit \texttt{DOP853} ($\rtol = 10^{-12}$, $\atol = 10^{-14}$) trifft alle $15$ Referenzobservablen bei $t \in \{4, 7, 15\}\unit{s}$ mit einem normierten Maximalfehler von $\scinum{1{,}479}{-9}$ in $4434$ RHS-Auswertungen. \tabref{tab:II_7_c13_qss} stellt das vollst\"andige Vergleichsbild zwischen synchronen Verfahren und QSS zusammen.
 
 \begin{table}[htbp]
   \centering
@@ -653,7 +680,7 @@ Selbst bei feinstem Quantum $\dq_{\mathrm{fac}} = 0{,}0002$ ben\"otigt \texttt{q
 \end{fehlerquelle}
 
 \begin{merksatz}[Merksatz zu QSS1--QSS4]
-Quantized State Systems ersetzen globale Zeitschritte durch komponentenweise Zustandsquanten $\dq_i$ mit Hysterese. W\"ahrend die DEVS-Zweiphasen-Semantik mit Versionsnummern exakte Asynchronit\"at und Kausalit\"at garantiert, skalieren die Segmentl\"angen bei Ordnung $p$ wie $\dq^{1/p}$ --- vorausgesetzt, das System ist glatt, nichtsteif und die Nullstellenisolation beherrscht Ausl\"oschung sowie Tangentenkontakte.
+Quantized State Systems ersetzen globale Zeitschritte durch komponentenweise Zustandsquanten $\dq_i$ mit Hysterese. In der DEVS-Zweiphasen-Semantik kennzeichnen Versionsnummern \"uberholte Termine. Heben sich beim Neustart im Defektpolynom der Ordnung $p$ alle niedrigeren Potenzen auf, bleibt $x_i-q_i=c_p s^p$. F\"ur $c_p\ne0$ ist die Zeit bis zum eigenen Bandkontakt $s_*=(\dq_i/|c_p|)^{1/p}$. Sie skaliert beidseitig wie $\dq_i^{1/p}$, wenn $0<c\le |c_p|\le C$ unabh\"angig vom Quantum gilt. Bei $c_p=0$ bleibt der Defekt null, es gibt keinen eigenen Treffer. Ein fremdes Ereignis oder das Zeitende kann das Segment vorzeitig begrenzen.
 \end{merksatz}
 
 \subsection*{Verst\"andnisfragen}

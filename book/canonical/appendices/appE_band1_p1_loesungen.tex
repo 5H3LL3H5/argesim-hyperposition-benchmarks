@@ -149,7 +149,9 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
 \subsection*{L\"osung zu \aufgref{ex:I_3_1}: Ausl\"oschung und Taylor-Restglied}
 \label{sol:I_3_1}
 \begin{enumerate}[label=\alph*)]
-  \item \textbf{Quadratische Gleichung ohne Ausl\"oschung:} F\"ur $x^2 - 2px + q = 0$ mit $p = 5\cdot 10^7$ und $q = 1$ betr\"agt die Diskriminante $p^2 - q = 2{,}5\cdot 10^{15} - 1$. Da $2{,}5\cdot 10^{15} \approx 2^{51{,}15}$ liegt, betr\"agt der Abstand zweier benachbarter \texttt{binary64}-Zahlen in dieser Gr\"o{\ss}enordnung etwa $2^{51-52} = 0{,}5$, sodass $p^2 - 1$ noch dargestellt wird, nach dem Wurzelziehen $\sqrt{p^2 - 1} \approx 5\cdot 10^7 - 10^{-8}$ aber nur noch wenige Mantissenbits unterhalb von $5\cdot 10^7$ verbleiben. Die direkte Subtraktion $p - \sqrt{p^2 - 1}$ l\"oscht fast alle signifikanten Stellen aus und liefert in \texttt{binary64} rund $7{,}45058\cdot 10^{-9}$ statt exakt $10^{-8}$ ($25{,}5\,\%$ Fehler!).
+  \item \textbf{Quadratische Gleichung ohne Ausl\"oschung:} F\"ur $x^2 - 2px + q = 0$ mit $p = 5\cdot 10^7$ und $q = 1$ betr\"agt die Diskriminante $p^2 - q = 2{,}5\cdot 10^{15} - 1$. Da $2{,}5\cdot 10^{15} \approx 2^{51{,}15}$ liegt, betr\"agt der Abstand zweier benachbarter \texttt{binary64}-Zahlen in dieser Gr\"o{\ss}enordnung etwa $2^{51-52} = 0{,}5$, sodass $p^2 - 1$ noch dargestellt wird, nach dem Wurzelziehen $\sqrt{p^2 - 1} \approx 5\cdot 10^7 - 10^{-8}$ aber nur noch wenige Mantissenbits unterhalb von $5\cdot 10^7$ verbleiben. Die direkte Subtraktion $p - \sqrt{p^2 - 1}$ l\"oscht fast alle signifikanten Stellen aus und liefert in \texttt{binary64} rund $7{,}45058\cdot 10^{-9}$ (relativer Fehler rund $25{,}5\,\%$).
+  Die kleine Wurzel liegt n\"aherungsweise bei $10^{-8}$. Einsetzen dieses
+  N\"aherungswerts ergibt das Residuum $(10^{-8})^2-10^8\cdot10^{-8}+1=10^{-16}$.
   Stabil berechnet man zuerst die gr\"o{\ss}ere Wurzel mit gleichsinniger Addition:
   \[
     x_1 = p + \sqrt{p^2 - 1} \approx 1{,}000000000000\cdot 10^8,
@@ -227,7 +229,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
     \quad\Longrightarrow\quad
     h_{\mathrm{opt}} = \left(\frac{3\,u\,\abs{f(x)}}{M_3}\right)^{1/3}.
   \]
-  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} = \sin(1) \approx 0{,}841471$ und $u = 2^{-53} \approx 1{,}11022\cdot 10^{-16}$. Mit der globalen Schranke $M_3 = 1$ erh\"alt man $h_{\mathrm{opt,glob}} \approx 6{,}5442\cdot 10^{-6}$, mit der lokalen Schranke $M_3 \approx \abs{\cos(1)} \approx 0{,}540302$ nahe $x = 1{,}0$ ergibt sich $h_{\mathrm{opt,lok}} \approx 8{,}0349\cdot 10^{-6}$ --- beide erkl\"aren exakt das gemessene Minimum bei $h = 10^{-5}$ in \tabref{tab:I_3_fd_crossover}.
+  F\"ur $f(x) = \sin(x)$ an $x = 1{,}0$ ist $\abs{f(1)} = \sin(1) \approx 0{,}841471$ und $u = 2^{-53} \approx 1{,}11022\cdot 10^{-16}$. Mit der globalen Schranke $M_3 = 1$ erh\"alt man $h_{\mathrm{opt,glob}} \approx 6{,}5442\cdot 10^{-6}$, mit dem asymptotischen Punktwert $\abs{\cos(1)} \approx 0{,}540302$ ergibt sich $h_{\mathrm{opt,lok}} \approx 8{,}0349\cdot 10^{-6}$. Die lokale Schranke ist f\"ur $0<h<\min(1,\pi/2-1)$ dagegen $M_3(h)=\sup_{[1-h,1+h]}\abs{\cos}=\cos(1-h)$. Beide Sch\"atzungen geben die Skala des abgetasteten Minimums bei $h=10^{-5}$ in \tabref{tab:I_3_fd_crossover} an.
   \item \textbf{Aliasing auf $N = 8$ Knoten:} Die Knotenwerte von $\sin(2\pi k j / 8)$ stimmen f\"ur $k = 2 + 8m$ ($m \in \Z$) exakt \"uberein, also im Bereich $\{1, \dots, 15\}$ f\"ur $k \in \{2, 10\}$. Dar\"uber hinaus gilt $\sin(2\pi(8m - 2)j/8) = -\sin(2\pi\cdot 2j/8)$, sodass die Frequenzen $k = 6$ und $k = 14$ exakt das vorzeichengespiegelte Signal liefern.
 \end{enumerate}
 
@@ -382,7 +384,7 @@ Gegeben sind $\Ttemp_0 = 50\,^\circ\mathrm{C}$, $\Ttemp_{\mathrm{Umg}} = 20\,^\c
   Gegen\"uber der exakten Referenz $y(0{,}5\unit{s}) = \frac{1}{1{,}5} = \frac{2}{3} \approx 0{,}6666666667$ betr\"agt der Fehler lediglich $9{,}97\cdot 10^{-6}$.
   \item \textbf{Work-Precision-Vergleich f\"ur Zielgenauigkeit $10^{-8}$:}
   \begin{itemize}
-    \item \emph{RK4:} $0{,}015\hstep^4 \le 10^{-8} \implies \hstep \le (10^{-8}/0{,}015)^{1/4} \approx 0{,}02857\unit{s}$, also gen\"ugen $N = \lceil 1/0{,}02857\rceil = 35$ Schritte bzw.\ $4\cdot 35 = 140$ RHS-Aufrufe! Der Rundungsfehler liegt bei $N\macheps \approx 7{,}8\cdot 10^{-15}$ und ist vernachl\"assigbar.
+    \item \emph{RK4:} $0{,}015\hstep^4 \le 10^{-8} \implies \hstep \le (10^{-8}/0{,}015)^{1/4} \approx 0{,}02857\unit{s}$, also gen\"ugen $N = \lceil 1/(10^{-8}/0{,}015)^{1/4}\rceil = 35$ Schritte bzw.\ $4\cdot 35 = 140$ RHS-Aufrufe! Der Rundungsfehler liegt bei $N\macheps \approx 7{,}8\cdot 10^{-15}$ und ist vernachl\"assigbar.
     \item \emph{Expliziter Euler:} $0{,}25\hstep \le 10^{-8} \implies \hstep \le 4\cdot 10^{-8}\unit{s}$, also $N = 2{,}5\cdot 10^7$ Schritte und $2{,}5\cdot 10^7$ RHS-Aufrufe! Als heuristische Gr\"o{\ss}enordnungsabsch\"atzung unter beschr\"ankter Schrittverst\"arkung akkumuliert sich bereits die Gleitkommarundung auf die Gr\"o{\ss}enordnung $N\macheps \approx 2{,}5\cdot 10^7 \cdot 2{,}22\cdot 10^{-16} \approx 5{,}55\cdot 10^{-9}$ (d.\,h.\ ohne Anspruch auf eine strenge worst-case-Garantie schon in derselben Gr\"o{\ss}enordnung wie die geforderte Zielgenauigkeit $10^{-8}$, selbst bei zuf\"alliger $\sim\sqrt{N}\macheps$-Streuung noch merklich im Vergleich zu RK4). Expliziter Euler ist f\"ur strenge Genauigkeitsbudgets v\"ollig ungeeignet.
   \end{itemize}
 \end{enumerate}

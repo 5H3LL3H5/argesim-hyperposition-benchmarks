@@ -2,6 +2,7 @@
 """Vector figures from the published run files and explicit numerical teaching examples."""
 
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 import csv
 import json
@@ -76,7 +77,7 @@ TITLES = {
     "C15": ("Clearance", "Konzentration A bei 1 ZE", "Konzentration A bei 160 ZE"),
     "C16": ("Restaurants", "Anzahl nach 26 Wochen", "Anzahl nach 5 Jahren"),
     "C17R": ("Kompartimente", "Bestand I bei 2 ZE", "Bestand R bei 60 ZE"),
-    "C18": ("Identifikation", "Verdickung bei 0 ms", "Kraft bei 450 ms"),
+    "C18": ("Synthetisch: 20 Fenster", "Eingang u bei 0 ms [1]", "Ausgang y bei 450 ms [1]"),
     "C20": ("Produktion", "Erste Durchlaufzeit [s]", "Median Durchlaufzeit [s]"),
     "C21": ("Fallender Ball", "H\u00f6he bei 0,17 s [m]", "Zeit des 3. Kontakts [s]"),
     "C22": ("Warteschlange", "Maximale Schlangenl\u00e4nge", "Mittlere Wartezeit [ZE]"),
@@ -103,12 +104,30 @@ def save(fig, name):
         (ROOT / "abbildungen" / f"atlas_{name}.svg", {"Date": None}),
         (ROOT / "druck" / f"atlas_{name}.pdf", {"CreationDate": None}),
     ):
+        if name == "mess_c17":
+            meta["Description" if path.suffix == ".svg" else "Subject"] = (
+                "A.6: C17R, C20, C21: Modellbeispiele. C18: C18-SYNTHETIC-v1, "
+                "Validierung 941, 100 Hz, 20 Fenster, keine Muskelmessung."
+            )
         path.parent.mkdir(exist_ok=True)
         fig.savefig(path, metadata=meta)
     plt.close(fig)
 
 
 def catalogue(name, keys):
+    if "C18" in keys:
+        # Bind the synthetic label to the actual plotted inputs, not just a filename.
+        # Seed 941, (u[n], y[n+45]) for n = 100, 180, ..., 1620 at 100 Hz.
+        c = CASES["C18"]
+        source = [
+            c["reference"], c["trace_kind"], c["probes"][0]["quantum"],
+            [(r["readings"][0], r["values"][0]) for r in c["scenarios"]],
+        ]
+        data = json.dumps(source, separators=(",", ":"), allow_nan=False).encode()
+        if sha256(data).hexdigest() != (
+            "efd679d708db14f37d2b043928b6b4a0789a8d212d6f8ccf40fe0aa0952380fd"
+        ):
+            raise ValueError("A.6 requires the C18-SYNTHETIC-v1 validation windows")
     fig, axes = plt.subplots(2, 2, figsize=(7.05, 4.32), layout="constrained")
     for ax, key in zip(axes.flat, keys):
         case = CASES[key]
