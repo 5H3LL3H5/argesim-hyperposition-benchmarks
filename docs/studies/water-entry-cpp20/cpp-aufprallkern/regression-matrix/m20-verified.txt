@@ -1,0 +1,25 @@
+platform=Linux x86_64
+g++ (Debian 14.2.0-19) 14.2.0
+compiler=g++ profile=-O0 test=departure-volume/test_m10.cpp
+N=8 dt=3.125000000e-02 geom=1.672382795e-02 upwind=1.225417778e-01 characteristic_time_error=4.069010417e-05 geom_return=0.000000000e+00 upwind_return=1.872466831e-01
+N=16 dt=3.125000000e-02 geom=4.251798498e-03 upwind=9.844237228e-02 characteristic_time_error=4.069010417e-05 geom_return=0.000000000e+00 upwind_return=1.290323780e-01
+N=16 dt=1.562500000e-02 geom=4.236778128e-03 upwind=1.036639251e-01 characteristic_time_error=1.017252604e-05 geom_return=0.000000000e+00 upwind_return=1.352163013e-01
+M10 PASS: nonlinear signed shear, independent analytic characteristics, space/time and reversal comparisons
+compiler=g++ profile=-O0 test=geometry-contract/test_m13.cpp
+M13 PASS: 480 post-projection face integrals, max volume error=3.19975e-17 m3, max divergence=1.54092e-12 1/s, GCL-div mismatch=0 m3, pressure error=1.09203e-11 Pa; stale and unprojected faces rejected
+compiler=g++ profile=-O0 test=departure-volume/test_m17.cpp
+M17 PASS: geometric timestep rejection, half-step redo, remaining time, exhausted retry and hard-error isolation
+compiler=g++ profile=-O0 test=restart-check/test_checkpoint.cpp
+PASS: restart byte-state bit exact, 16384 scalars; wrong profile, corrupt, truncated, appended bytes rejected. Shear reference only, unqualified for coupled impact.
+compiler=g++ profile=-O2 test=departure-volume/test_m10.cpp
+N=8 dt=3.125000000e-02 geom=1.672382795e-02 upwind=1.225417778e-01 characteristic_time_error=4.069010417e-05 geom_return=0.000000000e+00 upwind_return=1.872466831e-01
+N=16 dt=3.125000000e-02 geom=4.251798498e-03 upwind=9.844237228e-02 characteristic_time_error=4.069010417e-05 geom_return=0.000000000e+00 upwind_return=1.290323780e-01
+N=16 dt=1.562500000e-02 geom=4.236778128e-03 upwind=1.036639251e-01 characteristic_time_error=1.017252604e-05 geom_return=0.000000000e+00 upwind_return=1.352163013e-01
+M10 PASS: nonlinear signed shear, independent analytic characteristics, space/time and reversal comparisons
+compiler=g++ profile=-O2 test=geometry-contract/test_m13.cpp
+M13 PASS: 480 post-projection face integrals, max volume error=3.19975e-17 m3, max divergence=1.54092e-12 1/s, GCL-div mismatch=0 m3, pressure error=1.09203e-11 Pa; stale and unprojected faces rejected
+compiler=g++ profile=-O2 test=departure-volume/test_m17.cpp
+M17 PASS: geometric timestep rejection, half-step redo, remaining time, exhausted retry and hard-error isolation
+compiler=g++ profile=-O2 test=restart-check/test_checkpoint.cpp
+PASS: restart byte-state bit exact, 16384 scalars; wrong profile, corrupt, truncated, appended bytes rejected. Shear reference only, unqualified for coupled impact.
+compiler=clang++ status=NOT_AVAILABLE
