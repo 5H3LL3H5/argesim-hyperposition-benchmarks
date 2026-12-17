@@ -981,8 +981,14 @@ def _check_external_evidence_binding(
         try:
             m14_data, m14_sha = _read_object(m14_report)
             raw_commit = m14_data.get("commit")
-            if isinstance(raw_commit, str) and len(raw_commit) == 40:
+            if isinstance(raw_commit, str) and re.fullmatch(r"[0-9a-f]{40}", raw_commit):
                 archive_source_commit = raw_commit
+                handoff = gates_1_5.get("publication_handoff")
+                if isinstance(handoff, dict):
+                    if archive_source_commit != handoff.get("source_commit"):
+                        errors.append("M14 archive source must match the publication source")
+                elif candidate_sha and archive_source_commit != candidate_sha:
+                    errors.append("M14 archive source must match the publication source")
             else:
                 errors.append("M14 report missing 40-hex archive_source_commit ('commit')")
             if (
@@ -1015,7 +1021,8 @@ def _check_external_evidence_binding(
             if m14_data.get("status") != "PASS":
                 errors.append(f"M14 report status is {m14_data.get('status')!r}, expected 'PASS'")
             m14_gates = m14_data.get("gates", {})
-            if not isinstance(m14_gates, dict) or len(m14_gates) != 11:
+            expected_gates = {f"A{i:02d}" for i in range(1, 12)}
+            if not isinstance(m14_gates, dict) or set(m14_gates) != expected_gates:
                 errors.append("M14 report must include all 11 acceptance gates (A01..A11)")
             elif any(
                 not isinstance(v, dict) or v.get("status") != "PASS"
@@ -1023,9 +1030,14 @@ def _check_external_evidence_binding(
             ):
                 errors.append("M14 report contains non-PASS gate(s)")
             else:
-                variants = m14_gates.get("A08", {}).get("evidence", {}).get("variants", {})
-                core_reported = variants.get("core", {}).get("sha256")
-                full_reported = variants.get("full", {}).get("sha256")
+                evidence = m14_gates["A08"].get("evidence")
+                variants = evidence.get("variants") if isinstance(evidence, dict) else None
+                core = variants.get("core") if isinstance(variants, dict) else None
+                full = variants.get("full") if isinstance(variants, dict) else None
+                if not isinstance(core, dict) or not isinstance(full, dict):
+                    errors.append("M14 report A08 requires core and full variant objects")
+                core_reported = core.get("sha256") if isinstance(core, dict) else None
+                full_reported = full.get("sha256") if isinstance(full, dict) else None
                 core_expected = buchstand.get("artifact_sha256", {}).get(
                     "ARGESIM_Bachelor_Rechenlabor.zip"
                 )

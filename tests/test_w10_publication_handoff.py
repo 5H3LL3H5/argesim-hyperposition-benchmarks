@@ -98,7 +98,7 @@ class TestW10PublicationHandoff(unittest.TestCase):
         m14_gates["A08"]["evidence"] = {"variants": {
             "core": {"sha256": self.outputs["ARGESIM_Bachelor_Rechenlabor.zip"]}, "full": {"sha256": full_sha},
         }}
-        w10.common.write_json_ascii(self.m14, {"commit": candidate, "status": "PASS", "gates": m14_gates})
+        w10.common.write_json_ascii(self.m14, {"commit": self.source, "status": "PASS", "gates": m14_gates})
         self.signed_ext = {"m14_offline_acceptance.json": sha256(self.m14),
                            "ARGESIM_Full_Rechenlabor.zip": full_sha,
                            w10.PUBLICATION_GATE_EVIDENCE: sha256(self.publication)}
@@ -230,6 +230,52 @@ class TestW10PublicationHandoff(unittest.TestCase):
                     self.assertEqual(verdict["gates_1_to_5"]["publication_handoff"]["source_commit"], self.source)
                 else:
                     self.assert_rejected("publication report source_commit must match git_commit")
+
+    def test_m14_names_and_publication_source_are_required(self) -> None:
+        baseline = json.loads(self.m14.read_text(encoding="ascii"))
+
+        def check(data, gates_1_5=None):
+            w10.common.write_json_ascii(self.m14, data)
+            if gates_1_5 is None:
+                gates_1_5 = {"publication_handoff": {"source_commit": self.source}}
+            result = w10._check_external_evidence_binding(
+                root=self.root, candidate_sha=self.candidate, buchstand={"artifact_sha256": self.outputs},
+                signoffs={}, gates_1_5=gates_1_5,
+                m14_report=self.m14, full_zip=self.full_zip, dry_run=False,
+            )
+            # No signatures are supplied in this metadata test.
+            self.assertFalse(result["ok"])
+            return [e for e in result["errors"] if e.startswith("M14 ")]
+
+        self.assertEqual(check(baseline), [])
+        variants = baseline["gates"]["A08"]["evidence"]["variants"]
+        malformed = [
+            [],
+            {"variants": None},
+            {"variants": {**variants, "core": []}},
+            {"variants": {**variants, "full": 5}},
+        ]
+        for evidence in malformed:
+            with self.subTest(evidence=evidence):
+                gate = {**baseline["gates"]["A08"], "evidence": evidence}
+                data = {**baseline, "gates": {**baseline["gates"], "A08": gate}}
+                self.assertIn("M14 report A08 requires core and full variant objects", check(data))
+        for name in sorted(baseline["gates"]):
+            with self.subTest(missing=name):
+                gates = dict(baseline["gates"])
+                gates["A12"] = gates.pop(name)
+                self.assertIn("M14 report must include all 11 acceptance gates (A01..A11)",
+                              check({**baseline, "gates": gates}))
+        self.assertIn("M14 archive source must match the publication source",
+                      check({**baseline, "commit": self.candidate}))
+        self.assertIn("M14 archive source must match the publication source",
+                      check(baseline, gates_1_5={"publication_handoff": None}))
+        self.assertEqual(check({**baseline, "commit": self.candidate},
+                               gates_1_5={"publication_handoff": None}), [])
+        with mock.patch.object(w10.common, "git_is_ancestor") as ancestry:
+            self.assertIn("M14 report missing 40-hex archive_source_commit ('commit')",
+                          check({**baseline, "commit": "z" * 40}))
+            ancestry.assert_not_called()
 
     def test_original_report_binds_at_direct_artifact_child(self) -> None:
         verdict = self.verdict()
